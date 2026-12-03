@@ -61,6 +61,12 @@ independent pass against those sources before it is published, the same way as t
 each page says when it was last checked against the system; the site's build fails when that date grows old, so a module
 cannot quietly go stale. When a module and the [status page](status.html) disagree, the status page is the newer word.
 
+The modules tell what we **know** apart from what we **think**. Known means tested, investigated or probed here, with a dated
+record; thought means read, remembered or reasoned. Documentation counts as thought until something here confirms it, and it can
+be wrong: the database module's first draft taught a failover check as its documentation describes it, and the code of the
+release we run does something else, which only the measured runs could explain. Each mechanism is therefore checked against our
+own records and the upstream code before a module is published, with an independent skeptic for every finding.
+
 ## Where to start
 
 New to the estate: read [the big picture](academy-big-picture.html) first, then follow the table. Interested in one component:
