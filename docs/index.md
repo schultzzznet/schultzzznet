@@ -29,7 +29,8 @@ summary:
 # A complete SDLC platform, so good that the work is delighting customers, not fighting the platform
 
 **Develop, improve and sustain my apps with agentic AI and agile practice, on open-source software, aiming for best in
-class: six retired machines and CI on two iMacs from 2013, pushed to the edge, through real failures, to prove it
+class: built on one workstation with a frontier model as a reviewed peer, watched by a home AI on a small always-on Mac,
+and run on six retired machines with CI on two iMacs from 2013, pushed to the edge, through real failures, to prove it
 holds.**
 
 {% include tldr.html %}
