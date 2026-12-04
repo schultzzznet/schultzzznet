@@ -180,21 +180,22 @@ cluster. What each figure counts, and the command behind it, is on the
 | Nodes (Ready) | 6 (6) |
 | CPU cores | 48 |
 | Memory | 99 GB |
-| Pods running | 72 |
-| Kustomizations ready | 24 of 24 |
-| Admission policies ready | 5 of 5 |
-| Tenants with default-deny (structural count) | 11 of 11 |
+| Pods running | 75 |
+| Kustomizations ready | 30 of 30 |
+| Helm releases ready | 4 of 4 |
+| Admission policies ready | 6 of 6 |
+| Tenants with default-deny (structural count) | 14 of 14 |
 | Database instances ready | 6 of 6 |
 | Backup objects completed in the last 24 hours | 2 |
 | Latest restore drill on the home site | 2026-11-15, pass |
 | Single points accepted, fixed, open | 15, 1, 14 |
-| Alert rules | 91 |
+| Alert rules | 94 |
 | Decision records | 20 |
-| Run records (pass of total) | 100 of 137 |
-| Test definitions (counted, not run) | 89 |
-| CI workflows | 14 |
+| Run records (pass of total) | 107 of 152 |
+| Test definitions (counted, not run) | 90 |
+| CI workflows | 19 |
 
-*Measured 2026-11-27T09:35:20Z by `make stats`. What each figure counts, and the command behind it: [the status page](https://schultzzznet.github.io/schultzzznet/status.html).*
+*Measured 2026-12-04T11:12:37Z by `make stats`. What each figure counts, and the command behind it: [the status page](https://schultzzznet.github.io/schultzzznet/status.html).*
 <!-- stats:end -->
 
 V1.0, frozen and measured by `scripts/gather-history.py`: 2,051 commits from 2025-12-21 to 2026-11-05, 226 merged pull
