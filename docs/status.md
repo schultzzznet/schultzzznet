@@ -124,7 +124,7 @@ whatever the tag points at when the reconciler looks. The artifact-signed row th
 correct.
 {% when "admission" %}
 The admission policies decide what may be created; the rows below count how many are Ready and how many refuse
-(Deny mode), read at the generation time above. Admission runs two replicas: killing one passed on 2026-11-16, and
+(Deny mode), read at the generation time above. Admission runs three replicas since 2026-11-25 (two before): killing one of two passed on 2026-11-16, and
 in the second power-off drill a pod was admitted through the one replica left, which is not counted as proof because
 that drill failed on cluster DNS. The default-deny network count is **structural**: it counts tenant namespaces that have a policy
 object, not whether traffic is actually blocked. Beside it sits the one record that tested it. The probe of

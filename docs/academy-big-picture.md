@@ -201,7 +201,8 @@ How it is set up here, by role.
 
 - **The cluster.** K3s on six machines: three servers with embedded etcd that also run workloads, and three laptop agents. The
   API is reached through a floating virtual address, never through one node.
-- **The controller.** Flux, with only its source and kustomize controllers installed. No Helm controller, no image automation.
+- **The controller.** Flux, with its source and kustomize controllers, and since 2026-11-30 its helm controller for the four
+  operator and ingress charts. No image automation.
   Image automation was left out on purpose: a bot that writes image tags back into git is a second writer.
 - **The source.** One OCI artifact in a registry, built from main. A throwaway kind site in CI reads the same tree, so the gate
   rehearses what the live site runs.
@@ -234,9 +235,10 @@ yet**:
 | K3s upgrades | A playbook run from the workstation, one node at a time | On 2026-11-18 it moved the cluster one minor version and passed every gate, and for about two hours the nodes ran a version git did not yet name. The run record says partial: nine minutes after the last gate passed, a pod the gates did not check was crash-looping on a network policy gap, and the host check at the new version did not complete. A decision record proposes upgrade plans in git, applied by Flux through system-upgrade-controller | play ran once, 2026-11-18 (partial); Flux path **planned** |
 | The always-on Mac (the ops agent, an alert sender) | Playbook and script, pushed | It is outside the cluster, so Flux cannot reach it | **built**, pushed by design |
 
-One consequence is worth spelling out. A Renovate bump to an operator's chart version lands in git and never reaches the
-cluster, because nothing reconciles those charts. The drift guard compares each Helm release with its pin in git, so the gap
-can at least be seen.
+One consequence was worth spelling out, and it is now closed. Until 2026-11-30 a Renovate bump to an operator's chart version
+landed in git and never reached the cluster, because nothing reconciled those charts. Since 2026-11-30 and 2026-12-01 Flux's
+helm controller holds all four (4 of 4 Ready, read 2026-12-04). The drift guard still compares each Helm release with its pin
+in git.
 
 ## How we operate it
 

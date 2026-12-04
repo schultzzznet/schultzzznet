@@ -37,7 +37,8 @@ Every layer of the home site in one picture, from the hardware up to the apps. G
 column shows how each layer changes:
 
 - **Pull:** Flux, inside the cluster, pulls the apps, the entry and the platform services.
-- **Push, by a person:** I run a bootstrap script for Flux and four Helm releases, and Ansible for K3s, the nodes and the host OS.
+- **Push, by a person:** I run a bootstrap script for Flux itself, and Ansible for K3s, the nodes and the host OS. The four Helm
+  releases moved from that script to Flux on 2026-11-30 and 2026-12-01.
 - **By hand:** the OS install and the cables.
 
 The colours count copies:
@@ -140,9 +141,9 @@ deadlock itself was recorded on the day).
 
 - **Further delivery hardening is a known gap being worked on.** How a change is trusted on its way to the
   cluster gets more steps; the detail stays private until they are built.
-- **Helm-chart software is not reconciled.** Operators, ingress, the admission engine, certificate
-  management and the database operator are installed by the bootstrap script (read 2026-11-11 and again 2026-11-26: it runs the chart installs itself), because the site runs no
-  Helm controller. They are in git but not held there by a controller. Open.
+- **Helm-chart software was not reconciled.** Operators, ingress, the admission engine, certificate
+  management and the database operator were installed by the bootstrap script (read 2026-11-11 and again 2026-11-26). *Update 2026-12-04:* no longer true. Flux's helm controller
+  adopted the ingress controller and certificate management on 2026-11-30, the database operator the same day and the admission engine on 2026-12-01; 4 of 4 Ready on the [status page](status.html). Flux's own version is still pushed by the script. Open for that part only.
 - **Default-deny has a gap at pod start (probed live 2026-11-10, recorded as a failed probe).** For about 1 to 3 seconds after a pod starts, its egress and ingress are open; after that the rules hold. Not tested: egress from the first packet under another engine, ingress from outside the cluster, DNS limits. The probe had not been run again by 2026-11-26. Open.
 - **Keycloak ran in its dev profile on an in-memory database** (seen by the same probe, 2026-11-10), so it lost state on a restart. *Update 2026-11-26:* no longer true. Since 2026-11-15 the login service runs two replicas on its own three-instance database, and account deletion in it is live since 2026-11-16.
 - **Monitoring is running and read on the new cluster (2026-11-11).** The monitoring tenant was merged into the private repository on 2026-11-11; its first live run failed on a missing namespace in the node exporter manifests, and a one-line fix for a missing namespace in the node exporter manifests landed the same day. At 07:00 UTC on 2026-11-11 all 18 Kustomizations were Ready, the metrics, alert, dashboard and state-metrics pods had been Running for under ten minutes, and the node exporter ran on all six machines. Read afterwards on the same day: 18 of 18 scrape targets up, 12 alert rules, 0 recording rules, 0 dashboards, about an hour of history. No alert was known to reach a person that day. *Update 2026-11-26:* alerts reach a chat channel since 2026-11-16, an outside dead-man's switch watches the alert heartbeat since the same day, and the metrics store runs two replicas since 2026-11-19. Nothing pages a person yet (open). The SBOM figure stays not measured yet.

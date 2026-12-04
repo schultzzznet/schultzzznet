@@ -43,8 +43,9 @@ the integrity of the source become the security boundary. Both are discussed bel
 
 ## How it works
 
-There are three moving parts: a publish step in CI, Flux's **source-controller**, and Flux's **kustomize-controller**. Nothing
-else of Flux is installed here: no Helm controller, no notification controller, no image automation.
+There are three moving parts: a publish step in CI, Flux's **source-controller**, and Flux's **kustomize-controller**. Since
+2026-11-30 a fourth, the **helm-controller**, holds the four charts (below). Nothing else of Flux is installed here: no
+notification controller, no image automation.
 
 ```mermaid
 sequenceDiagram
@@ -188,7 +189,7 @@ not the only way in. The list, read from the bootstrap runbook and the delivery 
 | Push path | What it writes | How often | Status |
 |---|---|---|---|
 | The host layer (playbooks run from the workstation) | The machines, K3s and its config, and K3s's own manifests folder | Every host change | **open:** a pull timer on each host is decided, not built |
-| The bootstrap script | Flux itself; four Helm releases (admission engine, certificate manager, Postgres operator, ingress controller); and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every operator or Flux upgrade | **open:** a chart bump merged in git does not reach the cluster until someone re-runs the script |
+| The bootstrap script | Flux itself (until 2026-11-30 also four Helm releases: admission engine, certificate manager, Postgres operator, ingress controller; Flux's helm-controller holds them since 2026-11-30 and 2026-12-01); and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every Flux upgrade | **built** for the charts: a chart bump merged in git is applied by Flux (all 4 Ready, read 2026-12-04); **open** for Flux's own version |
 | Hand-made objects at bootstrap | The age key Secret, the registry pull Secret, the site-values ConfigMap, the load-balancer range, and the `site` source and root Kustomization | Bring-up; a change to them in git does nothing until re-applied | **built**; recorded in a decision record that is still proposed, not accepted; nothing compares them with git |
 | K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open:** two writers by design (below) |
 | Drills by hand | Scratch databases and temporary network policies during a restore drill | Per drill, deleted after | **built**, by procedure |

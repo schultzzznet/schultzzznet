@@ -131,7 +131,7 @@ pull request -> checks -> squash merge -> signed bundle -> Flux pull -> admissio
 | Flux polls the source every 2 minutes; the Kustomizations reconcile every 5 minutes | No inbound path, and the pipeline holds no cluster credential | proven 2026-11-10/11 |
 | A chain of Kustomizations | Operators first; base and secrets after; policies after base; ingress after policies and the load balancer; tenants last | On a reading at 2026-11-11 (after the monitoring tenant was merged) the operators, base, policies, load balancer, ingress and four tenants were Ready; the monitoring tenants and their secrets were not Ready, and one was still reconciling; a later reading at 07:00 UTC the same day found all 19 Ready. The live figure is on the [status page](status.html), because a count here would age |
 | The artifact is signed | It is not. It is read through a moving tag | open (signing or pinning is the next step) |
-| Everything is reconciled | Software installed from Helm charts (the operators and ingress) is put in by the bootstrap script, not reconciled by Flux | open |
+| Everything is reconciled | Software installed from Helm charts (the operators and ingress) was put in by the bootstrap script until 2026-11-30; Flux's helm controller holds all four since 2026-11-30 and 2026-12-01. Flux's own version is still pushed | built (charts); open (Flux itself) |
 | An independent daily drift guard | Not built | planned |
 
 The evidence that git is the only way: on 2026-11-10, on the live site, fields were changed by
