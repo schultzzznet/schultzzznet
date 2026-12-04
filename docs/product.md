@@ -43,6 +43,8 @@ product team can shrink toward that size and spend more of its time on the probl
 which the AI does more of, through the same checks as anyone. Here it is one person with AI agents. Whether it holds for a
 small team, and how much it adds, is not measured.
 
+The whole lifecycle as one loop, with every role of the surgical team and who fills it here: [The loop](sdlc.html).
+
 Two tracks, not two teams ([Dual-Track Agile](https://www.svpg.com/dual-track-agile/)): discovery quickly finds what is
 worth building, and delivery builds it so it can be released and kept. What is practised and what is only the aim, read
 2026-11-27:

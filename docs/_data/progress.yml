@@ -5,7 +5,7 @@
 # After a change: python3 scripts/build-progress.py && make -C docs/assets/diagrams progress.png
 # The guard fails when the sums do not add up, when the picture was drawn from other data, when this file is older than
 # 21 days, or when a newer docs/_data/stats.yml disagrees with a figure both files hold.
-as_of: "2026-11-27"
+as_of: "2026-12-04"
 counts:
   steps_total: 12
   steps_done: 2
@@ -17,12 +17,12 @@ counts:
   rules_built: 4
   rules_partly: 23
   rules_not_built: 98
-  records: 137
-  records_pass: 100
-  records_fail: 23
-  records_partial: 12
-  records_note: 2
-  records_latest: "2026-11-26"
+  records: 152
+  records_pass: 107
+  records_fail: 24
+  records_partial: 15
+  records_note: 6
+  records_latest: "2026-12-03"
   single_points: 30
   single_points_accepted: 15
   single_points_fixed: 1
@@ -38,10 +38,10 @@ drills:
   - kind: "Power-off drills"
     short: "power-off"
     where: "live"
-    dates: "2026-11-19 and 25"
-    run: 5
+    dates: "2026-11-19 to 2026-12-03"
+    run: 7
     passed: 2
-    what: "A machine switched off without warning, the owner at the machines. On 2026-11-19 the second drill found cluster DNS stalling for about 51 s. After the fix the series started again on 2026-11-25: the first drill passed, and the second passed in part on two runs. No acknowledged write was lost."
+    what: "A machine switched off without warning, the owner at the machines. On 2026-11-19 the second drill found cluster DNS stalling for about 51 s. After the fix the series started again on 2026-11-25: the first drill passed, and the second passed in part on two runs, and again on 2026-12-01. On 2026-12-03 the machine holding a database primary was switched off with a new safety setting on: it failed over and lost none of 4,612 acknowledged writes, but writes stopped for about 74 s against a 30 s target. No acknowledged write was lost in any of them."
   - kind: "Restore drills"
     short: "restore"
     where: "live"
@@ -81,13 +81,13 @@ phases:
     title: "Power-off drills"
     group: "break"
     state: "current"
-    note: "1 of 2 passed live on 2026-11-19. Again on 2026-11-25: drill 1 passed, drill 2 passed in part twice; cluster DNS proven fixed. Rehearsed first: 3 of 5 passed."
+    note: "1 of 2 passed live on 2026-11-19. Again on 2026-11-25: drill 1 passed, drill 2 passed in part twice; cluster DNS proven fixed. Drill 2 in part again on 2026-12-01, and the loss of a database primary's machine in part on 2026-12-03. Rehearsed first: 3 of 5 passed."
   - number: 5
     title: "What the proof unlocks"
     group: "upgrade"
     state: "partly"
     note: "One Kubernetes upgrade ran live on 2026-11-18, ahead of this order, at the owner's go. Owed: a security benchmark, a second backup copy, patching, a load test."
-now: "The power-off drills started again on 2026-11-25, after the cluster DNS fix. The first passed with nothing failed. The second passed in part, twice. In the morning, pod creates were refused for 32 s and a false critical alert, from a bug in the database operator, ended the session. That evening, after the operator's update, a changed alert and admission on three replicas, nothing failed and no row was lost, but one lookup of an outside name on another node took over 1 s, which misses the run sheet's line. Found on the way: packet loss between two laptop nodes, which stopped when their Ethernet power saving was switched off, and first connections to the database poolers that take about 1 s, cause unknown. The third drill waits for the known gap of its rehearsal to be closed, or for a decision on its targets."
+now: "The power-off drills go on, one at a time, each rehearsed first. Drill 2 ran a fourth time on 2026-12-01 and passed in part: nothing the users reach failed and the database primary did not move, but new connections through both database poolers failed for 50 to 63 s, until the dead machine was declared down. On a test cluster, a database setting that refuses to promote a copy unless it provably holds every confirmed write closed a case that had lost confirmed writes (2026-12-02 and 03). It went live on the first of the two databases on 2026-12-03, and a power-off of that database primary's machine then failed over with none of 4,612 acknowledged writes lost, but writes stopped for about 74 s against a 30 s target. Drill 6 is still owed."
 steps:
   - number: 0
     title: "Charter, objectives and rules"
@@ -183,7 +183,8 @@ objectives:
     built: 1
     partly: 2
 next:
-  - text: "The owner weighs the second drill's one slow outside lookup. Then the third drill: close the known gap its rehearsal found, or decide on its targets, rehearse it again, and only then run it live."
-  - text: "Find why some first connections to the database poolers take about 1 s."
+  - text: "The same database safety setting on the second database, then a drill for it."
+  - text: "Drill 6, the server that holds the ingress address and a database primary at once."
+  - text: "Faster failover: new connections through a database pooler on a dead machine fail until it is declared down, and a primary's loss stops writes for about 74 s against a 30 s target. Each fix is tried on the test cluster against the measured baseline first."
   - text: "Then upgrade: a security benchmark run, a second backup copy, routine patching, a load test against a target, and a decision on AI-assisted operations last."
-  - text: "Alongside: the other two reference apps, keys held off the machine, and the cutover once every contract check is green."
+  - text: "Alongside: the second reference app's phone slice, the timed first use of the read-only CI view, keys held off the machine, and the cutover once every contract check is green."
