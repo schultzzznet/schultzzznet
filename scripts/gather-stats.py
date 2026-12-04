@@ -133,7 +133,7 @@ SCHEMA = [
         ("kustomizations", "int"), ("kustomizations_ready", "int"),
         ("kustomizations_suspended", "int"), ("kustomizations_prune_on", "int"),
         ("sources_ready", "int"), ("revisions_in_use", "int"), ("artifact_age_hours", "int"),
-        ("artifact_signed", "nm"),
+        ("artifact_signed", "nm"), ("helm_releases", "int"), ("helm_releases_ready", "int"),
     ]),
     ("admission", [
         ("policies", "int"), ("policies_ready", "int"), ("policies_deny", "int"),
@@ -521,6 +521,9 @@ def measure_reconciler():
             ages.append((NOW - parse_time(built)).total_seconds() / 3600)
     if not ages:
         raise Fail("no source artifact with a build time found")
+    # the charts the controller installs and upgrades from git (the operators, the admission
+    # engine and the ingress since 2026-11-30); an empty list is a real 0, not a missing kind
+    hrs = kjson("helmreleases.helm.toolkit.fluxcd.io", "-A")["items"]
     return {
         "kustomizations": len(ks),
         "kustomizations_ready": sum(1 for k in ks if conds_true(k)),
@@ -534,6 +537,8 @@ def measure_reconciler():
         # a source verification block is the only thing that would make this measurable; the
         # artifact is not signed today, and a signed one would need a different probe
         "artifact_signed": NM,
+        "helm_releases": len(hrs),
+        "helm_releases_ready": sum(1 for h in hrs if conds_true(h)),
     }
 
 
@@ -656,8 +661,6 @@ PENDING = [
     ("an alert route that reaches a person (a paging, phone or e-mail receiver)", _alerts_page_someone),
     ("SBOM upload (an SBOM job or cron job)",
      lambda ctx: any("sbom" in n.lower() for n in ctx["job_names"])),
-    ("Helm releases (the HelmRelease resource definition)",
-     lambda ctx: "helmreleases.helm.toolkit.fluxcd.io" in ctx["crds"]),
 ]
 
 
@@ -1179,6 +1182,7 @@ def readme_block(stats, generated_at):
         ("Memory", f"{num(c['ram_gb'], 0)} GB"),
         ("Pods running", num(c["pods_running"])),
         ("Kustomizations ready", f"{rc['kustomizations_ready']} of {rc['kustomizations']}"),
+        ("Helm releases ready", f"{rc['helm_releases_ready']} of {rc['helm_releases']}"),
         ("Admission policies ready", f"{a['policies_ready']} of {a['policies']}"),
         ("Tenants with default-deny (structural count)", f"{a['tenants_default_deny']} of {a['tenant_namespaces']}"),
         ("Database instances ready", f"{d['instances_ready']} of {d['instances']}"),

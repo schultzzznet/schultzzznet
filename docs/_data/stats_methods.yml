@@ -39,6 +39,8 @@ reconciler:
   sources_ready: { label: "Sources Ready", how: "kubectl get the controller source objects (git, OCI, Helm, bucket); those with Ready True." }
   revisions_in_use: { label: "Revisions in use", how: "Same Kustomizations; distinct last-applied revisions. 1 means everything runs the same published artifact." }
   artifact_age_hours: { label: "Age of the oldest source artifact", unit: " hours", how: "Source objects; whole hours since the build time recorded in the artifact metadata (its stored time if that is missing). The oldest artifact in use is reported, so a stale one cannot hide behind a fresh one." }
+  helm_releases: { label: "Helm releases", how: "kubectl get the controller's Helm release objects in every namespace; every object. These are the charts the controller installs and upgrades from git: the operators, the admission engine and the ingress, handed to it on 2026-11-30 and 2026-12-01. Before that they were put in once by a bootstrap script." }
+  helm_releases_ready: { label: "Helm releases Ready", how: "Same objects; Ready condition True at the moment of measurement, which means the last install or upgrade succeeded, not that the software is correct." }
   artifact_signed: { label: "Source artifact signed", how: "Not measured, and the honest answer today is no: the published artifact is not signed and the controller is not set to verify one, so there is nothing to read. This line stays until a signing and verification setting exists; then it is replaced by a count." }
 admission:
   policies: { label: "Admission policies", how: "kubectl get the admission controller's validating, image-validating and mutating policy objects (the current policy kinds); every object. The older cluster-policy kind is not used and not counted." }
