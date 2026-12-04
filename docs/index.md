@@ -45,7 +45,8 @@ holds.**
 > ([The purpose of prototypes](https://www.svpg.com/the-purpose-of-prototypes/)). This platform is the other half: when a
 > slice earns its place, it is built properly on the same platform, signed, traced, backed up and drilled. Together that
 > makes proper discovery and proper delivery affordable for one person or a small team. Today the slices and the four-risk box are
-> practised; no live-data prototype has met a real outside user yet. [Product practice](product.html#dual-track-discovery-and-delivery)
+> practised; no live-data prototype has met a real outside user yet. [Product practice](product.html#dual-track-discovery-and-delivery);
+> the whole loop on one page, with Brooks' surgical team and the agents in it: [The loop](sdlc.html)
 
 It started with an app. Running it for real meant building everything around it: somewhere to run it, a way to ship
 every change safely, eyes on it once it runs, and a way to keep it up to date for years. That infrastructure became the
@@ -72,7 +73,8 @@ from git, the pull requests, the cluster's pull loop and the drill records. None
 ## The path, layer by layer
 
 One app's way from an idea to production and through the years after, in five layers and in the order the work meets
-them. Each line says what is built and what is only the aim, with a date. Read 2026-11-27.
+them. Each line says what is built and what is only the aim, with a date. Read 2026-11-27. The same path drawn as one loop,
+from an idea to a happy customer and back, with who does each step: [The loop](sdlc.html).
 
 **1. Decide and make the app: product first, rapid (RAD), test first (XP, TDD), contract first.**
 - **Product first, in thin slices** (a practice since 2026-11-17): every feature gets a four-risk box (value, usability,
@@ -86,9 +88,11 @@ them. Each line says what is built and what is only the aim, with a date. Read 2
   [Quality](quality.html#the-contract-testing-story-and-the-trap-inside-it)
 - **Rapid application development: an app in a day** (an aim, a plan item since 2026-11-27). After James Martin's
   *Rapid Application Development* (1991): working software early, in short timeboxes, with the user. An app lands by one
-  tenant entry, without touching platform code. Today: the warning app did it once, by its author, untimed. Next: the
-  location app's first slice is the first timed run, from an empty repository made from the template to a real phone,
-  with every hold-up published. [Applications](applications.html)
+  tenant entry, without touching platform code. The warning app did it once, by its author, untimed. The first timed
+  run, on 2026-12-01: a read-only view of the CI line went from its first build step (the design done beforehand) to
+  live on the home site in 6 h 24 min, with every hold-up recorded. Its timed first use is still owed, so the run passed
+  in part. Next: the location app's first slice, from an empty repository made from the template to a real phone.
+  [Applications](applications.html)
 - **Extreme programming, test first included** (partly real, the rest an aim and a plan item since 2026-11-27). After
   Kent Beck's *Extreme Programming Explained* and *Test-Driven Development: By Example*. Real today: small pull requests,
   continuous integration on every change, the AI as the pair that writes and the checks as the referee. The aim: test

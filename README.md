@@ -24,8 +24,9 @@ real customers who pay (none yet), and a platform is judged by the work built on
    ([SVPG](https://www.svpg.com/four-big-risks/)) answered before a feature is built, then Henrik Kniberg's thin slices
    (Crisp), each testable, usable or lovable, the first on a real phone. The API contract first, with a breaking-change gate, a
    contract fuzzer and a client generated from it. Extreme programming: small pull requests and continuous integration
-   are real; test first (TDD) is the aim, not a rule yet. Rapid application development: *an app in a day* is the aim,
-   not yet timed. Both are plan items since 2026-11-27.
+   are real; test first (TDD) is the aim, not a rule yet. Rapid application development: *an app in a day* is the aim;
+   the first timed run reached live in 6 h 24 min on 2026-12-01, and its timed first use is still owed. Both are plan
+   items since 2026-11-27.
 2. **Run it in production.** K3s on six machines, everything pulled from git by Flux, PostgreSQL with three copies and
    restore drills, failure drills up to pulling the plug.
 3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control.
@@ -105,26 +106,28 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-11-27 09:32 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-04 10:50 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
-**2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 24** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
+**2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- The failover fixes, one at a time on the simulated cluster against the measured baseline, now that its three weak scenarios are repaired.
+- Failover fixes, one at a time: the database safety setting goes on the second database next, followed by a drill.
+- The weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09.
 
 **Waiting on the owner:**
 
-- A key custody proof, about ten minutes; the workstation is free for it now.
-- The second power-off drill again, at the machines, planned for the next morning.
 - A decision on a trial that passed its first proof: take the next step, reject it, or try another option.
-- A decision on whether dependency updates held for approval may flow on their own.
+- A key custody proof, about ten minutes, with the workstation off.
+- The second power-off drill again, at the machines.
+- A review of two proposals for the open-source tool bar.
 
 **Next, in order:**
 
-1. The second power-off drill again (a worker holding a database standby).
-2. In parallel with the failover fixes: the second reference app starts moving to the new platform, phone first, reachable only from the owner's own devices at first.
-3. The third power-off drill, after the failover fixes, then the rest of the series and the upgrade phase ([Progress](https://schultzzznet.github.io/schultzzznet/progress.html)).
+1. The database safety setting on the second database, then a drill for it.
+2. Drill 6: the server that holds the ingress address and a database primary at once.
+3. In parallel with the failover work: the second reference app starts moving to the new platform, phone first.
+4. The private start page becomes an index of every view and register, generated from git.
 
 <!-- now:end -->
 
