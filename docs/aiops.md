@@ -555,13 +555,18 @@ and the vote file held no vote at all, none for almost six weeks, so "hand-grade
 "never graded". Each finding changed an option, and the vote fix is the first thing being built.
 
 **It is about to watch itself (December 2026).** Until now nothing noticed if the agent stopped.
-Three alerts are written and in review: the agent cannot be reached, its model server stopped
-answering, or no good poll has finished for two hours. Once live, the cluster's metrics store pulls
-the agent's own figures from its machine; a dashboard for them is in place and fills then. The two-hour alert was first written to count
+Three alerts now watch it: the agent cannot be reached, its model server stopped answering, or no
+good poll has finished for two hours. The cluster's metrics store pulls the agent's own figures from
+its machine, and a dashboard shows them. The two-hour alert was first written to count
 across restarts, so that an agent stuck in a crash loop could not stay quiet; that version would
 have fired falsely after an outage that ended in a restart. Two reviewers, each told to try to refute
 the rule, found it in review; three regression tests now replay those outage shapes. Each alert is
-fired once on purpose before it counts as proven, and none has been fired yet.
+fired once on purpose before it counts as proven. The first two were, on 6 December: each reached the
+chat channel after about ten minutes and cleared once the agent or the model server was back. The
+two-hour alert waits for its fix to go live. Stopping the model server also showed that a package
+update had quietly dropped its memory limits, which keep a second model off a machine it shares with
+the cameras. They were put back by hand the same morning; a change that makes the setup own that file, so an
+update cannot drop them again, is in review.
 
 **What this does not show.** No answer from the live agent has a human grade yet, and the cloud
 model has answered no live question. The measure that matters, graded posts each month, starts
