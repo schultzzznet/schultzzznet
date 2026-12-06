@@ -6,6 +6,7 @@ tldr_use: "A design to borrow if you want an AI near production: proposals only,
 reread: 2026-11-26
 body_read: 2026-11-26
 summary:
+  - "**New, December 2026:** the agent's quality comes first. A small hosted Claude model scored at least as well as the local one on the golden cases, twenty times faster; it gets a narrow, capped door, and no live question has gone out yet. Three alerts that watch the agent itself are in review ([below](#the-ai-brain-on-the-new-platform-december-2026))."
   - "**Mostly V1.0 (retired 2026-11-10):** the page describes the operations agent and alerting loop as measured up to 2026-10-30. **On the new platform (2026-11-26):** alerts reach a chat channel since 2026-11-16, and nothing pages a person. An operations agent is back since 2026-11-25, read-only: deployed from a merged commit on a machine outside the cluster, with a read-only token."
   - "**What V1.0's agent was:** alerts went straight to chat; a small local model answered questions, wrote a morning digest and *proposed* fixes; a cloud model graded its posts daily. Nothing either said was executed: an allowlisted guardrail layer disposed, and almost every action waited for a named person's click."
   - "**Where the people were:** a click on every action, a monthly graded sample of eight posts, and a guard that went red after 35 days without one. The cloud model's grades were drafts and could not satisfy that guard."
@@ -509,6 +510,62 @@ safer. It does not show the model reasons well about incidents, which remains th
 has never made. The loop's first review was due by 2026-11-26; V1.0's agent was retired before it. The new agent reads
 alerts again since 2026-11-25, and the grading of its posts is kept by a decision of 2026-11-22 but not
 built (2026-11-26).
+
+---
+
+## The AI brain on the new platform (December 2026)
+
+*Added 2026-12-06. On the new platform the agent watches the cluster from a separate machine,
+reads it with a read-only token, and acts on nothing; changes reach the platform only through git.
+In early December the owner put the agent's quality first in the order of work. This is what the
+first days of that produced.*
+
+**A cloud model on the same test as the local one (measured 2026-12-05).** The agent is checked
+on golden cases: seven fixed questions with known right answers, each asked five times, three of
+them kept out of tuning so that overfitting shows. The small local model scores 31 of 35, and 14 of
+15 on the held-out cases. A small hosted Claude model, run through the same gate under a spending
+cap of one dollar, scored 32 of 35 and 14 of 15, at a median of about 2 seconds a call against about
+46 for the local model on a larger machine, for about one cent in all. Read by hand, one of its
+three misses was the checker's own false alarm, not the model's. The two runs differ in more than
+the model, so the gate rejects the comparison by design: one point in 35 is inside the noise.
+What it shows is that the cheap cloud model is at least as good and twenty times faster, not that it
+is better.
+
+**A narrow door to the cloud, decided before it was built (2026-12-05).** The local model still
+answers first. A question from the chat channel goes to the cloud model only when the local answer
+fails a fixed check (no answer, a cut-off answer, a known failure pattern), or when the owner asks
+for it with one click: a cloud reaction placed under each local answer, beside the three vote
+buttons. Then the cloud answer appears in the same thread, so each such question gets a pair of
+answers to grade side by side. The rest of the design is about what may not happen:
+
+- only listed people's questions can go out, and only after a filter in code replaces addresses
+  and refuses secrets and raw log lines, on every round of the conversation;
+- the hourly poll and the security pass stay local; the daily digest and the proposed actions stay
+  local until the owner has graded 50 answers;
+- spending has hard caps per call, per day and per month, kept in a ledger that refuses the call
+  when it cannot be read, with a switch the owner can flip from a phone, and an alert at 80 percent
+  of the month;
+- nothing leaves before an offline replay of recorded questions that the owner approves and then
+  grades by hand; only after that is the door opened.
+
+**Writing the decision was a probe.** Checking each option against the code found four things
+nobody had written down: the agent called its model directly, past the router that was built to
+cap it; anyone in the chat channel could ask it a question; its answers carried internal addresses;
+and the vote file held no vote at all, none for almost six weeks, so "hand-graded" had quietly meant
+"never graded". Each finding changed an option, and the vote fix is the first thing being built.
+
+**It is about to watch itself (December 2026).** Until now nothing noticed if the agent stopped.
+Three alerts are written and in review: the agent cannot be reached, its model server stopped
+answering, or no good poll has finished for two hours. Once live, the cluster's metrics store pulls
+the agent's own figures from its machine; a dashboard for them is in place and fills then. The two-hour alert was first written to count
+across restarts, so that an agent stuck in a crash loop could not stay quiet; that version would
+have fired falsely after an outage that ended in a restart. Two reviewers, each told to try to refute
+the rule, found it in review; three regression tests now replay those outage shapes. Each alert is
+fired once on purpose before it counts as proven, and none has been fired yet.
+
+**What this does not show.** No answer from the live agent has a human grade yet, and the cloud
+model has answered no live question. The measure that matters, graded posts each month, starts
+with the vote fix.
 
 ---
 
