@@ -3,7 +3,7 @@ title: What I'd do differently
 tldr_what: "The list of things that went wrong while building the platform, each with what it cost. Several are still visible in the system today. Regret without a number attached does not count as an entry."
 tldr_why: "The recurring ones are the useful ones: believing status output, over and over; two sources of truth, every time; DNS that was highly available on paper and stalled for 51 seconds in a power cut; the same network fault, twice."
 tldr_use: "Mistakes you can avoid without paying for them yourself, and, for anyone hiring, probably the most informative page on the site. What the owner would keep unchanged is in lesson 8."
-reread: 2026-11-21
+reread: 2026-12-06
 body_read: 2026-11-21
 summary:
   - "**What it is:** the list of things that were wrong on the way, several still visible in the system. The rule for an entry is that it cost something and the cost can be described: regret without a number attached is just modesty."
@@ -636,6 +636,31 @@ still open.
 > first at the link going to sleep. Ping at two spacings and read the power-saving state before
 > suspecting anything else, and make every fix an operating-system update can undo into a check
 > that runs after the update.
+
+---
+
+## 17. The day the AI brain got a measure and a door
+
+*Added 2026-12-06. Dated 2026-12-05. Three short ones from one day's work on the operations
+agent ([the account](aiops.html#the-ai-brain-on-the-new-platform-december-2026)).*
+
+**1. An alert that remembers across restarts must forget across outages.** The rule "no good
+poll for two hours" was made to count across restarts, so a crash loop could not hide. Its first
+version would have fired after an outage that ended in a restart, reading the gap as a stale poll.
+Two reviewers told to refute it found the false alarm in review.
+> Test an alert against the outages it will meet, not only the fault it is for.
+
+**2. Writing the decision is a probe.** The brief on letting a cloud model answer found, by
+checking each option against the code, that the agent bypassed its own spending router, that anyone
+in the channel could ask it things, that its answers carried internal addresses, and that no vote
+had been recorded for almost six weeks.
+> Read the call path before you write the choice.
+
+**3. An estimate is a claim about the code.** The assistant priced hourly polls on a cloud model
+at about a quarter-dollar a month; the polls make no model call at all. The same day it ran the
+cloud test on a machine where no tests run, without asking first about the machine, and said so after. Both were
+corrected in the open.
+> Read the call path before you price it, and ask before an exception, not after.
 
 ---
 
