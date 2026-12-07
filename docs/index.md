@@ -288,6 +288,7 @@ yet*. What V1.0 measured and corrected is kept further down under dated headings
 | **20 minutes** | Add [reliability](reliability.html), which describes the new platform's failure scenarios and the drills run against them (no uptime; the first machines were switched off on 2026-11-19), and [what outside reviews found](lessons.html#13-what-outside-reviews-found), which is about V1.0 (retired 2026-11-10) |
 | **One story** | [One incident, in full](incident.html), from 2026-08-20 on V1.0 (retired 2026-11-10): a SEV1 quorum loss nothing detected, published because omitting it would be more impressive and less true |
 | **An hour** | Add [the delivery chain](platform.html), which describes the new platform (its V1.0 parts are labelled), and [the operations agent](aiops.html), which is V1.0 (retired 2026-11-10); [AI in development](ai-dev.html) is the cloud half of the AI story |
+| **A customer, or about to be one** | [Customers' corner](customers.html): dated security notices, known issues with their fix plans, how updates arrive, and how to report a problem. There are no customers yet |
 | **Code** | [`examples/`](https://github.com/schultzzznet/schultzzznet/tree/main/examples), four extracted, runnable, commented artifacts, one with a self-test that demonstrates its own bug |
 | **Tooling arguments** | [Why these tools, and what got rejected](choices.html) |
 | **Hiring** | [What I'd do differently](lessons.html) is probably the most informative page here |

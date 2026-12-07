@@ -8,6 +8,9 @@
     - { title: Progress, url: /progress.html }
     - { title: V1.0 and V2.0, url: /versions.html }
     - { title: History, url: /history.html }
+- section: Customers
+  pages:
+    - { title: "Customers' corner", url: /customers.html }
 - section: Platform
   pages:
     - { title: Delivery chain, url: /platform.html }
