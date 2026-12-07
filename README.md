@@ -33,7 +33,7 @@ real customers who pay (none yet), and a platform is judged by the work built on
 4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; dependency updates held
    for a click.
 5. **AI agents in both.** A frontier model builds through the same gates as a person; a small local model watches the
-   running cluster, read-only.
+   running cluster, read-only, with a hosted second opinion on the owner's click, after a filter in code.
 
 The platform is private; the write-up at **<https://schultzzznet.github.io/schultzzznet/>** is public.
 
@@ -106,17 +106,19 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-04 10:50 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-07 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
+- The AI that watches the platform is compared with a small hosted model on answers the owner picks, for a week, before anything automatic is switched on.
 - Failover fixes, one at a time: the database safety setting goes on the second database next, followed by a drill.
 - The weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09.
 
 **Waiting on the owner:**
 
+- A choice on the AI watcher's two-hour alert: tighten the rule, or move its target a little.
 - A decision on a trial that passed its first proof: take the next step, reject it, or try another option.
 - A key custody proof, about ten minutes, with the workstation off.
 - The second power-off drill again, at the machines.
