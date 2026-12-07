@@ -74,7 +74,9 @@ secrets), has been published (read 2026-12-07, from secondary sources). Existing
 The order of work is not the order of risk. The review starts with an inventory: every key and what uses it, and the
 key exchange each link negotiates, recorded with dates; a key nothing needs any more is retired. Then the secrets, then
 the login keys. This notice gets a dated line as each step is done. The review starts after the current work queue. It
-is not urgent: nothing is known to be broken. A plan item for it was proposed on 2026-12-07 and is in review.
+is not urgent: nothing is known to be broken.
+
+- 2026-12-07: the review is an item in the platform's plan, accepted the same day.
 
 ### 2026-12-06: High-severity findings in a TLS library inside internal tools
 
