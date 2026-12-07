@@ -717,7 +717,8 @@ sed -i.bak 's/^    id: "KI-009"$/    id: "KI-010"/; s/^  - id: "KI-009"$/  - id:
 grep -q 'KI-010' "$tmp/site/docs/_data/customers.yml" || { echo "FAIL: the planted gap did not land in customers.yml"; exit 1; }
 must_fail "a skipped item number" "$customers_rule"
 scratch
-sed -i.bak 's/^tracking_live: false$/tracking_live: true/' "$tmp/site/docs/_data/customers.yml"
+# Tracking is live since 2026-12-07: make sure it is on, then take one item's issue away.
+sed -i.bak -e 's/^tracking_live: false$/tracking_live: true/' -e 's/^    issue: 52$/    issue: null/' "$tmp/site/docs/_data/customers.yml"
 must_fail "tracking live with items that have no issue" "$customers_rule"
 scratch
 sed -i.bak 's/^### SN-002: Post-quantum readiness review {#sn-002}$/### Post-quantum readiness review/' "$tmp/site/docs/customers.md"

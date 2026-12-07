@@ -14,7 +14,7 @@
 # Written in the shape the checker reads: quoted strings, whole numbers, true/false/null, two levels at most. Nothing here
 # may name a machine, an address, an exact software version, or how a weakness could be used; an open weakness is
 # described only by its effect and its plan. A "|" would break the page's tables and is refused.
-tracking_live: false
+tracking_live: true
 repo: "schultzzznet/schultzzznet"
 items:
   - id: "SN-001"
@@ -24,7 +24,7 @@ items:
     opened: "2026-12-06"
     updated: "2026-12-07"
     next_update: "After the first daily rescan of the running images that passes, and after the weekly scan of 2026-12-13"
-    issue: null
+    issue: 52
     affects: "Internal tools only. No released app and no customer data"
     action: "Nothing"
   - id: "SN-002"
@@ -34,7 +34,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When the review starts; at the latest by 2027-01-21 (the 45-day re-check)"
-    issue: null
+    issue: 53
     affects: "The platform's encrypted secrets, its links and its login keys. No released app and no customer data"
     action: "Nothing"
   - id: "KI-001"
@@ -44,7 +44,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 54
     effect: "An app could stop until the machine is back. Of 30 single points of failure in the register, 15 are accepted, none of them on an app's path; 1 is proven fixed (cluster DNS, by a power-off on 2026-11-25); 14 are open, 7 of them on an app's path"
     workaround: "None"
     plan: "The power-off drills, then the upgrade phase ([Progress](progress.html), [High availability](reliability.html))"
@@ -56,7 +56,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "After the drill on the second database"
-    issue: null
+    issue: 55
     effect: "An app could not save for over a minute when a database machine failed. A power-off of the primary's machine lost none of 4,612 confirmed writes, but writes stopped for about 74 s against a 30 s target (2026-12-03). In an earlier drill, new connections through the database's connection pools failed for 50 to 63 s (2026-12-01)"
     workaround: "None"
     plan: "The safety setting goes on the second database next, then a drill for it ([Now](now.html))"
@@ -68,7 +68,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 56
     effect: "An outage at night is seen only when someone reads the chat channel. Alerts reach a chat channel; nothing pages a person"
     workaround: "None"
     plan: "No date yet ([Status](status.html), [How we work](how-we-work.html))"
@@ -80,7 +80,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 57
     effect: "An event that destroys the house could lose data. A second copy sits on the house NAS since 2026-11-24, in the same house"
     workaround: "None"
     plan: "No date yet ([The estate](index.html))"
@@ -92,7 +92,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "After the first scheduled restore test, due on 2026-12-09"
-    issue: null
+    issue: 58
     effect: "Going back to an older point in time may not work. On 2026-11-24 the newest backup restored, but an older one stopped at a log segment the store listed and could not serve. Point-in-time recovery and a total-loss restore have not been run"
     workaround: "Restore from the newest backup"
     plan: "A weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09 ([High availability](reliability.html), [Now](now.html))"
@@ -104,7 +104,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 59
     effect: "If the working key were lost, the platform's secrets might not be recoverable. A recovery key exists; restoring from it has not been tested"
     workaround: "None"
     plan: "A test of the recovery key with the owner's workstation switched off waits for the owner ([How we work](how-we-work.html), [Now](now.html))"
@@ -116,7 +116,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 60
     effect: "A short login outage may not show on the status page. The sign-in probe stayed good through a login database outage of about 20 s (2026-11-17)"
     workaround: "None"
     plan: "A probe that needs the database is to be designed ([High availability](reliability.html))"
@@ -128,7 +128,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 61
     effect: "An app could not save for longer when a database machine failed at such a time: the failover starts about 13.5 s after the loss instead of about 3 s (2026-11-17)"
     workaround: "None"
     plan: "No date yet ([High availability](reliability.html))"
@@ -140,7 +140,7 @@ items:
     opened: "2026-12-07"
     updated: "2026-12-07"
     next_update: "When its status changes; the page is re-checked by 2027-01-21 at the latest"
-    issue: null
+    issue: 62
     effect: "Loc8's geofence alerts are detected on the server and never shown; Warn counts votes without tying them to a user, so a count cannot be trusted yet; several settings rows do nothing; nothing tests the maps or real-time behaviour"
     workaround: "None needed yet: none of the apps is released"
     plan: "Listed on [the reference apps](apps.html)"

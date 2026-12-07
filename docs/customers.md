@@ -11,7 +11,7 @@ summary:
   - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **in progress**: fixed in two of our images, running since 2026-12-06, not yet confirmed by a scan; one more internal component waits for its base image."
   - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and every running image every week; a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
-  - "**Following and reporting:** each item is to get a public issue titled with its number, comments locked so only the owner posts; none is open yet. Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
+  - "**Following and reporting:** each item has a public issue titled with its number, comments locked so only the owner posts (since 2026-12-07). Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
 
 # Customers' corner
@@ -55,7 +55,7 @@ The tables, each notice's status line and the [item history](#item-history) are 
 guard fails the build when a number is malformed, repeated or skipped, when an item on the page is not in the file or
 the other way round, or when a status word is not one of the words above.
 
-**Following an item.** Each item is to get an issue in
+**Following an item.** Each item has an issue in
 [the public repository](https://github.com/schultzzznet/schultzzznet/issues), titled with its number, for example
 "[SN-001] High-severity findings in a TLS library inside internal tools". Its labels give its kind and its status, the
 owner posts each of the item's dated lines there as a comment, and it is closed when the item is. A check run by hand
@@ -63,7 +63,7 @@ before and after each update fails when an issue lacks one of the item's dated l
 state. Comments are locked, so only the owner posts there and the issue repeats what this page says and no more; this
 page stays the record. A question goes in the *Question* form (see [below](#reporting-a-problem)). Subscribing to an
 issue, to be told of each change, needs a free account where the repository is hosted; without one, watch this page.
-No tracking issue is open yet (2026-12-07); once they are, each number below links its issue.
+Since 2026-12-07 every item has its tracking issue, and each number below links it.
 
 ## Security notices
 
