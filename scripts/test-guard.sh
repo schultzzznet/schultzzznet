@@ -17,6 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 scratch() { # a fresh copy of the publishable tree
   rm -rf "$tmp/site" && mkdir -p "$tmp/site"
   cp -R "$root/docs" "$root/examples" "$root/README.md" "$root/SECURITY.md" "$root/scripts" "$tmp/site/"
+  mkdir -p "$tmp/site/.github" && cp -R "$root/.github/ISSUE_TEMPLATE" "$root/.github/labels.yml" "$tmp/site/.github/"
 }
 
 plant() { # <text>   appended to an existing, already-listed page, so only the content is wrong
@@ -707,3 +708,24 @@ sed -i.bak 's/^  - text: "A key custody proof/  - text: "On delli7c1, a key cust
 grep -q delli7c1 "$tmp/site/docs/_data/now.yml" || { echo "FAIL: the planted machine name did not land in now.yml"; exit 1; }
 must_fail "a machine name in a Now item" "fleet hostnames"
 (cd "$root" && python3 scripts/build-now.py --self-test)
+
+# --- the Customers' corner (docs/_data/customers.yml): numbered items, the page in step, tracking issues once live ---
+# Each fault through the guard, refused by the rule that owns it; the checker's own self-test plants the rest.
+customers_rule="Customers' corner items are numbered, in step with the page, and tracked"
+scratch
+sed -i.bak 's/^    id: "KI-009"$/    id: "KI-010"/; s/^  - id: "KI-009"$/  - id: "KI-010"/' "$tmp/site/docs/_data/customers.yml"
+grep -q 'KI-010' "$tmp/site/docs/_data/customers.yml" || { echo "FAIL: the planted gap did not land in customers.yml"; exit 1; }
+must_fail "a skipped item number" "$customers_rule"
+scratch
+sed -i.bak 's/^tracking_live: false$/tracking_live: true/' "$tmp/site/docs/_data/customers.yml"
+must_fail "tracking live with items that have no issue" "$customers_rule"
+scratch
+sed -i.bak 's/^### SN-002: Post-quantum readiness review {#sn-002}$/### Post-quantum readiness review/' "$tmp/site/docs/customers.md"
+must_fail "a notice in the data with no heading on the page" "$customers_rule"
+scratch
+sed -i.bak 's/^blank_issues_enabled: false$/blank_issues_enabled: true/' "$tmp/site/.github/ISSUE_TEMPLATE/config.yml"
+must_fail "blank issues allowed" "$customers_rule"
+scratch
+sed -i.bak 's/^    description: "Being worked on"$/    description: "Being worked on at 192.168.1.20"/' "$tmp/site/.github/labels.yml"
+must_fail "a LAN address in a label description" "private LAN addresses"
+(cd "$root" && python3 scripts/check-customers.py --self-test)

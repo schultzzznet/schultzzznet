@@ -1,0 +1,10 @@
+# Every issue starts from a form, so a report never lands without the warning about security details.
+# scripts/check-customers.py fails the build if blank issues are allowed or the private security link is lost.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/schultzzznet/schultzzznet/security/advisories/new
+    about: A security problem goes here, never in a public issue. If this option is not shown, see SECURITY.md for the fallback.
+  - name: Customers' corner
+    url: https://schultzzznet.github.io/schultzzznet/customers.html
+    about: Numbered security notices and known issues, each with its status and fix plan. Your problem may be listed there.

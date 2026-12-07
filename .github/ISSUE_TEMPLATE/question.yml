@@ -1,0 +1,32 @@
+name: Question
+description: A question about the site, the Customers' corner or one of its known issues. Not for security problems or security notices.
+labels: ["customers-corner", "question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Not for security problems.** This issue is public. A security problem, and any question about a security
+        notice (SN-nnn), goes only through
+        [Report a vulnerability](https://github.com/schultzzznet/schultzzznet/security/advisories/new), or the fallback
+        in [SECURITY.md](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md). Leave out anything personal.
+        A question is read; no reply and no response time are promised.
+  - type: checkboxes
+    id: not-security
+    attributes:
+      label: Not about security
+      options:
+        - label: This question holds no security detail, is not about a security notice, and holds nothing personal.
+          required: true
+  - type: input
+    id: item
+    attributes:
+      label: Known issue number, if it is about one
+      description: A known issue from the Customers' corner, such as KI-003. Leave empty if none fits.
+    validations:
+      required: false
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

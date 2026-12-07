@@ -31,6 +31,15 @@ pages. Reports based on such testing will not be treated as good-faith research.
 Please include what you found and where, what an attacker could do with it, and how to reproduce it.
 A fix suggestion is welcome but not required. Please do not open a public issue with the details.
 
+**Not a security problem?** Something that does not work the way the site says goes in the public
+*Report a problem* form under the repository's Issues; a question goes in the *Question* form. The
+forms need a free account here; without one, email **support@schultzzz.net**. Security problems never go
+to that address: they come here, through the route above.
+The [Customers' corner](https://schultzzznet.github.io/schultzzznet/customers.html) lists the numbered
+security notices (SN-nnn) and known issues (KI-nnn), each with its status and plan. Anything about a
+security notice comes here, through the private route above. A public issue is never the place for
+security details: the issue forms link back here, and the tracking issues are locked to comments.
+
 ## What to expect
 
 This is a personal project, not a company with a security team or an SLA. There is no bug bounty.

@@ -1,0 +1,47 @@
+# Labels for the Customers' corner's issues (docs/customers.md). Kept here so they are reviewed like any change; nothing
+# applies this file automatically. To create or update them (needs gh, logged in, with write access to the repository):
+#
+#   python3 - <<'PY'
+#   import json, re, subprocess
+#   t = open(".github/labels.yml").read()
+#   for name, color, desc in re.findall(r'- name: (".*")\n    color: (".*")\n    description: (".*")', t):
+#       subprocess.run(["gh", "label", "create", json.loads(name), "--color", json.loads(color),
+#                       "--description", json.loads(desc), "--force"], check=True)
+#   PY
+#
+# scripts/check-customers.py fails the build when a label an item or an issue form needs is missing here.
+# Status labels mirror the status words of docs/_data/customers.yml, with a dash for a space.
+labels:
+  - name: "customers-corner"
+    color: "1d76db"
+    description: "About the Customers' corner: a notice, a known issue, or a report from a user"
+  - name: "security-notice"
+    color: "b60205"
+    description: "Tracks a numbered security notice (SN-nnn) on the Customers' corner"
+  - name: "known-issue"
+    color: "d93f0b"
+    description: "Tracks a numbered known issue (KI-nnn) on the Customers' corner"
+  - name: "report"
+    color: "fbca04"
+    description: "A problem reported through the Report a problem form, not yet triaged"
+  - name: "question"
+    color: "c5def5"
+    description: "A question asked through the Question form"
+  - name: "status:planned"
+    color: "ededed"
+    description: "Planned, not started"
+  - name: "status:open"
+    color: "ededed"
+    description: "Known, not being worked on yet"
+  - name: "status:in-progress"
+    color: "0e8a16"
+    description: "Being worked on"
+  - name: "status:fixed"
+    color: "5319e7"
+    description: "Fixed; the item is closed"
+  - name: "status:no-action-needed"
+    color: "5319e7"
+    description: "Nothing needs to be done; the notice is closed"
+  - name: "status:accepted"
+    color: "5319e7"
+    description: "Closed without a fix; the reason is in the item's history"

@@ -1,0 +1,8 @@
+{%- comment -%}
+  One item's status line on the Customers' corner, drawn from docs/_data/customers.yml so the status, the dates and the
+  tracking link are typed once. Usage, on its own line under the item's heading: {% include customer-item.html id="SN-001" %}
+  scripts/check-customers.py fails the build when an item has no such line, or a line names an item the file does not have.
+{%- endcomment -%}
+{%- assign x = site.data.customers.items | where: "id", include.id | first -%}
+**{{ x.id }}. Status: {{ x.status }}.** Opened {{ x.opened }}, last update {{ x.updated }}. Next update: {{ x.next_update }}.
+{%- if x.issue %} Follow it in [issue #{{ x.issue }}](https://github.com/{{ site.data.customers.repo }}/issues/{{ x.issue }}).{% else %} No tracking issue yet.{% endif %}

@@ -5,7 +5,7 @@
 # written from scratch rather than copied out of the private repo, precisely so
 # there is nothing to scrub — this script asserts that stays true.
 #
-# Usage: scripts/check-public-docs.sh [path ...]   (default: docs/ examples/ README.md SECURITY.md Makefile scripts/build-progress.py scripts/build-now.py)
+# Usage: scripts/check-public-docs.sh [path ...]   (default: docs/ examples/ README.md SECURITY.md Makefile scripts/build-progress.py scripts/build-now.py .github/ISSUE_TEMPLATE .github/labels.yml)
 #
 # GUARD_CONTENT_ONLY=1 runs the leak patterns alone and skips the structural checks
 # (nav, stats freshness, stats methods). scripts/gather-stats.py uses it to vet its own
@@ -23,7 +23,8 @@ TARGETS=("$@")
 # for one purpose does NOT enrol it in the others, and the gap is silent because
 # the check still passes — just over less than you think. When adding a directory
 # of publishable content, grep for every place the old list is named.
-[ ${#TARGETS[@]} -eq 0 ] && TARGETS=(docs examples README.md SECURITY.md Makefile scripts/build-progress.py scripts/build-now.py)
+# The issue forms and labels (2026-12-07) are public text a reader sees when reporting, so they are enrolled too.
+[ ${#TARGETS[@]} -eq 0 ] && TARGETS=(docs examples README.md SECURITY.md Makefile scripts/build-progress.py scripts/build-now.py .github/ISSUE_TEMPLATE .github/labels.yml)
 
 fail=0
 report_at() { # <label> <regex> <why> <path ...>
@@ -235,6 +236,15 @@ if [ -z "${GUARD_CONTENT_ONLY:-}" ] && [ -f docs/_data/nav.yml ]; then
   check_py "the Now board is fresh, well formed, and the README block is in step" \
     "docs/_data/now.yml is kept by hand on every change of state; read the state again, fix the file and move as_of, then python3 scripts/build-now.py --write." \
     build-now.py --check
+  # The Customers' corner numbers every notice and known issue so it can be followed and quoted: a number may never be
+  # skipped, repeated or reused, the page must agree with its data file, and a tracking issue is required once tracking is live.
+  # CUSTOMERS_AGAINST=<git ref> (set by make check and CI, never inside test-guard.sh's scratch copies, which have no
+  # history) also refuses an item that is gone, a number reused for another item, or a history line removed since that ref.
+  customers_args=(--check)
+  [ -n "${CUSTOMERS_AGAINST:-}" ] && customers_args+=(--against "$CUSTOMERS_AGAINST")
+  check_py "Customers' corner items are numbered, in step with the page, and tracked" \
+    "docs/_data/customers.yml is the single source of the Customers' corner's items; fix the file or the page, never renumber or remove, then python3 scripts/check-customers.py --check." \
+    check-customers.py "${customers_args[@]}"
 fi
 
 # A fast reader gets an "In short" block on every page, and the block must not be allowed to go stale: it is the one
