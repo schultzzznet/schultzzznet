@@ -3,8 +3,8 @@ title: "Academy: Data"
 tldr_what: "Module 7 of the Academy: how a Postgres database runs as three copies on three nodes under an operator, what a commit waits for, how a failover picks the new primary, and when it must refuse to."
 tldr_why: "Measured, not assumed: in a split that cut the primary off with one standby, the operator promoted the other standby and lost 121-123 acknowledged rows in 3 of 3 runs; with one more check it refused in 5 of 5 and lost none."
 tldr_use: "A worked model of synchronous quorum replication and quorum-checked failover that carries over to any small cluster, five failure scenarios to reason through, and a laptop exercise that breaks it on purpose."
-reread: 2026-12-03
-body_read: 2026-12-03
+reread: 2026-12-07
+body_read: 2026-12-07
 summary:
   - "**What it is:** every database at home is three instances on three different nodes, each on its own node's local disk. One primary takes writes; a commit waits until at least one of the two standbys has it on disk."
   - "**Failover:** an operator in the cluster watches the instances. When the primary is lost it promotes a standby; with the quorum check on, only one that is sure to hold every acknowledged commit."
@@ -41,52 +41,156 @@ from it, and the scenarios show where it costs.
 
 ## How it works
 
-> **Draft: the owner writes this section.** The notes below are the material from the sessions it comes from; they become prose
-> in the owner's words. Nothing here is final until that is done.
+> **Draft, for the owner's review:** written by the assistant from the owner's learning sessions of 2026-12-03, at the owner's
+> request of 2026-12-07.
 
-Notes, in the order the section should go:
+### Three pieces, kept apart
 
-1. **Three pieces, kept apart.**
-   - The **API server and etcd**: the cluster's record of what should be and what is (pods, labels, the database's declared
-     shape). Nothing acts on anything else directly; everything reads and writes here.
-   - The **operator**: two pods, one active (it holds a lease; the other takes over if it lapses). A control loop: watches each
-     database object, asks each instance for its position in the write-ahead log, and acts only by writing to the API: which
-     instance should be primary, and the labels that decide where the app's connection goes. It never touches Postgres itself.
-   - The **instance manager**: the first process in every database pod. It runs Postgres, reports its state, and promotes its
-     own Postgres only when two things hold: the record names it as the primary, and it holds the database's primary *lease*
-     (a Kubernetes Lease, taken over only once the old primary releases it or it expires; in the home drills this wait was about
-     16 s of a failover). On the primary it also runs an isolation check: when it cannot reach the API and cannot reach at least
-     one other instance (so says the code of the release we run; older documentation says "any"), its liveness probe fails and
-     Postgres is restarted, with a smart shutdown that gives open sessions a short grace. It comes back as a standby only if
-     another instance was made primary meanwhile; otherwise it is the primary again once it reaches the API.
-2. **How an app finds the primary.** The app connects to a Service (`<db>-rw`, here through a pool). The Service selects the pod
-   labelled primary; the control plane turns that into a list of addresses; every node's proxy programs that list locally.
-   A node cut off from the API keeps the last list it had.
-3. **What a commit waits for (`number`).** The primary writes the change to its own disk, streams it to both standbys, and waits
-   until `number` of them confirm it is on disk. Only then does the app hear "committed". All standbys get everything; only
-   `number` are *guaranteed* to have it at the moment of "committed", and which ones is not recorded. With `method: any` and
-   `number: 1`: any one of the two. Copies guaranteed at "committed": `number + 1`.
-4. **`dataDurability: required`.** If fewer than `number` standbys are there to confirm, commits wait rather than go ahead on the
-   primary alone. The alternative (`preferred`) keeps writing with one copy.
-5. **Failover.** The primary is gone; the operator promotes the most advanced standby, moves the label, and the old primary,
-   when it returns, is rewound to follow the new one (or, if that fails, rebuilt from it). Anything the old primary committed
-   that the new one never received is thrown away.
-6. **The split case.** The primary and one standby are cut off together from the operator. On their side, commits still succeed
-   (the standby there confirms them), until the isolated primary's liveness probe fails about a minute in. On the other side,
-   the operator sees a lost primary and one standby, and promotes it. On heal the old primary cannot simply rejoin: it must be
-   rewound or, as on the test copy after every such run, destroyed and rebuilt from the new primary. Either way the commits made
-   on its side after the cut are gone, though every one was acknowledged.
-7. **The quorum check (`failoverQuorum`).** Before promoting, the operator must see enough standbys to be sure one of them
-   holds every acknowledged commit. Because each commit is on at least `number` of the standbys, it must see at least
-   **standbys − number + 1**. Fewer, and it refuses. The same rule in a general form: *those who must confirm a write + those
-   you must see before trusting a new leader > the total*; the two groups then always overlap. etcd uses the same rule with a
-   majority on both sides (module 4).
-8. **Planned moves are not failovers.** A drain of the primary's node is held by a disruption budget that allows no eviction of
-   the primary; the operator first does a **switchover** (the primary stops taking writes, a standby catches up completely and
-   is promoted), then the old primary, now a standby, may leave. No commit is lost; the pause is seconds.
-9. **Local disks.** Each instance's data is on its own node's disk. A pod with local data cannot start on another node: the
-   *role* moves (failover, switchover), the data does not. A fresh copy elsewhere is made only by building a new standby from
-   the primary.
+A database here is the work of three pieces. None of them acts on another directly: each reads and writes one shared record.
+
+| Piece | Where it runs | What it does |
+| --- | --- | --- |
+| The API server and etcd | The cluster's control plane | Hold the record of what should be and what is: the pods, their labels, the database's declared shape |
+| The operator | Two pods; one is active | Watches each database object and decides which instance should be primary. It acts only by writing to the API |
+| The instance manager | The first process in every database pod | Runs Postgres, reports its state, and promotes its own Postgres when it is told to and holds the lease |
+
+**The operator** runs as two pods, but only one works at a time. The active one holds a lease; if it stops renewing it, the
+other takes over. It is a control loop. For each database object it asks every instance how far it is in the write-ahead log,
+compares that with what the object asks for, and writes what should change to the API: which instance should be primary, and
+the labels that decide where the app's connections go. It never touches Postgres itself.
+
+**The instance manager** is the piece inside the pod. It starts Postgres, reports how it is doing, and promotes its own Postgres
+only when two things are true:
+
+1. the record in the API names this instance as the primary, and
+2. it holds the database's primary *lease*, a Kubernetes Lease object. A new primary can take the lease only once the old one
+   releases it or it expires. In the home drills this wait was about 16 s of a failover.
+
+So one decision is made in one place (the operator writes it to the API), and it takes effect in another (the instance manager
+reads it and acts). The lease makes sure two instances cannot both act on it at once.
+
+The instance manager on the primary also watches for one danger: being cut off. When it cannot reach the API, and cannot reach
+one or more of the other instances, it treats itself as isolated. (That is what the code of the release we run does; older
+documentation says it must reach "any" other instance.) So a primary cut off from the API with one standby still beside it
+counts as isolated, because the other standby is out of reach. It then fails its own liveness probe, and Kubernetes restarts Postgres. The shutdown is a smart one: open
+sessions get a short grace before they are ended. When the instance comes back, it looks at the record. If another instance was
+made primary meanwhile, it comes back as a standby. If not, it is the primary again as soon as it reaches the API.
+
+### How an app finds the primary
+
+The app never connects to an instance by name. It connects to a Service called `<db>-rw` (here through a connection pool, which
+connects to that Service in turn). The path from the label to a working connection has three steps:
+
+1. The Service selects the pod that carries the primary label, the label the operator moves.
+2. The control plane turns that selection into a list of addresses.
+3. The proxy on every node reads that list and programs it locally, on that node.
+
+So when the operator moves the label, every node's proxy follows a moment later. The other side of that: a node that is cut off
+from the API keeps the last list it had, and goes on sending connections to the old primary.
+
+### What a commit waits for
+
+The field `number` sets what "committed" means. A commit goes like this:
+
+```mermaid
+sequenceDiagram
+  participant A as App
+  participant P as Primary
+  participant S1 as Standby 1
+  participant S2 as Standby 2
+  A->>P: COMMIT
+  P->>P: write the change to its own disk
+  P->>S1: stream the change
+  P->>S2: stream the change
+  S1-->>P: on disk
+  Note over P: number of confirmations reached (here 1)
+  P-->>A: committed
+  S2-->>P: on disk too, a little later
+```
+
+Every standby receives everything. But only `number` of them are *guaranteed* to have a commit at the moment the app hears
+"committed", and the primary does not record which ones. With `method: any` and `number: 1`, the primary waits for any one of
+the two standbys, whichever answers first. Count the copies at "committed": the primary's own, plus `number`, so `number + 1`.
+Here that is two.
+
+### When standbys are missing: `dataDurability`
+
+What happens when fewer than `number` standbys are there to confirm? `dataDurability` decides.
+
+- With `required`, commits wait. The primary will not tell the app "committed" on its own copy alone, so writes stop until a
+  standby is back.
+- With `preferred`, the primary goes on writing with one copy, and the promise of `number + 1` copies lapses until the standbys
+  return.
+
+We use `required`: it turns too few standbys into a wait, never into a commit that exists only once. With two standbys and
+`number: 1`, one standby may be down and writes go on; only when both are gone do commits wait.
+
+### Failover
+
+When the primary is gone, three things happen in order:
+
+1. The operator promotes the most advanced standby: the one furthest along in the write-ahead log.
+2. The operator moves the primary label to it, so the Service and every node's proxy follow.
+3. When the old primary returns, it is rewound to follow the new one; if the rewind fails, it is rebuilt from the new primary.
+   The operator does not do this step: the old instance's own instance manager does, when it comes back as a standby.
+
+The third step has a consequence worth stating plainly. Anything the old primary committed that the new one never received is
+thrown away in the rewind. Usually that is nothing the app was told about: with `number: 1`, every acknowledged commit was on at
+least one standby, and the operator picked the most advanced of those it could see. Commits not yet acknowledged, written on the
+old primary but not yet confirmed by a standby, may be lost; the app never heard "committed" for them. The next case is where
+that "usually" breaks: the operator does not see every standby.
+
+### The split case
+
+The network splits so that the primary and one standby are cut off together from the rest, and the operator is on the other side.
+Each side sees something different:
+
+- **Side A (the primary and one standby).** Commits still succeed: the standby on that side confirms them, which is all
+  `number: 1` asks for. This goes on until the isolated primary's liveness probe fails, about a minute in, and Postgres stops.
+- **Side B (the operator and the other standby).** The operator sees a primary that is lost and one standby it can reach. Without
+  a quorum check, it promotes that standby.
+
+When the split heals, the old primary cannot simply rejoin. It must be rewound to follow the new primary, or, as on the test copy
+after every such run, destroyed and rebuilt from it. Either way, the commits made on side A after the cut are gone, though every
+one of them was acknowledged to the app, with two copies, as promised. The standby on side B never received them, and it is now
+the primary.
+
+### The quorum check (`failoverQuorum`)
+
+The quorum check adds one question before every promotion: can the operator be sure that the standby it is about to promote holds
+every acknowledged commit? It answers by counting the standbys it can see.
+
+Each commit is on at least `number` standbys, but nobody records which. So every standby the operator cannot see might be one of
+the few holding the latest commits. To be sure, it must see enough standbys that at least one of them must be among those that
+confirmed. That is **standbys − number + 1**. With two standbys and `number: 1`: 2 − 1 + 1 = 2, so it must see both. If it sees
+fewer, it refuses to promote and waits.
+
+In the split case, side B sees one standby of two, so it refuses. Side A's primary stops when its liveness probe fails. Writes stop
+until the split heals. On the test copy, in 5 of 5 runs, the old primary, which holds every acknowledged commit, then carried on as
+the primary. One race was not seen and is not ruled out: the other standby promoted just after the split heals. It is plausible
+from the code, and 5 runs can miss it (see "Open" below).
+
+The same rule, in a general form: *the number who must confirm a write, plus the number you must see before you trust a new
+leader, must be greater than the total.* Then the two groups always overlap, and the overlap holds the latest write. etcd uses the
+same rule, with a majority on both sides (module 4).
+
+### Planned moves are not failovers
+
+A failover is for a primary that is already gone. When a person takes a node away on purpose, for example by draining it for an
+update, the primary is still there, and the path is gentler:
+
+1. The drain tries to evict the primary's pod. A disruption budget allows no eviction of the primary, so the drain is held.
+2. The operator does a **switchover**: the primary stops taking writes, a standby catches up completely, and that standby is
+   promoted.
+3. The old primary, now a standby, may leave, and the drain goes on.
+
+No commit is lost, because the new primary caught up before it took over. The pause is seconds.
+
+### Local disks
+
+Each instance keeps its data on its own node's disk. A pod with local data cannot start on another node, so when something moves,
+it is the *role* that moves (by a failover or a switchover), not the data. An instance whose node is down waits for that node. A
+fresh copy on another node is made only one way: by building a new standby from the primary.
 
 ## Our shape
 
@@ -258,3 +362,15 @@ right and keep the per-database files to what is truly theirs.
 - PostgreSQL: [synchronous replication](https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION)
   and `synchronous_standby_names`.
 - On this site: [High availability](reliability.html), and module 4 for the cluster under the databases.
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+  document.querySelectorAll('pre > code.language-mermaid').forEach((el) => {
+    const div = document.createElement('div');
+    div.className = 'mermaid';
+    div.textContent = el.textContent;
+    el.parentElement.replaceWith(div);
+  });
+  mermaid.run();
+</script>

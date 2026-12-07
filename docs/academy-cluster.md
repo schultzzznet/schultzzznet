@@ -3,13 +3,13 @@ title: "Academy: The K3s cluster"
 tldr_what: "Module 4 of the Academy: the machines and the objects on them. Nodes, pods, the controllers that recreate pods, embedded etcd and why it needs a majority, disruption budgets, and what node-local disks mean when a node dies."
 tldr_why: "It is taught from one real six-node cluster: which pods come back on another node when a machine dies, which cannot and why, and what a planned drain does differently from a crash."
 tldr_use: "A compact model of how a small Kubernetes cluster survives the loss of a machine, a set of graded questions to test it, and pointers to the modules built on it."
-reread: 2026-12-03
-body_read: 2026-12-03
+reread: 2026-12-07
+body_read: 2026-12-07
 summary:
   - "**What it is:** six machines: three servers that run the API and a member of etcd each, and also run workloads, and three workers that run workloads only."
   - "**The rule under it all:** etcd accepts a change only with a majority, two of three, so one server may be lost; with two lost the cluster keeps running what it runs but changes nothing."
   - "**What comes back where:** pods managed by a Deployment are recreated on another node after a dead node's grace period; a database instance cannot be, because its data is on that node's own disk."
-  - "**Draft:** the mechanism section is being written by the owner; operation, the proven record and the exercise follow."
+  - "**Draft:** the mechanism section is a draft for the owner's review; operation, the proven record and the exercise follow."
 ---
 
 # Academy 4: The K3s cluster
@@ -29,34 +29,137 @@ what can and cannot be recreated, and what the cluster needs in order to keep ma
 
 ## How it works
 
-> **Draft: the owner writes this section.** The notes below are the material from the sessions it comes from; they become prose
-> in the owner's words.
+> **Draft, for the owner's review:** written by the assistant from the owner's learning sessions of 2026-12-03, at the owner's request of 2026-12-07.
 
-1. **Nodes.** A node is a machine in the cluster. A *server* runs the API server and a member of etcd; an *agent* (worker) only
-   runs pods. Here the servers run workloads too.
-2. **etcd and the majority.** etcd holds the cluster's state. It accepts a change only when a majority of its members confirm it,
-   and elects a leader only with a majority of votes. Three members: a majority is two, so one may be lost. Two members: a
-   majority is two, so none may be lost: worse than one. With three members, a split into two groups always ends 2-1, so one
-   side can decide; if every member is cut off from the others (a dead switch, say), no side can. With two, a 1-1 split decides
-   nothing. At most one side can ever hold a majority, so there are never two clusters deciding. That is why etcd clusters have
-   odd sizes: four members still tolerate only one failure, the same as three, with one more machine that can fail. Without a majority,
-   running pods keep running, but nothing changes: no rescheduling, no database failover, no GitOps apply.
-3. **Pods.** One or more containers that run together on one node. A pod never moves; when its node dies, the pod is gone, and a
-   controller must create a new one.
-4. **The controllers that recreate pods.**
-   - **Deployment → ReplicaSet → pods**: for interchangeable pods. A Deployment says "two of this version"; it makes a ReplicaSet
-     per version (old ones are kept at zero for rollback); the ReplicaSet keeps the count, on any node.
-   - **StatefulSet**: pods with stable names and their own disks, the usual answer for databases.
-   - **An operator**: our databases use neither; their operator creates plain pods and one disk claim each itself, because it
-     must also decide which instance is the primary (module 7).
-5. **A dead node.** The control plane marks it not ready after a short grace period; pods on it are replaced only after a longer
-   one (by default about five minutes), so a short network blip does not reshuffle the cluster. Replicas on other nodes carry the
-   service meanwhile, which is why the services here run two or more.
-6. **Disks on the node.** Storage here is node-local: a disk claim is a folder on one node's disk. A pod with such a claim can only
-   run on that node. Redundancy for data therefore comes from copies on several nodes (module 7), not from a disk that follows the
-   pod.
-7. **Disruption budgets.** Rules for *planned* removals (a drain before maintenance), not for crashes: "at least one must stay".
-   A budget that allows zero evictions holds the drain until something else moves the work first.
+A cluster rests on four ideas: machines that do the work, one shared record of what should be running, controllers that compare
+that record with what is running and close the gap, and rules for when work may be taken away. This section takes the first
+three in that order, follows one machine as it dies, looks at disks that cannot follow, and ends with the rules for planned
+removals.
+
+### Nodes
+
+A node is one machine in the cluster. K3s has two kinds. A **server** runs the API server, the controllers and the scheduler,
+and holds a member of etcd, the store behind the API. An **agent**, the worker, only runs pods: its kubelet asks the API what it
+should run and starts it. Nothing stops a server from running pods too, and here the servers do, because three workers alone would
+be too few for the workloads and for spreading a database over three machines.
+
+### etcd and the majority
+
+Everything the cluster knows is in etcd: every node, every pod, every Deployment, every disk claim. The API server is the only
+door to it, and every other part reads and writes through that door.
+
+etcd is a group of members that must agree. One member is the leader. A change is accepted only once a majority of the members
+has written it, and a leader is elected only with a majority of votes. That one rule decides how many machines may fail:
+
+| Members | Majority | May be lost |
+|---|---|---|
+| 1 | 1 | none |
+| 2 | 2 | none |
+| 3 | 2 | one |
+| 4 | 3 | one |
+| 5 | 3 | two |
+
+Two members are worse than one. The majority of two is two, so either one stopping stops everything, and there are now two
+machines that can do it. Four members tolerate one failure, the same as three, with one more machine that can fail. That is why
+etcd groups have odd sizes.
+
+The majority also settles a split. If the network breaks three members into two groups, the split is always two against one, so
+exactly one side can still decide. If every member is cut off from every other, a dead switch for example, no side has a majority
+and none decides. With two members, a split is one against one and decides nothing. In no case can two sides both hold a
+majority, so there are never two clusters taking decisions at once.
+
+Losing the majority does not stop what is already running. Containers keep running on their nodes. What stops is change: no pod is
+rescheduled, no database fails over, and nothing from git is applied, because each of those is a write to the record and the
+record accepts none.
+
+### Pods, and what recreates them
+
+A **pod** is one or more containers that run together on one node. A pod never moves. When its node dies, the pod is gone, and
+something else must create a new one somewhere else. That something is a **controller**: a loop that reads what the record says
+should exist, looks at what does exist, and acts to close the gap. Which controller owns a pod decides what happens to it.
+
+- **Deployment, ReplicaSet, pods.** For pods that are interchangeable, such as a web service. A Deployment says "two of this
+  version". For each version it makes a ReplicaSet, and the ReplicaSet keeps the count: when a pod is gone, it creates a new one,
+  on whichever node the scheduler picks. On an update the Deployment scales the new ReplicaSet up and the old one down to zero; the
+  old ones are kept at zero, so a rollback is only a change of which one is scaled up.
+- **StatefulSet.** For pods that are not interchangeable. Each pod has a stable name and its own disk claim, which follows the
+  name, not the pod. This is the usual home for databases.
+- **An operator.** Our databases use neither. Their operator creates plain pods and one disk claim per instance itself, because
+  it must also decide which instance is the primary, and neither of the built-in controllers knows what a primary is (module 7).
+
+### When a node dies
+
+Nothing in the cluster sees a machine stop. What it sees is that a message stops arriving. Every node's kubelet renews a small
+record of its own, a Lease, every 10 seconds. The steps after that, in order:
+
+```mermaid
+sequenceDiagram
+  participant N as Dying node (kubelet)
+  participant C as Node controller
+  participant E as Eviction
+  participant R as ReplicaSet
+  participant S as Scheduler
+  participant O as Another node (kubelet)
+  loop every 10 s
+    N->>C: renew the node's Lease
+  end
+  Note over N: power lost, renewals stop
+  C->>C: no renewal within the grace period (50 s)
+  C->>C: mark the node not ready, taint it unreachable
+  C->>C: mark its pods not ready, so services stop sending to them
+  Note over E: pods tolerate the taint for 300 s by default
+  E->>E: delete the pods on the node (they stay Terminating)
+  R->>R: count is short, create a replacement pod
+  S->>O: bind the new pod to a live node
+  O->>O: pull the image, start, become ready
+```
+
+1. **Not ready.** The node controller, inside the control plane, waits for a grace period before it believes the silence: 50 s by
+   default in current Kubernetes. Then it marks the node not ready, puts an *unreachable* taint on it, and marks the pods on it not
+   ready, which takes them out of their services. In the five power-off drills of 2026-11-19 and 2026-11-25 the node was marked
+   not ready 48 to 60 s after it went dark.
+2. **The wait.** Pods are not replaced yet. Each pod tolerates the unreachable taint for a set time, 300 s, about five minutes,
+   unless it says otherwise. This is deliberate: a short network blip should not reshuffle the cluster, and recreating a pod has
+   its own cost. Our database operator gives its instances 30 s instead.
+3. **Replaced.** When the time runs out, the pod is deleted. The kubelet that should confirm the deletion is dead, so the pod stays
+   *Terminating* until its node returns. A ReplicaSet does not wait for that: it counts the pod as gone, creates a new one, the
+   scheduler places it on a live node, and that node's kubelet starts it. A StatefulSet does wait. Two pods of the same name must
+   never run at once, so it creates the replacement only once the old pod is really gone.
+4. **Back.** When the machine returns, its kubelet finishes deleting the old pods, and the node takes new work again.
+
+On 2026-11-25, a powered-off worker was marked not ready 50 s after it went dark. About five minutes later the replacement for a
+pod it held appeared on another node, and it was ready about 6.5 minutes after the loss.
+
+**What carries the service meanwhile** is the other replicas, on other nodes. That is why every service here that matters runs two
+or more. Until the node is marked not ready, though, its pods still count as ready. For those 50 s or so, a share of the requests
+can still go to a pod that no longer answers. A power-off drill on 2026-11-19 found exactly that for the cluster's name service:
+lookups on the other nodes stalled for 51 s. The name service now runs on every node and each node asks its own, and when the
+same drill ran again on 2026-11-25, no lookup on another node failed or took over 1 s.
+
+### Disks that stay on their node
+
+Storage here is node-local. A disk claim is bound to a folder on one node's own disk, and the volume records that node. A pod with
+such a claim can be scheduled on that node only. If the node is dead, the pod waits. It cannot run anywhere else, because its data
+is not anywhere else.
+
+So redundancy for data does not come from a disk that follows the pod. It comes from several copies on several nodes, each kept
+by an instance on its own disk (module 7). When a node with a database instance dies, the database carries on with the copies on
+the other nodes, and the lost instance waits for its node to come back.
+
+### Planned removals: disruption budgets
+
+A crash gives no warning. Maintenance does: before work on a machine, it is *drained*. A drain first marks the node so that nothing
+new is placed on it, then asks the API to evict all its pods, each one on its own request.
+
+A **disruption budget** is a rule that eviction honours: "at least one of these must stay", or "at most one may be away". If an
+eviction would break the rule, the API refuses that one, and the drain tries it again a few seconds later while the others go
+ahead. A budget only covers these planned evictions. A crash breaks it freely, because nobody asked.
+
+A budget that allows no eviction at all holds the drain until something else moves the work first. Our databases' primaries
+have such a budget. On 2026-11-17, a drain of the node holding a primary began; the first eviction of the primary's pod was
+refused, and the drain kept retrying it. The database operator then switched the primary role to a standby on another node, the
+old primary's pod, now a standby, was evicted, and the drain finished 11.2 s after it started. The role moved; the data stayed on
+the node, so the evicted pod waited, Pending, until the node was uncordoned, and then ran there again.
 
 ## Our shape
 
@@ -123,3 +226,15 @@ is evicted and waits, Pending, for its node to return. The role moves; the pod a
 - etcd: [failure modes and the majority](https://etcd.io/docs/latest/op-guide/failures/).
 - K3s: [high availability with embedded etcd](https://docs.k3s.io/datastore/ha-embedded).
 - On this site: module 7 for the databases on top of this.
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+  document.querySelectorAll('pre > code.language-mermaid').forEach((el) => {
+    const div = document.createElement('div');
+    div.className = 'mermaid';
+    div.textContent = el.textContent;
+    el.parentElement.replaceWith(div);
+  });
+  mermaid.run();
+</script>
