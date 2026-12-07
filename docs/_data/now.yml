@@ -7,7 +7,7 @@
 # when a headline figure disagrees with a newer progress.yml or stats.yml, or when the README block is out of step.
 # Each item is one plain sentence; a link names a site page. Nothing here may name a machine, an address, an exact
 # software version, a place where a secret is kept, or how a weakness could be used.
-as_of: "2026-12-04 10:50 UTC"
+as_of: "2026-12-07 19:30 UTC"
 headline:
   - label: "Build-order steps done"
     figure: "steps_done"
@@ -28,6 +28,8 @@ headline:
     of: 30
     also: "14 open"
 done_recently:
+  - date: "2026-12-07"
+    text: "The owner can now send a chosen answer of the AI that watches the platform to a small hosted model for a second opinion, through a filter in code and under hard spending caps; the automatic path stays off while a week of logs is measured ([Alerting and monitoring](aiops.html))."
   - date: "2026-12-03"
     text: "A database setting that refuses to promote a copy unless it provably holds every confirmed write went live on the first of the two databases. A power-off of its primary's machine then failed over with none of 4,612 confirmed writes lost, but writes stopped for about 74 s against a 30 s target."
   - date: "2026-12-03"
@@ -42,12 +44,12 @@ done_recently:
     text: "The second power-off drill ran a fourth time and passed in part: nothing the users reach failed, but new connections through the database poolers failed for 50 to 63 s until the dead machine was declared down."
   - date: "2026-12-01"
     text: "The edge router and the admission engine are now installed and upgraded from git like everything else, each rehearsed on a test cluster first."
-  - date: "2026-11-29"
-    text: "The new scans of running and pinned images found real vulnerabilities on their first runs, one of them known to be exploited; the fixable ones were fixed the same day and the rest carry a dated exception."
 running:
+  - text: "The AI that watches the platform is compared with a small hosted model on answers the owner picks, for a week, before anything automatic is switched on."
   - text: "Failover fixes, one at a time: the database safety setting goes on the second database next, followed by a drill."
   - text: "The weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09."
 waiting_on_owner:
+  - text: "A choice on the AI watcher's two-hour alert: tighten the rule, or move its target a little."
   - text: "A decision on a trial that passed its first proof: take the next step, reject it, or try another option."
   - text: "A key custody proof, about ten minutes, with the workstation off."
   - text: "The second power-off drill again, at the machines."

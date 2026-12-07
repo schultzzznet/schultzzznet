@@ -639,7 +639,7 @@ still open.
 
 ---
 
-## 17. The day the AI brain got a measure and a door
+## 18. The day the AI brain got a measure and a door
 
 *Added 2026-12-06. Dated 2026-12-05. Three short ones from one day's work on the operations
 agent ([the account](aiops.html#the-ai-brain-on-the-new-platform-december-2026)).*

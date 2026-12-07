@@ -119,7 +119,8 @@ operator, 2026-11-25), and dependency updates wait on a click. Alerts reach a ch
 **5. AI agents, in building and in running.** In development a frontier cloud model writes the changes, and every one
 passes the same gates as a person's ([AI in development](ai-dev.html)). In production a small local model answers
 questions about the cluster, read-only since 2026-11-25, and executes nothing ([the operations agent](aiops.html)).
-A frontier model at run time is not built.
+Since 2026-12-07 the owner can ask a small hosted model for a second answer, after a filter in code and under hard caps;
+nothing goes out automatically.
 
 ## Hybrid, on purpose: the best of both
 
@@ -127,7 +128,8 @@ Many teams want exactly this mix: the cloud's frontier features, and local contr
 each part runs where it does best.
 
 - **In the cloud, for its frontier features:** the frontier AI model that builds with us, the code host, this public
-  site, and the few CI jobs that hold a key or a write token.
+  site, the few CI jobs that hold a key or a write token, and a small hosted model that gives a second answer when the
+  owner asks, after a filter in code (since 2026-12-07).
 - **At home, under local control:** the cluster and its data, everyday CI, the small local model that watches the
   cluster, and the backups.
 - **Why it pays:** cost and compute stay in our hands. When the hosted CI minutes and a $20 limit ran out, every pull
@@ -532,8 +534,10 @@ reviewer two things about this platform that were not true.
 
 **Run time: a reader, since 2026-11-25.** The operations agent runs again on the small always-on Mac, deployed from a merged
 commit, and reads the cluster with a read-only token. Its remote shell was switched off at deploy time and refused one call,
-and it answered one question about the cluster correctly. That it cannot act is shown for that one path only, and no grading
-of its answers is built yet. Its V1.0 form, with a local model, a narrow write path and a cloud reader that graded its posts,
+and it answered one question about the cluster correctly. That it cannot act is shown for that one path only. Since then
+(as of 2026-12-07) three alerts watch it and each has fired once, it reads logs only as summaries written by
+code, the first vote on its posts is recorded while the monthly graded sample is not built, and the owner can ask a small
+hosted model for a second answer, after a filter in code and under hard caps ([the agent's page](aiops.html#the-second-answer-live-7-december-2026)). Its V1.0 form, with a local model, a narrow write path and a cloud reader that graded its posts,
 is described, dated, under V1.0 below and in [the agent's page](aiops.html).
 
 ---
