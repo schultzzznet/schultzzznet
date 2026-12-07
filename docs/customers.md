@@ -3,15 +3,15 @@ title: "Customers' corner"
 description: "Security notices, known issues with their fix plans, how updates arrive, and how to report a problem, for anyone who uses what the platform builds. There are no customers yet."
 tldr_what: "The page for anyone who uses what this platform builds: dated security notices, known issues with their fix plans, how updates arrive, and how to report a problem. There are no customers yet; the page exists so the answers are ready when the first one comes."
 tldr_why: "Customers ask the same things: is my data safe, what is broken and when is it fixed, what should I update, and who do I tell. Here each answer is dated and says planned, in progress or fixed, like the rest of the site."
-tldr_use: "A pattern for a customer page started before the first customer: a notice list with a status word and a next-update date, known issues linked to their evidence, and no detail of an open weakness."
+tldr_use: "A pattern for a customer page started before the first customer: numbered notices and known issues, each with a status word and a next-update date, drawn from one checked data file, and no detail of an open weakness."
 reread: 2026-12-07
 body_read: 2026-12-07
 summary:
-  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released or reachable from the internet yet. It holds security notices, known issues, how updates arrive and how to report a problem."
-  - "**Notices:** a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; and High-severity findings in a TLS library inside internal tools (2026-12-06), **in progress**: fixed in two of our images, running since 2026-12-06 and not yet confirmed by a scan; one more internal component waits for its base image to ship the fix."
-  - "**Known issues:** losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
+  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released or reachable from the internet yet. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
+  - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **in progress**: fixed in two of our images, running since 2026-12-06, not yet confirmed by a scan; one more internal component waits for its base image."
+  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and every running image every week; a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
-  - "**Reporting:** the public repository's security policy names a private route. A route for customers' general questions does not exist yet and will be published here."
+  - "**Following and reporting:** each item is to get a public issue titled with its number, comments locked so only the owner posts; none is open yet. Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
 
 # Customers' corner
@@ -20,8 +20,9 @@ summary:
 
 {% include in-short.html %}
 
-*Started 2026-12-07. Every notice and issue below has a date and one status word. A notice is **planned**,
-**in progress**, **fixed** or **no action needed**; a known issue is **open**, **in progress** or **fixed**. Nothing here
+*Started 2026-12-07. Every notice and issue below has a number, a date and one status word. A notice is **planned**,
+**in progress**, **fixed** or **no action needed**; a known issue is **open**, **in progress**, **fixed** or
+**accepted** (closed without a fix, with the reason in its history). Nothing here
 names a machine, an address, a key or an exact software version, on purpose, and an open weakness is described only by
 its effect and its plan.*
 
@@ -42,19 +43,45 @@ to it instead of repeating it.
 build if this page's summary has not been checked again within 45 days, or its body within 60, so it cannot quietly go
 stale.
 
+## Numbers, and how to follow an item
+
+Each item has a number of its own: **SN-001**, SN-002 and on for security notices, **KI-001**, KI-002 and on for known
+issues, in the order they were added. A number is never reused or changed. An item is never taken off the page: when it
+is fixed or closed it keeps its number and its row, with the closing status word. Each number is also a link that stays
+the same, for example [customers.html#sn-001](#sn-001), so it can be quoted in a report or a message.
+
+The tables, each notice's status line and the [item history](#item-history) are drawn from
+[one data file](https://github.com/schultzzznet/schultzzznet/blob/main/docs/_data/customers.yml). A check in the site's
+guard fails the build when a number is malformed, repeated or skipped, when an item on the page is not in the file or
+the other way round, or when a status word is not one of the words above.
+
+**Following an item.** Each item is to get an issue in
+[the public repository](https://github.com/schultzzznet/schultzzznet/issues), titled with its number, for example
+"[SN-001] High-severity findings in a TLS library inside internal tools". Its labels give its kind and its status, the
+owner posts each of the item's dated lines there as a comment, and it is closed when the item is. A check run by hand
+before and after each update fails when an issue lacks one of the item's dated lines, or has the wrong title, status or
+state. Comments are locked, so only the owner posts there and the issue repeats what this page says and no more; this
+page stays the record. A question goes in the *Question* form (see [below](#reporting-a-problem)). Subscribing to an
+issue, to be told of each change, needs a free account where the repository is hosted; without one, watch this page.
+No tracking issue is open yet (2026-12-07); once they are, each number below links its issue.
+
 ## Security notices
 
 Newest first. "Next update" says when the notice gets its next dated line. Where it gives a date, that date is the
 page's 45-day re-check limit (see above), which the site's guard enforces for the page as a whole, not for each notice.
 
-| Date | Notice | Status | Affects | What you should do | Next update |
-|---|---|---|---|---|---|
-| 2026-12-07 | [Post-quantum readiness review](#2026-12-07-post-quantum-readiness-review) | planned | The platform's encrypted secrets, its links and its login keys. No released app and no customer data | Nothing | When the review starts; at the latest by 2027-01-21 (the 45-day re-check) |
-| 2026-12-06 | [High-severity findings in a TLS library inside internal tools](#2026-12-06-high-severity-findings-in-a-tls-library-inside-internal-tools) | in progress | Internal tools only. No released app and no customer data | Nothing | After the first daily rescan of the running images that passes, and after the weekly scan of 2026-12-13 |
+{% assign cc = site.data.customers %}
+{% assign notices = cc.items | where: "kind", "notice" | reverse %}
+| No. | Date | Notice | Status | Affects | What you should do | Next update |
+|---|---|---|---|---|---|---|
+{% for x in notices %}| [{{ x.id }}](#{{ x.id | downcase }}){% if x.issue %} ([issue #{{ x.issue }}](https://github.com/{{ cc.repo }}/issues/{{ x.issue }})){% endif %} | {{ x.opened }} | [{{ x.title }}](#{{ x.id | downcase }}) | {{ x.status }} | {{ x.affects }} | {{ x.action }} | {{ x.next_update }} |
+{% endfor %}
 
-### 2026-12-07: Post-quantum readiness review
+### SN-002: Post-quantum readiness review {#sn-002}
 
-**Status: planned, not started.** What you should do: nothing.
+{% include customer-item.html id="SN-002" %}
+
+Not started. What you should do: nothing.
 
 **Why now.** A large enough quantum computer would break the public-key methods most of the internet uses today, the
 ones this platform uses included. None is known to exist. Two things changed in early December 2026: on 2026-12-03
@@ -76,12 +103,14 @@ key exchange each link negotiates, recorded with dates; a key nothing needs any 
 the login keys. This notice gets a dated line as each step is done. The review starts after the current work queue. It
 is not urgent: nothing is known to be broken.
 
-- 2026-12-07: the review is an item in the platform's plan, accepted the same day.
+{% include customer-history.html id="SN-002" %}
 
-### 2026-12-06: High-severity findings in a TLS library inside internal tools
+### SN-001: High-severity findings in a TLS library inside internal tools {#sn-001}
 
-**Status: in progress.** Fixed in two of our images, which run since 2026-12-06; a scan's confirmation is owed. One more
-internal component still waits for the fix. What you should do: nothing.
+{% include customer-item.html id="SN-001" %}
+
+Fixed in two of our images, which run since 2026-12-06; a scan's confirmation is owed. One more internal component
+still waits for the fix. What you should do: nothing.
 
 **What happened.** The scans described [below](#how-the-platform-itself-is-kept-up-to-date) found High-severity
 findings that already had a fix in the TLS library (the code that encrypts network connections) inside two of the
@@ -101,24 +130,21 @@ that base image ships it; until then the weekly scan lists it, so it is not forg
 of the running images and the weekly scan of 2026-12-13 are expected to confirm the fix; this notice gets a dated line
 after the first that passes.
 
+{% include customer-history.html id="SN-001" %}
+
 ## Known issues and fix plans
 
-Open problems that would affect a user, once there are users: availability, data and correctness. Each is stated
+Problems that would affect a user, once there are users: availability, data and correctness. A fixed or accepted
+issue stays in the table, with that status word. Each is stated
 briefly, the effect a user would see first and the technical detail after it; the link goes to the page with the
 detail and the evidence. Dates inside a row are when something happened; the Read column is when the row's source was
-last read.
+last read. The list is in the order the issues were added.
 
-| Issue | Effect | Workaround | Plan | Status | Read |
-|---|---|---|---|---|---|
-| Losing one machine can still stop an app for a while | An app could stop until the machine is back. Of 30 single points of failure in the register, 15 are accepted, none of them on an app's path; 1 is proven fixed (cluster DNS, by a power-off on 2026-11-25); 14 are open, 7 of them on an app's path | None | The power-off drills, then the upgrade phase ([Progress](progress.html), [High availability](reliability.html)) | in progress | 2026-11-26 |
-| A database failover is slower than its target | An app could not save for over a minute when a database machine failed. A power-off of the primary's machine lost none of 4,612 confirmed writes, but writes stopped for about 74 s against a 30 s target (2026-12-03). In an earlier drill, new connections through the database's connection pools failed for 50 to 63 s (2026-12-01) | None | The safety setting goes on the second database next, then a drill for it ([Now](now.html)) | in progress | 2026-12-07 |
-| Nobody is woken by an alert | An outage at night is seen only when someone reads the chat channel. Alerts reach a chat channel; nothing pages a person | None | No date yet ([Status](status.html), [How we work](how-we-work.html)) | open | 2026-11-26 |
-| No off-site backup copy | An event that destroys the house could lose data. A second copy sits on the house NAS since 2026-11-24, in the same house | None | No date yet ([The estate](index.html)) | open | 2026-11-26 |
-| An older backup may not restore in full | Going back to an older point in time may not work. On 2026-11-24 the newest backup restored, but an older one stopped at a log segment the store listed and could not serve. Point-in-time recovery and a total-loss restore have not been run | Restore from the newest backup | A weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09 ([High availability](reliability.html), [Now](now.html)) | in progress | 2026-11-26 |
-| Restoring the encrypted secrets from their recovery key is untested | If the working key were lost, the platform's secrets might not be recoverable. A recovery key exists; restoring from it has not been tested | None | A test of the recovery key with the owner's workstation switched off waits for the owner ([How we work](how-we-work.html), [Now](now.html)) | open | 2026-11-26 |
-| The sign-in check cannot see a login database outage | A short login outage may not show on the status page. The sign-in probe stayed good through a login database outage of about 20 s (2026-11-17) | None | A probe that needs the database is to be designed ([High availability](reliability.html)) | open | 2026-11-26 |
-| Failover is slower when both backup helper pods are down | An app could not save for longer when a database machine failed at such a time: the failover starts about 13.5 s after the loss instead of about 3 s (2026-11-17) | None | No date yet ([High availability](reliability.html)) | open | 2026-11-26 |
-| The apps have known gaps | Loc8's geofence alerts are detected on the server and never shown; Warn counts votes without tying them to a user, so a count cannot be trusted yet; several settings rows do nothing; nothing tests the maps or real-time behaviour | None needed yet: none of the apps is released | Listed on [the reference apps](apps.html) | open | 2026-11-26 |
+{% assign issues = cc.items | where: "kind", "known-issue" %}
+| No. | Issue | Effect | Workaround | Plan | Status | Next update | Read |
+|---|---|---|---|---|---|---|---|
+{% for x in issues %}| <a id="{{ x.id | downcase }}" href="#{{ x.id | downcase }}">{{ x.id }}</a>{% if x.issue %} ([issue #{{ x.issue }}](https://github.com/{{ cc.repo }}/issues/{{ x.issue }})){% endif %} | {{ x.title }} | {{ x.effect }} | {{ x.workaround }} | {{ x.plan }} | {{ x.status }} | {{ x.next_update }} | {{ x.read }} |
+{% endfor %}
 
 ## Patching and updates
 
@@ -164,7 +190,10 @@ No app is released yet, so today there is nothing to update. When one is:
 - Keep the app updated from the store it came from. A fix to the app only reaches you through an update.
 - Watch this page. A fixed security issue that affects a released app, a known issue a user would see, and any change
   that needs something from you (for example signing in again) will be posted here, with a date and what to do.
-- There is no notification, mailing list or feed yet. A notice appears only on this page. The page's full history is in
+- There is no mailing list or feed. Once the tracking issues are open, subscribing to an item's issue gives a
+  notification on each change, with a free account where the repository is hosted
+  ([above](#numbers-and-how-to-follow-an-item)); until then, and without an account, a notice appears only on this
+  page. The page's full history is in
   [the public repository](https://github.com/schultzzznet/schultzzznet/commits/main/docs/customers.md).
 
 There is no promised response time, no support contract and no certification. This is a personal platform, and the
@@ -172,11 +201,27 @@ page says so rather than imply otherwise.
 
 ## Reporting a problem
 
-- **A security problem**, such as something published on this site that should not be, or a flaw in the published
-  scripts or examples: [the security policy](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md) names a
+- **A security problem**, such as something published on this site that should not be, a flaw in the published
+  scripts or examples, or anything about a security notice (SN-nnn): [the security policy](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md) names a
   private way to report it (GitHub's private vulnerability reporting, with a fallback) and what to expect. Please do not
   open a public issue with the details. The platform the site describes is private and is not offered for testing.
-- **Anything else, for a customer:** there is no route yet; one will be published here.
+- **Anything else**, such as something that does not work the way this site says, or a known issue (KI-nnn) you see
+  in a way not listed here: the [*Report a problem*](https://github.com/schultzzznet/schultzzznet/issues/new/choose)
+  form in the public repository asks what you used, what happened, what you expected, and when. Name the known issue's
+  number if it is about one. A report is public: leave out anything personal and any security detail. The same page has
+  a form for a question, and the private security route. The forms need a free account where the repository is hosted;
+  without one, email **support@schultzzz.net** (never with security details: those go to the private route). A report is read; no
+  reply and no response time are promised.
+
+## Item history
+
+Every dated line of every item, newest first. Once an item's tracking issue is open, the owner posts each of its lines
+there as a comment, and the hand-run check above fails when one is missing.
+
+| Date | No. | What changed |
+|---|---|---|
+{% assign lines = cc.history | reverse %}{% for h in lines %}| {{ h.date }} | [{{ h.id }}](#{{ h.id | downcase }}) | {{ h.text }} |
+{% endfor %}
 
 ## Questions other pages already answer
 

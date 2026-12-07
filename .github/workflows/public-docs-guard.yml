@@ -13,6 +13,8 @@ on:
       - "README.md"
       - "SECURITY.md"
       - "scripts/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/labels.yml"
       - ".github/workflows/public-docs-guard.yml"
   pull_request:
     paths:
@@ -21,6 +23,9 @@ on:
       - "README.md"
       - "SECURITY.md"
       - "scripts/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/labels.yml"
+      - ".github/workflows/public-docs-guard.yml"
   # The stats page is a dated snapshot, and nothing pushes while nobody is looking. A
   # weekly run is what turns CI red when docs/_data/stats.yml passes its age limit, with
   # no commit needed to notice. (GitHub pauses scheduled runs on a public repo after 60
@@ -37,9 +42,17 @@ jobs:
     name: No private-estate detail in published docs
     runs-on: ubuntu-latest
     steps:
+      # Full history, so the Customers' corner check can compare its data file with the base (see below).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      # CUSTOMERS_AGAINST: an item of docs/_data/customers.yml that was in the pull request's base, or in main before
+      # this push, must still be there with the same kind and opened date, and no history line may be gone: the page
+      # promises a number is never removed or reused. Scheduled and manual runs compare with nothing.
       - name: Check published docs for leaks
+        env:
+          CUSTOMERS_AGAINST: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event_name == 'push' && github.event.before) || '' }}
         run: ./scripts/check-public-docs.sh
 
       # A guard that has never failed has never been shown to work: plant each kind of

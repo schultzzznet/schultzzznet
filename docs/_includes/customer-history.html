@@ -1,0 +1,8 @@
+{%- comment -%}
+  One item's dated lines on the Customers' corner, oldest first, drawn from the history list in docs/_data/customers.yml.
+  Usage, at the end of the item's section: {% include customer-history.html id="SN-001" %}
+{%- endcomment -%}
+{%- assign lines = site.data.customers.history | where: "id", include.id -%}
+{%- for h in lines %}
+- {{ h.date }}: {{ h.text }}
+{%- endfor %}

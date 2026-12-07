@@ -1,6 +1,8 @@
 # schultzzznet - the profile README and the public Pages site (docs/).
 #
 #   make check      leak + nav + stats-freshness guard, and proof the guard can fail (what CI runs)
+#   make customers-online  compare each Customers' corner item with its tracking issue (needs gh logged in; never in CI)
+#   make customers-drafts  write a tracking-issue draft per Customers' corner item to DRAFTS (default: _drafts/customers)
 #   make stats      measure the live estate into docs/_data/stats.yml (needs the cluster and the
 #                   private repos; reads only), then run make check over the result
 #   make stats-dry  the same measuring, checking and leak guard, printing the result and writing nothing
@@ -31,14 +33,24 @@ PLATFORM_REPO  ?=
 HARDWARE_REPOS ?= $(HOME)/VisualStudioProjects
 export PLATFORM_REPO HARDWARE_REPOS
 
-.PHONY: help check stats stats-dry site progress now need-kubeconfig history history-check need-history-repos
+.PHONY: help check customers-online customers-drafts stats stats-dry site progress now need-kubeconfig history history-check need-history-repos
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
 
+# CUSTOMERS_AGAINST: the Customers' corner items are also compared with origin/main's copy, when there is one, so a
+# number is never removed or reused (CI compares with the pull request's base or the previous push instead).
 check:
-	./scripts/check-public-docs.sh
+	CUSTOMERS_AGAINST="$$(git rev-parse -q --verify origin/main >/dev/null 2>&1 && echo origin/main)" ./scripts/check-public-docs.sh
 	./scripts/test-guard.sh
+
+# docs/_data/customers.yml against the live issues; reads only.
+customers-online:
+	python3 scripts/check-customers.py --online
+
+DRAFTS ?= _drafts/customers
+customers-drafts:
+	python3 scripts/check-customers.py --drafts "$(DRAFTS)"
 
 need-kubeconfig:
 	@test -n "$(KUBECONFIG)" || { echo "KUBECONFIG is required: make stats KUBECONFIG=..." >&2; exit 2; }
