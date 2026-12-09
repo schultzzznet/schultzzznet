@@ -60,7 +60,7 @@ result. Anyone who asks the people who run Talk for that data can be given only 
 - **Messages in transit** are deleted from the server after a short time once delivered. The exact time is not set yet.
 - **A position:** the design has deleted positions after 7 days. Finished tracks move into the group's encrypted history.
 - **A finished track and its numbers:** proposed, until you or the group owner delete them. Not final.
-- **Invites and answered friend requests:** about 30 days.
+- **Invites:** about 30 days.
 
 ## Your choices
 

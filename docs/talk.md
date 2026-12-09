@@ -115,6 +115,7 @@ settled.
   their data from the app.
 - **What the server still sees:** who is in which group, when messages are sent and how large they are, and that a
   position was sent. It does not see where anyone is.
+- **Map pictures:** they come from a provider that is not chosen yet; see the [privacy notice](talk-privacy.html).
 
 Questions, deletion and getting help: the [support page](talk-support.html).
 
