@@ -30,6 +30,9 @@
     - { title: Product practice, url: /product.html }
     - { title: Applications of the platform, url: /applications.html }
     - { title: The reference apps, url: /apps.html }
+    - { title: "Talk (planned)", url: /talk.html }
+    - { title: "Talk: support", url: /talk-support.html }
+    - { title: "Talk: privacy (draft)", url: /talk-privacy.html }
 - section: AI
   pages:
     - { title: Alerting & ops agent, url: /aiops.html }
