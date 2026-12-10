@@ -10,7 +10,7 @@ summary:
   - "**The recurring ones:** believing status output, over and over; two sources of truth, every time; and two foundational calls (the orchestrator, nine nodes) that were wrong and are why the estate looks the way it does."
   - "**What I would keep, unchanged,** is in lesson 8. The decision records are the reason the argument does not have to be re-had."
   - "**Retired 2026-11-10:** the platform these lessons were written on was wiped and rebuilt as a new cluster. V1.0 figures stay under dated labels; the new cluster was about 14 hours old on 2026-11-11 and nothing here claims uptime; the platform's [history](history.html) goes back to 2025-12-21."
-  - "**New since the rebuild:** sequels to lessons 3, 5, 8 and 13; lesson 14 (2026-11-11); 15, DNS highly available on paper but not in a power cut (2026-11-19); 16, a step merged before its referee was read (2026-11-20); 17, the same network fault twice (2026-11-26); three additions to lesson 8, among them why it works on old hardware (2026-11-21). Reviewers are AI models of the builder's family."
+  - "**New since the rebuild:** sequels to lessons 3, 5, 8 and 13; lesson 14 (2026-11-11); 15, DNS highly available on paper but not in a power cut (2026-11-19); 16, a step merged before its referee was read (2026-11-20); 17, the same network fault twice (2026-11-26); 19, the safety was not what made delivery slow (2026-12-10); three additions to lesson 8 (2026-11-21). Reviewers are AI models of the builder's family."
 ---
 
 # What I'd do differently
@@ -661,6 +661,33 @@ at about a quarter-dollar a month; the polls make no model call at all. The same
 cloud test on a machine where no tests run, without asking first about the machine, and said so after. Both were
 corrected in the open.
 > Read the call path before you price it, and ask before an exception, not after.
+
+---
+
+## 19. The safety was not what made it slow
+
+*Added 2026-12-10. Dated 2026-12-09 and 2026-12-10. The design that came out of it is in
+[How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).*
+
+**What happened.** Merging small changes got slower every day. On 2026-12-09 the merge train, which
+merged pull requests one at a time and re-tested each against the newest main, ran for 23 h 51 min and
+merged 14 of them: one every 1 h 42 min. The median time from opened to merged had been 1.1 to 1.5 h
+before 2026-12-08; it was 6.8 h on 2026-12-08 and 12.8 h on 2026-12-09. The easy reading was that the
+safety checks cost too much and some should go.
+
+**What the measurement said.** Read from git and the train's log, the time went elsewhere: every
+merge changed generated files and plan row numbers, so every waiting pull request conflicted and ran
+its whole CI again; two home CI hosts queued the throwaway-cluster gates; and one broken gate plus one
+failing pull request held everything behind them. Repeats and queues, not rules.
+
+**What I'd do differently:** measure the line before blaming its checks, and build the repeat out
+before it costs a day. The owner's answer on 2026-12-10 was the opposite of loosening: every rule
+stays, the checks get cheap, and the live site moves only to a main commit on which everything is green.
+The same week, a trial run on a throwaway cluster caught a real bug in the location app before it
+reached main, which is why that trial stays before the merge.
+
+> **The transferable version:** when delivery slows down, time the waiting, not the checking. A
+> check that runs once per change is cheap; a check that runs again for every other change is a queue.
 
 ---
 

@@ -42,6 +42,8 @@ Unlike V1.0, **the server now refuses**. Read from the hosting API on 2026-11-08
 - **history is linear**, and squash is the only merge method;
 - there is **no merge queue**.
 
+*Update 2026-12-10:* the up-to-date rule was turned off on 2026-12-09 for speed, and a serial merge train, run by a script, had taken the place of a merge queue. On 2026-12-10 the owner decided the next shape: every check stays required before the merge, the touched area's trial run on a throwaway cluster stays before it too, the full set of cluster gates runs on the newest main commit after it, and a promotion gate moves the live site only to an all-green commit. That design is **planned**; it is on [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
+
 **Only two checks are required: the main check job and the objectives-line check.** An aggregate gate job exists. It runs always and fails if any check it needs failed, was cancelled or did not run. It is **not a required check**. A test on 2026-11-10 ("proof B") found why it cannot simply be switched on: after a runner fallback one commit carries two results, a red one from the cancelled run and a green one from the re-dispatched run, and the **red result wins**, so the pull request stays blocked until the original run is re-run in full. The watchdog has to change first. The aggregate gate is deliberately not required yet; the fix is **open** (2026-11-11, and still listed as not required in the platform's decision register on 2026-11-26). Since 2026-11-12 every pull request job runs at home, one throwaway VM per job. Zero approvals are still required on 2026-11-26: one human login authors and merges, and a proposal for review routed by risk (the owner plus a reviewer agent with its own identity) is proposed, not built.
 
 **The consequence, stated plainly.** The local-cluster gate (which carries the contract fuzzing), the app build and test, and the aggregate gate are **advisory**. A red test in the reference app, or a broken manifest the required checks do not cover, can still be merged on green required checks. The aggregate gate is deliberately not required yet, with the fix open; the local-cluster gate and the app checks are advisory, and I have not yet decided whether to require them.
@@ -68,6 +70,8 @@ flowchart LR
   FAST --> M["minutes"]
   KIND --> N["longer, advisory today"]
 ```
+
+*Update 2026-12-10:* the same idea now shapes delivery as a whole. The owner decided on 2026-12-10 that the heavy gates run by path before a merge (only the area a change touches) and in full on main after it, with a promotion gate in front of the live site; no rule is loosened to get there (**planned**, [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 
 The split exists because the thorough version of some checks is too slow to run on
 every commit without destroying the feedback loop that makes small, frequent changes safe.
