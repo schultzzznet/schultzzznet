@@ -3,15 +3,15 @@ title: How we work
 tldr_what: "The working practice behind the platform: how changes are made, checked, approved, broken on purpose and recovered. Each practice carries a date and one of four words: proven, built, planned or open."
 tldr_why: "Practices are shown working, not just described: a hand patch reverted by Flux, restores from the backup store alone, 17 live failover drills. A simulation reproduced in minutes a DNS flaw that a review on paper had missed, so every scenario is now rehearsed before it runs live."
 tldr_use: "A checklist of habits to hold your own team to: git as the only way in, secrets encrypted in git, decision and run records, restore drills, and a failure-drill ladder from a CI gate to pulling the plug. A way to tell GitOps from merely declarative, and a trunk design that is fast without loosening a rule."
-reread: 2026-11-26
-body_read: 2026-11-20
+reread: 2026-12-10
+body_read: 2026-12-10
 summary:
   - "**What it is:** how changes are made, checked, approved, broken on purpose and recovered on the new platform. Each way of working has a date and one of four words: proven, built, planned, open. The cluster was brought up on 2026-11-10/11, so nothing here claims uptime; most of these ways of working were learned on V1.0 ([History](history.html))."
   - "**Seen working (dated):** a hand patch reverted by Flux (2026-11-10); restores from the backup store alone, of the reference app's database (2026-11-10) and the login service's (2026-11-15); 17 live software failover drills on 2026-11-16/17, 15 pass and 2 fail, neither losing an acknowledged write."
-  - "**Failure scenarios** ([section 10](#10-failure-scenarios-simulate-then-pull-the-plug), 2026-11-20): five rungs, from one-node CI gates to the owner pulling the plug. The second power-off drill (2026-11-19) found a timing flaw in cluster DNS that a review on paper missed; a simulation reproduced it within minutes. So no live drill runs before its simulation has passed (**planned**)."
+  - "**Failure scenarios** ([section 10](#10-failure-scenarios-simulate-then-pull-the-plug), 2026-11-20): five rungs, CI gates to pulling the plug. A power-off drill (2026-11-19) found a DNS flaw a paper review missed, so a simulation now comes first (**planned**). The failures that taught us, among them a step merged before its referee was read (2026-11-20): [section 9](#9-the-failures-that-taught-us)."
   - "**Not shown (2026-11-26):** 1 of 30 single points is proven fixed, cluster DNS by a power-off on 2026-11-25; the rest are not, because only a power-off drill can prove one. Main's own branch protection was never tested. Alerts reach a chat channel, but nothing pages a person, waits for an acknowledgement or escalates."
   - "**Two axes** ([below](#two-axes-what-you-write-and-who-applies-it)): what you write (declarative or scripted) and who applies it (pull or push) are independent. V2.0 is declarative and pull in the cluster, still scripted and push at the edges, so not fully GitOps yet."
-  - "**Fast and safe on trunk** ([section 11](#11-fast-and-safe-delivery-on-trunk), decided 2026-12-10, **planned**): rules never loosen, checks get cheap. Every check before the merge plus the touched area's trial run; the full set after it; the live site moves only to an all-green commit. Measured 2026-12-09: 14 merges in 23 h 51 min. The failures that taught me are in section 9."
+  - "**Fast and safe on trunk** ([section 11](#11-fast-and-safe-delivery-on-trunk), decided 2026-12-10, **planned**): rules never loosen, checks get cheap. Every check runs before the merge, plus the kind gate for the touched area; the full set runs after it; the live site moves only to an all-green commit. Measured 2026-12-09: 14 merges in 23 h 51 min."
 ---
 
 # How we work
@@ -426,7 +426,9 @@ The second step of the change-over was merged in the same command that read the 
 
 ## 11. Fast and safe delivery on trunk
 
-*Added 2026-12-10. Decided by the owner on 2026-12-10 and **planned**: the build is about two to three days of small pull requests, and every speed figure below is an estimate until it is measured.*
+*Added 2026-12-10. Decided by me on 2026-12-10 and **planned**: the build is about two to three days of small pull requests, and every speed figure below is an estimate until it is measured.*
+
+**Two terms used in this section.** A **kind gate** is a trial run on a throwaway local cluster (kind runs a whole Kubernetes cluster inside containers on one CI machine); other pages call it the local-cluster gate. **The live site** means the home cluster that runs the apps, not this website.
 
 ### The software factory
 
@@ -434,7 +436,7 @@ The platform is meant to work like a factory for software: a need goes in, and a
 
 ### The rule that never loosens
 
-The owner's principle, in his words of 2026-12-10: *"every change is a PR that has to pass these rules - a setup so strong we should never loosen up".* No side door, no admin override, no check skipped to go faster. **Speed comes from making the checks cheap, never from weaker rules.** Cheap means: each check runs only where it can find something, the same checks run on the laptop before a push so that CI confirms rather than discovers, and work that only needs to happen once is not repeated for every change.
+My principle, in my words of 2026-12-10: *"every change is a PR that has to pass these rules - a setup so strong we should never loosen up".* No side door, no admin override (a practice, not yet enforced; see [section 5](#5-approvals)), no check skipped to go faster. **Speed comes from making the checks cheap, never from weaker rules.** Cheap means: each check runs only where it can find something, the same checks run on the laptop before a push so that CI confirms rather than discovers, and work that only needs to happen once is not repeated for every change.
 
 ### A slow day, measured
 
@@ -443,46 +445,45 @@ On 2026-12-09 the line was measured from git and from the merge train's log. The
 The causes were not the safety checks:
 
 1. **The train re-tested every pull request after each merge.** Generated files and plan row numbers changed with every merge, so every waiting pull request conflicted, was rebuilt and ran its whole CI again.
-2. **Two home CI hosts queued the throwaway-cluster gates**, so pull requests waited for a machine rather than for a result.
+2. **Two home CI hosts queued the kind gates**, so pull requests waited for a machine rather than for a result.
 3. **One broken gate and one failing pull request held everything** behind them.
 
 **The safety we added is not what made it slow.** That finding set the shape of the fix: keep every rule, take out the repeats and the queueing.
 
 ### The middle way (decided 2026-12-10)
 
-The owner chose a middle way between today's serial train and a pure trunk: *"want to improve the speed, but also want safety and not break everything - a good, solid, faster, more efficient compromise."*
+I chose a middle way between today's serial train and a pure trunk: *"want to improve the speed, but also want safety and not break everything - a good, solid, faster, more efficient compromise."*
 
-```
- a pull request                                    main (the trunk)                     the home site
- --------------------------------------------      -------------------------------      ---------------------
- every rule check, the app's own tests,            on the newest commit only:           moves only to an
- image build and vulnerability scan,       merge   the full set of cluster gates,       all-green main commit.
- manifest render              (always)    ------>  signing, generated files      ---->  Red main: stays on the
- + the trial run for the area it touches           and plan row numbers                 last good commit, an
-   on a throwaway kind cluster  (by path)                                               alert fires, fix by
- + by risk tier: the owner's go; for the                                                revert or forward
-   riskiest, a full rehearsal, a backup
-   under a day old, a written rollback
+```mermaid
+flowchart LR
+  PR["A pull request<br/>always: every rule check, app tests,<br/>image build + vulnerability scan,<br/>manifest render<br/>by path: the touched area's kind gate<br/>by tier: owner's go; riskiest also a<br/>full rehearsal, fresh backup, rollback"]
+  MAIN["main, newest commit only<br/>all kind gates, signing,<br/>generated files, row numbers"]
+  GATE{"Promotion gate:<br/>all green?"}
+  LIVE["The live site<br/>(the home cluster)"]
+  HOLD["Stays on the last good commit,<br/>alert, revert or fix forward"]
+  PR -->|merge| MAIN --> GATE
+  GATE -->|yes| LIVE
+  GATE -->|no| HOLD
 ```
 
 | Where | What runs | Status, 2026-12-10 |
 | --- | --- | --- |
-| **Before the merge, on every pull request** | Every rule check, the app's own tests, the image build with a vulnerability scan, the render of the manifests. Required, and never loosened | **built**; these already run today |
-| **Before the merge, by path** | Only the trial run for the area the pull request touches, on a throwaway kind cluster: a change to one app runs that app's trial, a platform change runs the platform trial, documentation runs none | **built** in part (started by 2026-12-10); the rest **planned** |
-| **Before the merge, by tier** | The four risk tiers of a decision record: the higher tiers need the owner's go; the riskiest (data, exposure, signing) also a full cluster rehearsal, a backup under a day old and a written rollback | **planned** as part of this build |
-| **After the merge, on the newest main commit** | The full set of cluster gates, signing, the regenerated files and plan row numbers. Only the newest commit is tested, so a burst of merges costs one run, not one per merge | **planned** |
-| **The promotion gate** | The home site moves only to a main commit on which every gate is green. A red main keeps home on the last good commit, raises an alert, and is fixed by a revert or a fix forward | **planned**; the step that closes the gap below |
+| **Before the merge, on every pull request** | Every rule check, the app's own tests, the image build with a vulnerability scan, the render of the manifests. To be required, and never loosened | **built** as checks that run on every pull request; making the app tests, image scan and manifest render required checks is **planned** in this build (today only two checks are required, see [Quality](quality.html)) |
+| **Before the merge, by path** | Only the kind gate for the area the pull request touches: a change to one app runs that app's kind gate, a platform change runs the platform's, documentation runs none | **built** in part (started by 2026-12-10); the rest **planned** |
+| **Before the merge, by tier** | The four risk tiers of a decision record: the higher tiers need the owner's go; the riskiest (data, exposure, signing) also a full kind rehearsal, a backup under a day old and a written rollback | **planned** as part of this build |
+| **After the merge, on the newest main commit** | The full set of kind gates, signing, the regenerated files and plan row numbers. Only the newest commit is tested, so a burst of merges costs one run, not one per merge | **planned** |
+| **The promotion gate** | The live site moves only to a main commit on which every gate is green. A red main keeps it on the last good commit, raises an alert, and is fixed by a revert or a fix forward | **planned**; the step that closes the gap below |
 | **The merge train** | Becomes thin: it merges green pull requests in one pass and rebases only on a real conflict | **planned** |
 
-**One ordering rule for the build:** the promotion gate exists before any cluster gate leaves the pull request path, so no step of the build is ever weaker than the line it replaces.
+**One ordering rule for the build:** the promotion gate exists before any kind gate leaves the pull request path, so no step of the build is ever weaker than the line it replaces.
 
-**What it gives up, said plainly.** A failure that only the full set of gates can see shows up after the merge, not before it; the promotion gate keeps it off the live site. Generated status files can lag main for a while. That every tree on main was tested before it merged was already untrue: the up-to-date rule on main was turned off on 2026-12-09 for speed, and today nothing checks main before the home site moves. The promotion gate closes that gap.
+**What it gives up, said plainly.** A failure that only the full set of gates can see shows up after the merge, not before it; the promotion gate keeps it off the live site. Generated status files can lag main for a while. That every tree on main was tested before it merged was already untrue: the up-to-date rule on main was turned off on 2026-12-09 for speed, and today nothing checks main before the live site moves. The promotion gate closes that gap.
 
 **Expected, to be measured.** An app pull request about 20 to 25 minutes to main, documentation 10 to 20 minutes, and live in about an hour (estimates of 2026-12-10). The before and after will be measured with DORA's four keys, which are themselves **planned**; until then these are estimates, not results.
 
-### Why the trial run stays before the merge
+### Why the kind gate stays before the merge
 
-On 2026-12-10 the trial run of the location app on a throwaway kind cluster caught a real bug before it reached main: a position stored before sharing was turned on hid the later ones from the geofence check. A design that moved every cluster run after the merge would have let that bug onto main; the middle way keeps the touched area's trial run before the merge, so it would still be caught there.
+On 2026-12-10 the location app's kind gate caught a real bug before it reached main: a position stored before sharing was turned on hid the later ones from the geofence check. A design that moved every kind gate after the merge would have let that bug onto main; the middle way keeps the touched area's kind gate before the merge, so it would still be caught there.
 
 ### Three smaller lessons from the same days
 
@@ -490,7 +491,19 @@ On 2026-12-10 the trial run of the location app on a throwaway kind cluster caug
 - **A deadline rule must warn before it fails.** A rule that an image pin may not be older than 48 hours turned one pin nobody had moved into a failure of every commit. The fix: a warning at 24 hours, a one-command pin move, and pin changes queued by the train like any other pull request.
 - **A filter in a strict shell script can fail on an empty result.** A `grep -v | sed` under `pipefail` stopped a publish step when the list it filtered held only comments: `grep` found nothing, returned an error, and the step failed with nothing wrong.
 
-**What this does not prove.** Nothing above is built except the per-path start; the speeds are estimates; and a promotion gate is shown to work only when main goes red and the home site stays where it was. That drill is owed.
+**What this does not prove.** Nothing above is built except the per-path start; the speeds are estimates; and a promotion gate is shown to work only when main goes red and the live site stays where it was. That drill is owed.
 
 Related pages: [the delivery chain](platform.html#how-a-change-reaches-the-cluster),
 [what I'd do differently](lessons.html#19-the-safety-was-not-what-made-it-slow), [who reviews, honestly](ai-dev.html#who-reviews-honestly).
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+  document.querySelectorAll('pre > code.language-mermaid').forEach((el) => {
+    const div = document.createElement('div');
+    div.className = 'mermaid';
+    div.textContent = el.textContent;
+    el.parentElement.replaceWith(div);
+  });
+  mermaid.run();
+</script>

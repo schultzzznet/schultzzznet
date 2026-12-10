@@ -70,6 +70,8 @@ The platform will be judged the same way. DORA's research on
 built on it, not by its features. DORA's four keys (how often a change ships, how long a change takes to reach production,
 how many changes fail, how fast service comes back after a failure) are planned as the platform's own figures, read
 from git, the pull requests, the cluster's pull loop and the drill records. None is published yet (2026-11-27).
+Decided 2026-12-10, **planned**: fast delivery on trunk without loosening a rule, with a promotion gate in front of the
+live site ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 
 ## The path, layer by layer
 

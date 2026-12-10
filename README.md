@@ -30,6 +30,8 @@ real customers who pay (none yet), and a platform is judged by the work built on
 2. **Run it in production.** K3s on six machines, everything pulled from git by Flux, PostgreSQL with three copies and
    restore drills, failure drills up to pulling the plug.
 3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control.
+   Decided 2026-12-10, planned: fast delivery on trunk without loosening a rule
+   ([How we work, section 11](https://schultzzznet.github.io/schultzzznet/how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; dependency updates held
    for a click.
 5. **AI agents in both.** A frontier model builds through the same gates as a person; a small local model watches the

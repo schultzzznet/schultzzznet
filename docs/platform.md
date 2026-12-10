@@ -129,7 +129,7 @@ credential for the cluster.
 3. A publish workflow builds an artifact from main and pushes it to the registry.
 4. Flux on the cluster polls the source every 2 minutes; each Kustomization re-applies every 5 minutes, with pruning on. The live count of Kustomizations and their state is on the [status page](status.md); a number written here would go stale.
 
-**Next for this path (decided 2026-12-10, planned).** The checks stay required on every pull request; the heavier trial runs on a throwaway cluster run before the merge only for the area a change touches, and in full on the newest main commit after it; and the live site moves only to a main commit on which every gate is green. The measured reasons and the design are in [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
+**Next for this path (decided 2026-12-10, planned).** Every check runs on every pull request: the two required checks stay required, and the app tests, image scan and manifest render are to become required; the heavier kind gates (trial runs on a throwaway local cluster) run before the merge only for the area a change touches, and in full on the newest main commit after it; and the live site moves only to a main commit on which every gate is green. The measured reasons and the design are in [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
 
 **Hand patches do not stay (seen live 2026-11-10).** When a tenant's quota was patched by hand, Flux
 put it back within minutes. That is the old rule, "git is the only way in", now enforced by a
