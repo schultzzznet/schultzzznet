@@ -3,12 +3,13 @@ title: Embedded — a custom Linux image with a real supply chain
 tldr_what: "The embedded side: a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots with RAUC, with a rollback proven on hardware, a reproducible remote build and a bill of materials."
 tldr_why: "The best story is making a vulnerability scanner tell the truth: the obvious setup reports zero findings on an image with known vulnerabilities. The page also retracts two false claims and records a real automatic fall-back to the other slot after power cuts."
 tldr_use: "A worked signed-OTA setup for a small board, the steps that turn a scanner's zero into a short list a person can act on, and the limits that remain without secure boot."
-reread: 2026-11-26
+reread: 2026-12-13
 body_read: 2026-11-26
 summary:
   - "**What it is:** a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots (RAUC), with a rollback proven on hardware, built remotely and reproducibly, and producing a bill of materials. The tracker it fed was inside V1.0 and is gone since 2026-11-10; a new one is not built (2026-11-26)."
   - "**The best story:** making a scanner tell the truth. The obvious implementation reports zero findings on an image that demonstrably has known vulnerabilities; getting from zero, to about a hundred raw matches, to a short list a person can act on is the engineering."
   - "**Two claims were false on 27 October** (nightly upload refused since at least 24 September; no device reporting since 1 September). The fix was never shown to have run, and the tracker is now gone (2026-11-10), which supersedes the device-reporting claim as well: see [below](#two-claims-on-this-page-were-false-on-27-october)."
+  - "**Since 2026-11-26:** the build host is partly managed by a playbook from the platform repository (its disk filled twice, a free-space alert is owed); the five released update bundles have a second, checksum-verified copy in the platform's object store (2026-12-02); a board split, a Pi 4 profile and a secure-boot specification sit on an unmerged branch. [Below](#update-2026-12-13)."
   - "**Still true, and used lately:** the A/B path carries an image for a small wheeled test rig, where power cuts during boot caused an unplanned, automatic fall-back to the other slot. Limits as before: no secure boot, and the bootloader and kernel are shared between slots. The board does not report to the new cluster: the owner retired the fleet heartbeats for now on 2026-11-22."
 ---
 
@@ -89,11 +90,40 @@ cluster and stands as written. The delivery side did, and it is gone.*
   from 2026-08-30 to 2026-10.
 - **Update, 2026-11-26.** On 2026-11-22 the owner decided, per piece, what the new platform takes over.
   The store for the signed update bundles is kept, as a versioned bucket in the platform's object store:
-  planned, not built. The old store was inside V1.0, and whether a copy of its releases exists has not
-  been checked yet, which is a data-loss question still open. The bill-of-materials upload and the
+  planned, not built. The old store was inside V1.0, and whether a copy of its releases exists had not
+  been checked yet, which was a data-loss question (answered below, 2026-12-02). The bill-of-materials upload and the
   device heartbeats are retired for now, so the tracker and the fleet service above are no longer
   planned; they come back when the fleet grows. The scheduled 03:30 run and the nightly preflight
   were not looked at again for this revision.
+
+### Update, 2026-12-13
+
+*Read from the platform repository's registers and records, and from the embedded repositories' branches, on
+2026-12-13.*
+
+- **The build host is partly managed from the platform repository since 2026-11-26.** A playbook sets its DNS, the
+  shared-state cache server, a reboot gate, the nightly scan as a timer, removes V1.0 leftovers and turns off its remote
+  shell through the VPN. Still by hand: the build folders, the build hash server and the layer checkouts.
+- **Its disk filled twice:** on 2026-11-26 (76 MB free) and again by 2026-11-29 (0 bytes free). A free-space alert is
+  owed, and nothing on the platform scrapes the host. **Open.**
+- **The signing keys** that shipped devices trust live on the build host, with a copy on the house NAS. A restore of
+  them has never been tried. **Open.**
+- **The released update bundles have a second copy.** On 2026-12-02 the five released bundles (25 files, about 550 MB)
+  were copied into a bucket in the platform's object store and checked by SHA-256 with a read-only key. That makes two
+  copies, both in the house. **Not shown:** that their signatures still verify, an install on a device from either
+  copy, an off-site copy, versioning on the bucket. Five newer bundles on the build host were never released and are in
+  no backup.
+- **The device row still points at V1.0.** The rigs and the Pi 3 B+ are declared by the embedded repository and were
+  watched only by V1.0's fleet heartbeat, which is gone. The plan is to leave the fleet service retired and remove the
+  heartbeat target from the image (decided, not built). The embedded repository's own status notes, last updated
+  2026-08-30, still describe V1.0's services as live.
+- **Work on an unmerged branch** (no pull request, nothing on the main branch): the layer split into a core part and a
+  board part, board profiles, a secure-boot chain specification with an opt-in image check, and a Pi 4 default that was
+  set back to the Pi 3 on 2026-11-25. A draft pull request would use the image as a VPN subnet router at a second site;
+  nothing of it is built.
+- **The second board** (an i.MX 8M Nano dev unit) has survey and backup scripts, a board brief and a written secure-boot
+  chain on an unmerged branch. Nothing has been built, flashed or booted.
+- **"The embedded build in the cluster" is parked** until the apps are done.
 
 ---
 

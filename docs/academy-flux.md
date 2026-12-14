@@ -9,7 +9,7 @@ summary:
   - "**What it is:** how a merged commit becomes the state of the cluster. A workflow packs the site's configuration from the commit into an OCI artifact; Flux in the cluster polls for it and applies about two dozen Kustomizations in a declared order, with pruning on and health checks."
   - "**Seen working (dated):** a hand patch to a tenant quota was put back by Flux within minutes (2026-11-10, seen by accident, not a planned test); a cluster DNS change was applied 34 seconds after its merge, and the K3s DNS add-on, a second writer, was removed and stayed gone across four server restarts (2026-11-20)."
   - "**What Flux does not own:** the hosts, Flux itself, the four operators the bootstrap script installs with Helm, and five objects made by hand. Each is a push path, listed below."
-  - "**Open:** the artifact is not signed and is read through a moving tag; the drift guard is built but nothing runs it daily; rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
+  - "**Open (2026-11-20):** the artifact is not signed and is read through a moving tag (signed since 2026-12-08, checked by Flux since 2026-12-13); the drift guard is built but nothing runs it daily (daily since 2026-12-12); rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
 ---
 
 # Academy 3: Flux and GitOps
@@ -34,7 +34,8 @@ what git declares, applies it, removes what left git, and puts back what someone
 - **The pipeline holds no cluster credential.** CI ends at an artifact in a registry, and nothing outside the cluster can call
   into it. That does not make a stolen CI token harmless: the publish job's token can write the package, and because the
   artifact is unsigned and read through a moving tag, whoever can push it decides what the cluster applies (see "Not proven,
-  or open" below).
+  or open" below). *Update 2026-12-14:* no longer true for the package alone: it is signed since 2026-12-08 and Flux
+  checks the signature since 2026-12-13, so writing the package without the CI key is not enough.
 - **The cluster can be rebuilt from git**, as far as git reaches. The parts git does not reach are the honest limit of the
   rule, and this module lists them.
 
@@ -327,7 +328,9 @@ the cluster sees them are static: the repository's own checks pass, every folder
 **Not proven, or open:**
 
 - **The artifact is not signed and is read through a moving tag.** Whoever can move that tag decides what the cluster applies, and
-  Flux verifies nothing. The preferred fix is to sign the artifact in CI and have Flux verify it (**open**).
+  Flux verifies nothing. The preferred fix is to sign the artifact in CI and have Flux verify it (**open** on 2026-11-20).
+  *Update 2026-12-14:* done. Signed by digest in CI since 2026-12-08; Flux on the home site verifies it since 2026-12-13.
+  The tag still moves, so a signed older artifact could still be served; that is open.
 - **Merge protection is thin.** A pull request and the required checks are needed, but 0 approvals are required, and every merge
   is under one human login (**open**). A bad merge is live within minutes with the reconciler's rights.
 - **Each Flux controller is one replica.** While its node is down, no change, restore or containment goes through git; running

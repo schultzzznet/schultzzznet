@@ -3,7 +3,7 @@ title: How we work
 tldr_what: "The working practice behind the platform: how changes are made, checked, approved, broken on purpose and recovered. Each practice carries a date and one of four words: proven, built, planned or open."
 tldr_why: "Practices are shown working, not just described: a hand patch reverted by Flux, restores from the backup store alone, 17 live failover drills. A simulation reproduced in minutes a DNS flaw that a review on paper had missed, so every scenario is now rehearsed before it runs live."
 tldr_use: "A checklist of habits to hold your own team to: git as the only way in, secrets encrypted in git, decision and run records, restore drills, and a failure-drill ladder from a CI gate to pulling the plug. A way to tell GitOps from merely declarative, and a trunk design that is fast without loosening a rule."
-reread: 2026-12-10
+reread: 2026-12-14
 body_read: 2026-12-10
 summary:
   - "**What it is:** how changes are made, checked, approved, broken on purpose and recovered on the new platform. Each way of working has a date and one of four words: proven, built, planned, open. The cluster was brought up on 2026-11-10/11, so nothing here claims uptime; most of these ways of working were learned on V1.0 ([History](history.html))."
@@ -11,7 +11,7 @@ summary:
   - "**Failure scenarios** ([section 10](#10-failure-scenarios-simulate-then-pull-the-plug), 2026-11-20): five rungs, CI gates to pulling the plug. A power-off drill (2026-11-19) found a DNS flaw a paper review missed, so a simulation now comes first (**planned**). The failures that taught us, among them a step merged before its referee was read (2026-11-20): [section 9](#9-the-failures-that-taught-us)."
   - "**Not shown (2026-11-26):** 1 of 30 single points is proven fixed, cluster DNS by a power-off on 2026-11-25; the rest are not, because only a power-off drill can prove one. Main's own branch protection was never tested. Alerts reach a chat channel, but nothing pages a person, waits for an acknowledgement or escalates."
   - "**Two axes** ([below](#two-axes-what-you-write-and-who-applies-it)): what you write (declarative or scripted) and who applies it (pull or push) are independent. V2.0 is declarative and pull in the cluster, still scripted and push at the edges, so not fully GitOps yet."
-  - "**Fast and safe on trunk** ([section 11](#11-fast-and-safe-delivery-on-trunk), decided 2026-12-10, **planned**): rules never loosen, checks get cheap. Every check runs before the merge, plus the kind gate for the touched area; the full set runs after it; the live site moves only to an all-green commit. Measured 2026-12-09: 14 merges in 23 h 51 min."
+  - "**Fast and safe on trunk** ([section 11](#11-fast-and-safe-delivery-on-trunk), decided 2026-12-10, mostly **planned**): rules never loosen, checks get cheap. Four risk tiers, the touched area's kind gate before the merge, the full set after it, the live site only on an all-green commit. Built so far: three required checks and the location app's gate holding its merges. Feature flags: planned, no pick."
 ---
 
 # How we work
@@ -79,11 +79,11 @@ Because the measurement said which cell was the problem, and which was not. The 
 
 | Piece | What I write | Who applies it | Status |
 | --- | --- | --- | --- |
-| Cluster layer: manifests, admission policy, tenant pack | Declarative: Kustomize manifests in git, published as an OCI bundle (not signed yet) | **Pull**: the reconciler fetches every few minutes, prunes, and puts a hand edit back | pull **proven** 2026-11-10 and 11; all Kustomizations Ready on 2026-11-11 (19 in one reading, 18 at 07:00 UTC on other pages; the live count is on the status page). That a hand edit is put back was seen once, on one quota, by accident, and is not a deliberate test of any other object. The policy and tenant pack rest on the default-deny probe of 2026-11-10, which is separate from the revert claim |
+| Cluster layer: manifests, admission policy, tenant pack | Declarative: Kustomize manifests in git, published as an OCI bundle (signed since 2026-12-08; the cluster checks the signature since 2026-12-13) | **Pull**: the reconciler fetches every few minutes, prunes, and puts a hand edit back | pull **proven** 2026-11-10 and 11; all Kustomizations Ready on 2026-11-11 (19 in one reading, 18 at 07:00 UTC on other pages; the live count is on the status page). That a hand edit is put back was seen once, on one quota, by accident, and is not a deliberate test of any other object. The policy and tenant pack rest on the default-deny probe of 2026-11-10, which is separate from the revert claim |
 | Secrets | Declarative: encrypted files in git | **Pull**: the cluster decrypts | **proven** 2026-11-10 |
 | Host layer: operating system, install, firewall | Playbooks: idempotent, declarative in style | **Push**, from the operator's machine. A pull timer is decided (decision record 7) and not built | playbooks **built**, the timer **planned** |
 | First install (bootstrap script) | Scripted | Push, once, by hand | **built**; ran once, 2026-11-10 |
-| Ops agent and runner alert on the always-on Mac | Playbook and script | Push, deployed by hand | **built**; the alert and the agent were deployed 2026-11-11 (the agent still reads the cluster's workloads by SSH, to be replaced) |
+| Ops agent and runner alert on the always-on Mac | Playbook and script | Push, deployed by hand | **built**; the alert and the agent were deployed 2026-11-11. *Update 2026-12-13:* since 2026-11-25 the agent reads the cluster with a reader token, not by SSH; its old key is refused by the nodes, and removing the key file is still owed |
 | CI gate scripts | Scripted: a test is a procedure | Run by CI | by nature, and that is fine |
 
 Some work cannot be declarative at all: a database major upgrade, realm setup in the login service. The plan is to turn each into an idempotent job, case by case. None is done.
@@ -96,7 +96,7 @@ The first install has to exist before anything can pull, so it is pushed once by
 
 - **It measured before choosing.** The split above is why V2.0 changed one layer and left the rest alone.
 - **It added a detector first.** Seeing the 6 differences made the case for the rest.
-- **It had a daily drift guard with an alert.** V2.0 has not rebuilt it. The reconciler reverts drift instead, which is stronger for anything git names, and blind to anything git does not mention. Monitoring has run since 2026-11-11, with 12 alert rules that day ({{ hw_ob.alert_rules }} in the generated figures of {{ site.data.stats.generated_at | date: "%Y-%m-%d" }}). One of them, for a Kustomization that has not been Ready for 15 minutes, is written and live (**built**); it was seen pending, not firing, in the power-off drills of 2026-11-19. Alerts reach a chat channel: the node-loss alerts arrived there about 6.5 minutes after a machine went dark on 2026-11-19, and the owner's phone shows them as chat messages. Nothing rings through silent mode, waits for an acknowledgement or escalates. Paging a person, a rule for the reconciler losing its source, and an independent drift check are **open**. V1.0's guard was also red for eight days (2026-11-02 to 2026-11-09) and unread, so an alert nobody reads is no better.
+- **It had a daily drift guard with an alert.** V2.0 has not rebuilt it. The reconciler reverts drift instead, which is stronger for anything git names, and blind to anything git does not mention. Monitoring has run since 2026-11-11, with 12 alert rules that day ({{ hw_ob.alert_rules }} in the generated figures of {{ site.data.stats.generated_at | date: "%Y-%m-%d" }}). One of them, for a Kustomization that has not been Ready for 15 minutes, is written and live (**built**); it was seen pending, not firing, in the power-off drills of 2026-11-19. Alerts reach a chat channel: the node-loss alerts arrived there about 6.5 minutes after a machine went dark on 2026-11-19, and the owner's phone shows them as chat messages. Nothing rings through silent mode, waits for an acknowledgement or escalates. Paging a person and a rule for the reconciler losing its source are **open**. *Update 2026-12-14:* an independent drift check is back, as one of seven daily live guards on the always-on Mac (below). V1.0's guard was also red for eight days (2026-11-02 to 2026-11-09) and unread, so an alert nobody reads is no better.
 
 ### The honest summary
 
@@ -119,7 +119,8 @@ The charter also fixes how each layer of the plan may change:
 
 ```
 pull request -> checks -> squash merge -> signed bundle -> Flux pull -> admission
-   (git)        (CI)       (main)         (not yet signed)  (cluster)   (policies)
+   (git)        (CI)       (main)         (signed 12-08,    (cluster)   (policies)
+                                           checked 12-13)
 ```
 
 | Step | State on 2026-11-11 | Status |
@@ -130,17 +131,18 @@ pull request -> checks -> squash merge -> signed bundle -> Flux pull -> admissio
 | A publish step builds an artifact from main | Runs on merge | proven 2026-11-10/11 |
 | Flux polls the source every 2 minutes; the Kustomizations reconcile every 5 minutes | No inbound path, and the pipeline holds no cluster credential | proven 2026-11-10/11 |
 | A chain of Kustomizations | Operators first; base and secrets after; policies after base; ingress after policies and the load balancer; tenants last | On a reading at 2026-11-11 (after the monitoring tenant was merged) the operators, base, policies, load balancer, ingress and four tenants were Ready; the monitoring tenants and their secrets were not Ready, and one was still reconciling; a later reading at 07:00 UTC the same day found all 19 Ready. The live figure is on the [status page](status.html), because a count here would age |
-| The artifact is signed | It is not. It is read through a moving tag | open (signing or pinning is the next step) |
+| The artifact is signed | It was not on 2026-11-11. *Update 2026-12-13:* signed by digest with the CI key since 2026-12-08, before the tag moves; since 2026-12-13 Flux on the home site checks that signature before applying anything | live (signing and the check) |
 | Everything is reconciled | Software installed from Helm charts (the operators and ingress) was put in by the bootstrap script until 2026-11-30; Flux's helm controller holds all four since 2026-11-30 and 2026-12-01. Flux's own version is still pushed | built (charts); open (Flux itself) |
-| An independent daily drift guard | Not built | planned |
+| An independent daily drift guard | Not built on 2026-11-11. *Update 2026-12-14:* seven daily live guards, the drift guard among them, run each morning on the always-on Mac since 2026-12-12 with a reader of their own that cannot read secrets, and each failing guard raises an alert. The first run found three faults in the guards and none in the live site; they were fixed. The alarm for a missed run was proven on 2026-12-14: it fired on time and cleared within a minute. The drift guard passing every day is still owed | live (the run and its alarms); built (a clean daily drift result) |
 
 The evidence that git is the only way: on 2026-11-10, on the live site, fields were changed by
 hand and Flux put it back within minutes, and reported it. That was not a planned drift test: it was the quota patches I applied by hand during the bring-up fault (section 9), and it covered a few fields on one object. It is thin evidence.
 
 **What this does not prove.** It does not prove that nothing can bypass git. Anyone holding the
 cluster credential can still change things, and the independent guard that would notice a change
-that Flux does not manage does not exist yet. It does not prove the artifact is the one that main
-produced, because the artifact is not signed and the tag moves.
+that Flux does not manage did not exist then (*update 2026-12-14:* it runs daily since 2026-12-12, table above). *Update 2026-12-14:* the artifact is signed since 2026-12-08 and the cluster checks the
+signature since 2026-12-13, so a package written by anyone without the CI key is refused; whoever can merge to main still
+decides what is signed.
 
 ## 2. Secrets
 
@@ -213,22 +215,22 @@ statement of intent with a named check, nothing more.
 
 | Way of working | Status, 2026-11-11 |
 | --- | --- |
-| Main is protected: pull request, required checks, strict up-to-date, linear history, no force-push, binds admins | built. A ruleset on a throwaway pattern was tested on 2026-11-10; main's own protection was never tested, so it is unproven |
-| Required checks on main | Two: the main check and the objectives line |
+| Main is protected: pull request, required checks, linear history, no force-push, binds admins (strict up-to-date was on until 2026-12-09) | built. A ruleset on a throwaway pattern was tested on 2026-11-10; main's own protection was never tested, so it is unproven |
+| Required checks on main | Two on 2026-11-11: the main check and the objectives line. *Update 2026-12-13:* three since 2026-12-10, with the aggregate `ci-gate` |
 | I approve important changes myself | built, as a practice. No approval is on record: the decision record sets required approvals at 0 and all of the roughly 100 commits on main are under one human login |
 | A reviewer agent approves the rest | planned. It is a proposal (decision record 4, Proposed). The reviewer identity does not exist |
 | An agent merges only when asked, and never with an admin override | built, as a practice; not enforced |
 | An agent review counts as independent judgement | no. A second identity of the same model family is a second identity, not a second mind |
-| The aggregate gate is required | deliberately not yet (proof B below); the fix is open |
+| The aggregate gate is required | not on 2026-11-11 (proof B below). *Update 2026-12-13:* required on main since 2026-12-10; the merge train waits for it on the head commit since 2026-12-08 |
 | A merge queue | none on the hosting side. *Update 2026-12-10:* a serial merge train, run by a script, merged pull requests one at a time; what that cost and the thin train that replaces it are in [section 11](#11-fast-and-safe-delivery-on-trunk) |
-| Renovate | built. Configured with cooldowns, auto-merge of patches on green, and a needs-owner label for risky areas; not yet seen acting |
+| Renovate | *Update 2026-12-13:* **live.** Patches and digests merge themselves on green after a 3-day cooldown; everything else waits for the owner's tick; risky areas carry a needs-owner label. The first self-merge was on 2026-12-08 (an app patch) |
 | No pinning | policy: go up a version, and a pin needs a stated reason and an expiry |
 
 ### Proof B: the cancelled required check
 
 On 2026-11-10 I tested, on a throwaway ruleset that required the aggregate gate (not on main), what a pull request reads after the fallback for a home job that never starts. The home job did not start; the watchdog cancelled the run and dispatched a hosted one. The cancelled run left a red gate result on the commit. The dispatched run finished green 26 minutes later. The pull request still read red and stayed blocked, 28 minutes after the green result existed: the red one wins. Only a full re-run of the original run cleared it.
 
-So the aggregate gate is deliberately not required yet, and what is required on main is the two checks named above. The cost of that trade is that a failure in an unnamed check does not block a merge. The fix is open: a changed watchdog, and then this proof runs again.
+So the aggregate gate was deliberately not required at first, and on 2026-11-11 what was required on main was the two checks named above. The cost of that trade was that a failure in an unnamed check did not block a merge. *Update 2026-12-13:* the aggregate gate is required on main since 2026-12-10. Whether the stale-red case above can still hold a merge on main has not been re-tested.
 
 The longer account of how reviews have gone, and why an agent's review is not independent, is in
 [who reviews, honestly](ai-dev.html#who-reviews-honestly) and
@@ -251,7 +253,8 @@ By 2026-11-09, day nine of the month, 2,685 of the 3,000 included hosted minutes
 | Jobs that hold a key | Stay on hosted runners | built |
 | A route job | Decides hosted or home for each pull request | proven 2026-11-10 |
 | A liveness probe | Raises an alert when the controller stops | proven 2026-11-10 for a stopped controller (fired, then cleared). The unreachable-host path was only a self-test, the copy on the small Mac is hand-copied and not from git, and delivery to a person was not seen |
-| Two home CI hosts | One job VM at a time on each | built. Both took jobs in parallel for the first time on 2026-11-11; those gates had started when this was written, not passed |
+| Two home CI hosts | One job VM at a time on each | built. Both took jobs in parallel for the first time on 2026-11-11; those gates had started when this was written, not passed. *Update 2026-12-13:* four hosts since 2026-12-10, two for the kind gates and all four for small jobs; one sleeps when idle and is woken when a job waits (built, not proven) |
+| Caches | An image mirror on the two gate hosts and a read-through Java package cache | *Added 2026-12-13:* applied 2026-12-11; a gate copied all eight pinned images from the mirror. Built; the records are owed |
 
 ### What was measured, 2026-11-09 and 2026-11-10
 
@@ -280,7 +283,9 @@ show how the path behaves under several at once, or after a host reboot.
 | Ansible playbooks build a site from blank machines | proven 2026-11-10, in order, with a person watching. Six machines were built by playbook; it was not one command from blank |
 | An inverse teardown play | proven 2026-11-10 (it is how V1.0 was removed, with leftovers; see section 9) |
 | A health play | built |
-| A firewall profile, key-only SSH | built, on the six machines. The bring-up found and fixed a firewall rule for link-local SSH, so the first profile was faulty |
+| A firewall profile, key-only SSH | built, on the six machines. The bring-up found and fixed a firewall rule for link-local SSH, so the first profile was faulty. *Update 2026-12-13, more exactly:* the play *asserts* key-only SSH and does not write the SSH configuration; one owner key is root on all six nodes, with no backup and no alert when it is used |
+| No interactive login on the nodes: an Ansible key and one offline emergency key, an alert on every login | *Added 2026-12-13:* **decided 2026-12-12, accepted as a decision record 2026-12-13, not built.** The build is a planned item after the CI work and the apps; its first step, the login alert, may go earlier. [Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login) has the reasons |
+| Every push path on a closed list | *Added 2026-12-13:* built. A check fails any play or script that is not on the list; the host pushes are allowed until 2027-03-31 |
 | An installer stick built from git | built, for one stick |
 | A rehearsal on local VMs | proven 2026-11-10, below |
 | The host pull timer (decision record 7) | accepted and not built. Planned; it needs a deploy key and a per-host identity, which only I can create |
@@ -426,7 +431,7 @@ The second step of the change-over was merged in the same command that read the 
 
 ## 11. Fast and safe delivery on trunk
 
-*Added 2026-12-10. Decided by me on 2026-12-10 and **planned**: the build is about two to three days of small pull requests, and every speed figure below is an estimate until it is measured.*
+*Added 2026-12-10. Decided by me on 2026-12-10 and mostly **planned**: the build is about two to three days of small pull requests, and every speed figure below is an estimate until it is measured. Re-read 2026-12-13: three steps are built, named in the table.*
 
 **Two terms used in this section.** A **kind gate** is a trial run on a throwaway local cluster (kind runs a whole Kubernetes cluster inside containers on one CI machine); other pages call it the local-cluster gate. **The live site** means the home cluster that runs the apps, not this website.
 
@@ -466,14 +471,15 @@ flowchart LR
   GATE -->|no| HOLD
 ```
 
-| Where | What runs | Status, 2026-12-10 |
+| Where | What runs | Status, 2026-12-10, updated 2026-12-13 |
 | --- | --- | --- |
-| **Before the merge, on every pull request** | Every rule check, the app's own tests, the image build with a vulnerability scan, the render of the manifests. To be required, and never loosened | **built** as checks that run on every pull request; making the app tests, image scan and manifest render required checks is **planned** in this build (today only two checks are required, see [Quality](quality.html)) |
-| **Before the merge, by path** | Only the kind gate for the area the pull request touches: a change to one app runs that app's kind gate, a platform change runs the platform's, documentation runs none | **built** in part (started by 2026-12-10); the rest **planned** |
+| **Before the merge, on every pull request** | Every rule check, the app's own tests, the image build with a vulnerability scan, the render of the manifests. To be required, and never loosened | **built** as checks that run on every pull request; making the app tests, image scan and manifest render required checks is **planned** in this build (*update 2026-12-13:* three checks are required since 2026-12-10, the aggregate `ci-gate` added; see [Quality](quality.html)) |
+| **Before the merge, by path** | Only the kind gate for the area the pull request touches: a change to one app runs that app's kind gate, a platform change runs the platform's, documentation runs none | **built** in part: since 2026-12-10 the location app's kind gate is one of the checks `ci-gate` waits for, so it holds that app's merges (it caught a real bug the same day, below); the rest **planned** |
 | **Before the merge, by tier** | The four risk tiers of a decision record: the higher tiers need the owner's go; the riskiest (data, exposure, signing) also a full kind rehearsal, a backup under a day old and a written rollback | **planned** as part of this build |
-| **After the merge, on the newest main commit** | The full set of kind gates, signing, the regenerated files and plan row numbers. Only the newest commit is tested, so a burst of merges costs one run, not one per merge | **planned** |
+| **After the merge, on the newest main commit** | The full set of kind gates, signing, the regenerated files and plan row numbers. Only the newest commit is tested, so a burst of merges costs one run, not one per merge | **planned**. *Built 2026-12-11:* the home runner controller accepts main-branch runs of this repository; no such job is routed home yet, and none reaches the home builders until the owner's go per host |
+| **Image pins** | A pin of an image of ours may not age without notice | **built** 2026-12-10: a warning at 24 hours, a failure at 48, and a one-command pin move |
 | **The promotion gate** | The live site moves only to a main commit on which every gate is green. A red main keeps it on the last good commit, raises an alert, and is fixed by a revert or a fix forward | **planned**; the step that closes the gap below |
-| **The merge train** | Becomes thin: it merges green pull requests in one pass and rebases only on a real conflict | **planned** |
+| **The merge train** | Becomes thin: it merges green pull requests in one pass and rebases only on a real conflict | **planned**. Today it is a serial script run from the operator workstation, kept in git but not run by CI; since 2026-12-08 it waits for `ci-gate` on the head commit |
 
 **One ordering rule for the build:** the promotion gate exists before any kind gate leaves the pull request path, so no step of the build is ever weaker than the line it replaces.
 
@@ -491,7 +497,35 @@ On 2026-12-10 the location app's kind gate caught a real bug before it reached m
 - **A deadline rule must warn before it fails.** A rule that an image pin may not be older than 48 hours turned one pin nobody had moved into a failure of every commit. The fix: a warning at 24 hours, a one-command pin move, and pin changes queued by the train like any other pull request.
 - **A filter in a strict shell script can fail on an empty result.** A `grep -v | sed` under `pipefail` stopped a publish step when the list it filtered held only comments: `grep` found nothing, returned an error, and the step failed with nothing wrong.
 
-**What this does not prove.** Nothing above is built except the per-path start; the speeds are estimates; and a promotion gate is shown to work only when main goes red and the live site stays where it was. That drill is owed.
+### The four risk tiers (decided 2026-12-08, not built)
+
+A decision record sorts every merge by what it can break, so the rule follows the risk and not the size of the diff:
+
+| Tier | What it covers | What a merge needs |
+|---|---|---|
+| **T0** | Text: documentation and notes | Green checks |
+| **T1** | Tools that only CI runs, and app source | Green checks |
+| **T2** | The live site, the hosts, the gates and the rules themselves | Green checks and the owner's go |
+| **T3** | Data, exposure to the internet, signing | The owner's go, a rehearsal of this exact tree, a backup under a day old and a written rollback |
+
+A tier is to be computed from the base commit's copy of a tier file, so a pull request cannot lower its own tier. The
+tier file and the check do not exist yet. An agent may merge T0 and T1 on green without asking only after the tier check
+has run for two weeks; today an agent merges only when asked, and every merge is under the owner's one login.
+Committing straight to main was considered and turned down: every change stays a pull request.
+
+### Feature flags (planned, no pick)
+
+Trunk development usually leans on feature flags: unfinished work merges early and stays switched off. Here they are
+**planned and not picked**. The tool register has one open item for flags and product analytics together, with the
+open standard OpenFeature as the interface and flagd among the candidates; it waits until an app sends usage events
+(itself proposed, not built) and a product question needs a flag. It is to be confirmed in February 2027. The nearest
+thing today is coarse: an app can be merged and tested without being listed on the live site, as the location app's
+core is (merged and tested on a throwaway cluster, not listed, read 2026-12-13).
+
+**What this does not prove.** Of the design above, three steps are built: the location app's gate holding its merges,
+the controller accepting main-branch runs (not yet used), and the pin warning. The tiers, the promotion gate, the thin
+train and the flags are not; the speeds are estimates; and a promotion gate is shown to work only when main goes red
+and the live site stays where it was. That drill is owed.
 
 Related pages: [the delivery chain](platform.html#how-a-change-reaches-the-cluster),
 [what I'd do differently](lessons.html#19-the-safety-was-not-what-made-it-slow), [who reviews, honestly](ai-dev.html#who-reviews-honestly).

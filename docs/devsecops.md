@@ -1,16 +1,15 @@
 ---
 title: DevSecOps — the whole chain, and what it actually proves
 tldr_what: "The security chain from commit to running pod, control by control, with what each control actually proves rather than what it is marketed to prove. The security layer of the product production platform."
-tldr_why: "Seven controls on the first version were configured, green and doing nothing, found by checking, not by alerts. One reboot daemon reported nothing to do, hourly for weeks, while 16,002 patched-but-not-running findings piled up."
-tldr_use: "The measurement traps as a checklist for your own controls, gates that each plant their own failure to prove they can fail, and an honest list of what admission, default-deny and signing do and do not cover."
-reread: 2026-11-26
-body_read: 2026-11-26
+tldr_why: "Seven controls on the first version were configured, green and doing nothing, found by checking, not by alerts. The new chain scans, signs and attests six images, refuses unsigned ones at admission and rescans what runs, and each step says how far it is proven."
+tldr_use: "The measurement traps as a checklist for your own controls, a supply chain from secret scan to runtime rescan with each link's state, and an honest list of what admission, default-deny and signing do and do not cover."
+reread: 2026-12-14
+body_read: 2026-12-14
 summary:
-  - "**What it is:** the chain from commit to running pod, and for each control what it actually *proves* rather than what it is marketed to prove. The cluster was rebuilt on 2026-11-10 (the platform's [history](history.html) goes back to 2025-12-21); this page is rewritten for it, and the old material is kept under a labelled V1.0 heading (§8)."
-  - "**Gates (2026-11-11):** pre-commit with a secret scan over the whole history, check scripts that each plant their own failure, a local-cluster gate, and a pull-request objectives check that runs from the base commit. Contract fuzzing found eight faults in the reference app when it was added, since fixed."
-  - "**Live (2026-11-26):** admission in Deny mode on three replicas, including a baseline pod policy since 2026-11-21; default-deny network policy in every tenant namespace; first-party images signed with a CI key only the main branch can use. Monitoring runs and alerts reach a chat channel; nothing pages a person."
-  - "**Not proven:** the default-deny probe failed on 2026-11-10 (a one to three second gap at pod start, not re-run), encryption at rest is configured but not read back, the Flux artifact is unsigned, and vendor images are trusted by pinned digest, not by vendor signature."
-  - "**Not there yet (2026-11-26):** no host scan and no SBOM job live (a weekly scan of what runs is built on a branch), dependency updates held for the owner's approval, and no tested restore from the secrets' recovery key."
+  - "**What it is:** the chain from commit to running pod, and for each control what it actually *proves*. Rewritten for the new platform (built 2026-11-10); V1.0's material moved to [History](history.html#v10-security-the-old-chain) on 2026-12-13."
+  - "**The supply chain, read 2026-12-13:** a secret scan of all history on every pull request; an SBOM and a vulnerability gate before every image push (a fixed High or Critical, or any known-exploited finding, fails it); six images signed with SBOM and provenance attestations; admission refuses an unsigned image of ours (proven live 2026-11-20); the cluster checks the delivery artifact's signature (since 2026-12-13)."
+  - "**After it runs:** a daily rescan of our pinned images (red on 2026-12-06, green on 2026-12-07 after a fix) and a weekly in-cluster scan of every running image that alerts a chat channel. Vulnerabilities are listed in a triage file with expiring loans and, for customers, as numbered notices on the [Customers' corner](customers.html)."
+  - "**Not proven or not built:** vendor signatures are checked in report-only mode; no host or kernel scan; no vulnerability tracker (by choice) and no SBOM store yet (planned); the default-deny gap at pod start (2026-11-10) not re-run."
 ---
 
 {% include tldr.html %}
@@ -19,7 +18,8 @@ summary:
 
 ![gates](https://img.shields.io/badge/pre--commit%20hook%20ids%20%282026--11--11%29-62-24A1C1?logo=github&logoColor=white)
 ![self-tests](https://img.shields.io/badge/check%20scripts%20with%20a%20self--test%20%282026--11--11%29-30-2E2E5F)
-![admission](https://img.shields.io/badge/admission%20policies%20%282026--11--26%29-3%20Deny%2C%202%20Audit-326CE5?logo=kubernetes&logoColor=white)
+![admission](https://img.shields.io/badge/admission%20policies%20%282026--12--13%29-3%20Deny%2C%203%20Audit-326CE5?logo=kubernetes&logoColor=white)
+![signed](https://img.shields.io/badge/images%20signed%20%2B%20attested%20%282026--12--13%29-6-2EA44F)
 ![netpol](https://img.shields.io/badge/default--deny%20probe%20%282026--11--10%29-FAIL%3A%201%20to%203%20s%20gap-critical)
 ![encryption](https://img.shields.io/badge/encryption%20at%20rest-configured%2C%20not%20read%20back-orange)
 
@@ -33,8 +33,8 @@ control-plane servers and three laptop agents). Sections 1 to 5 and 7 describe t
 platform. Every claim there carries a date and one of four words: **proven** (seen working on a live run, with a date), **built** (in place, not yet seen working),
 **planned**, or **open** (defined once on [how we work](how-we-work.html)). The cluster was about a day old when this page was rewritten;
 on 2026-11-26 it has run for about two weeks, and each part below says when it was read. Figures that are not measured yet say so; none is carried over from
-V1.0. V1.0's gates, scanning, exposure and host material is in §8, in
-full, dated, and labelled as history. Section 6, the measurement traps, is kept in place
+V1.0. V1.0's gates, scanning, exposure and host material moved to
+[History](history.html#v10-security-the-old-chain) on 2026-12-13, in full and dated. Section 6, the measurement traps, is kept in place
 because its lessons did not depend on the platform.
 
 > **Monitoring runs; nothing pages a person (2026-11-26).** The monitoring tenant was merged into the main
@@ -44,6 +44,54 @@ because its lessons did not depend on the platform.
 > Since 2026-11-16 alerts reach a chat channel, and one outside dead-man's switch watches the alert
 > heartbeat. Since 2026-11-19 the metrics store runs two replicas. Nothing pages a person
 > (2026-11-26). Anything with nothing to count says "not measured yet".
+
+---
+
+## The supply chain end to end, read 2026-12-13
+
+*Added 2026-12-13, read from the private repository's main branch and its records that day; the delivery artifact's
+row updated 2026-12-14.* One picture and one table
+for the whole chain, from a commit to a vulnerability listing. The sections after it go deeper; where an older section
+and this one disagree, this one is newer.
+
+```mermaid
+flowchart LR
+  SRC["Source<br/>secret scan of all history,<br/>lint, IaC scan<br/>(live)"]
+  DEP["Dependencies<br/>Renovate: patches merge<br/>on green, rest on a tick<br/>(live)"]
+  SCAN{"Scan before push<br/>SBOM + vulnerability gate<br/>(live)"}
+  SIGN["Sign by digest<br/>+ SBOM and provenance<br/>attestations (live)"]
+  REG[("Registry<br/>one source<br/>of our images")]
+  ADM{"Admission<br/>signature: Deny (live)<br/>vendor signatures:<br/>report only"}
+  RUN["Running pods"]
+  RES["Rescans<br/>daily: our pinned images<br/>weekly: every running image<br/>(live)"]
+  LIST["Listings and alerts<br/>triage file, chat alert,<br/>Customers' corner"]
+  SRC --> SCAN
+  DEP --> SCAN
+  SCAN -->|pass| SIGN --> REG --> ADM --> RUN
+  RUN --> RES --> LIST
+```
+
+| Link | What runs | State, 2026-12-13 |
+|---|---|---|
+| **Source: secrets** | A secret scanner reads the whole git history on every pull request; it is a required part of the checks job. A guard refuses plaintext in an encrypted-secrets folder | **live**. The scanner is kept until 2027-03-31 although its makers call it feature-complete; a planted-secret test of the history scan and a clean scan of its own image are the conditions, **decided, not built**. A second scanner beside it, that cannot fail the job, is **decided, not built** |
+| **Source: code and config** | Workflow, shell and Dockerfile linters, each from an image pinned by digest and each with a self-test that shows it can fail; an infrastructure-as-code scan of workflows and manifests on every pull request | **live**. A finding is accepted only by a triage entry that expires |
+| **Dependencies** | Renovate keeps digests and versions moving: a 3-day cooldown, patches and digests merge themselves once green, everything else waits for the owner's tick on its dashboard, and security tools wait 14 days | **live**; the first update merged by Renovate itself on 2026-12-08. Only app patches have merged on their own so far; no platform pin has. The dashboard lists unresolved known vulnerabilities |
+| **Scan before push** | Every publish builds the exact image it will push, makes an SBOM (Syft) and matches it (Grype). It fails on a fixed High or Critical finding not accepted in the triage file, and on a fixed finding of any severity that is on the public list of vulnerabilities known to be exploited | **live**. Its self-tests plant an old base image and an old logging library with a famous flaw, and both must be refused. A scan of vendor image bumps in pull requests is **planned** |
+| **Build** | Images of ours are built and pushed only on main, on hosted runners. Pull-request CI runs at home, one throwaway VM per job, and pushes nothing. A check enforces the routing | **live** |
+| **SBOM** | A CycloneDX SBOM for each of six images of ours; a check shows its packages sit in the pushed image's layers | **live**; kept 14 days as a run artifact. No SBOM store and no nightly re-match of stored SBOMs: **planned**. A vulnerability tracker was tried for V2.0 and dropped |
+| **Sign** | Signed by digest with a CI key that only main can reach; no entry in a public transparency log, because the repository is private. Each image also gets an SLSA provenance and an SBOM attestation, and a verify step checks both and must refuse a control key | **live** for the six images. The signing model for app repositories of their own is **open**. Post-quantum readiness of the keys is **planned** ([SN-002](customers.html)) |
+| **Delivery artifact** | The bundle of manifests the cluster pulls is signed by digest with the CI key before its tag moves | signed **since 2026-12-08**; **checked by Flux on the home site since 2026-12-13**, before anything is applied (the source reported verified that day). Whoever can merge to main still decides what is signed |
+| **Admission** | Our app images must carry the CI signature (Deny, fail closed); vendor images must be on a pinned list (Deny); a baseline pod policy (Deny since 2026-11-21) | **live**. Signed admitted and unsigned refused, proven on the real site 2026-11-20 over 72 rounds. An image signed with *another* key refused is proven only on a throwaway cluster and in CI. Attestations are not checked at admission, because the registry has no referrers API; they are checked in CI and in the daily rescan |
+| **Admission, report only** | Vendor signatures (a keyless check for four vendor components), a registry list and required limits | **built, report only**. Vendor signatures move to Deny after a green gate at home and a week with no fail and no error; no record of that week. Many vendors do not sign, and stay digest-only |
+| **Rescan, daily** | For every image of ours the home site pins: check the signature, provenance and SBOM attestation, then rescan with that day's database | **live**: red on 2026-12-06 (TLS library Highs in two internal tools), green on 2026-12-07 after the fix. It does not scan vendor images, and its red reaches a person only by e-mail, because the workflow holds no chat secret by choice |
+| **Rescan, weekly, in the cluster** | Every Sunday a job lists every running pod's images and scans them, with a canary image that must be found and a minimum list length. It fails on a blind scanner, an untriaged fixed High or Critical in an image of ours, or a known-exploited finding in any image; other vendor findings go into a digest ranked by exploit likelihood (EPSS), which never fails the run | **live** since 2026-11-28; its first findings were fixed. A failed run alerts the chat channel. A record of a first live run is not written yet |
+| **Hosts and runtime** | Host and kernel scanning, OS patching and reboots, a CIS benchmark run, runtime threat detection | **not built.** The benchmark tool is built and has never run; runtime detection is held until the first public path |
+| **Listings** | Accepted findings in a triage file in git (each loan: id, image, reason, an expiry of at most 90 days; a check fails on an expired one; three on 2026-12-13); one record line per weekly scan kept in the log store; step summaries of each publish and rescan; Renovate's dashboard | **live**. No portal page lists vulnerabilities and no tracker exists in V2.0, by choice |
+| **Listings for customers** | Numbered security notices and known issues, each with a locked public issue | **live** since 2026-12-07 on the [Customers' corner](customers.html). A portal for following items without a GitHub account is **planned** |
+
+**What the chain does not prove.** That a signature from another key is refused on the real site; that a wrongly
+signed delivery artifact is refused there (only the good case was seen); that vendor bytes are the vendor's (report-only); anything about the hosts' own packages.
+A zero from the scanner means "nothing it could match", not "nothing there" (section 6).
 
 ---
 
@@ -57,7 +105,7 @@ proves is stated per row; "proven" means seen to fail on purpose.
 | **Pre-commit** (62 hook ids, 2026-11-11) | on the author's machine | a secret in the working tree, and a **secret scan over the whole history**, plus the check scripts below | built; each hook's self-test is proven below |
 | **Check scripts** (30 scripts in the scripts folder define a `--self-test`, 2026-11-11; 20 of them are named `check-*`, the rest are build, lint and gate helpers) | pre-commit and the pull-request workflow | each one a rule of the repository (an objective is cited, a pin has a marker, a manifest has the right shape) | proven: each self-test plants the failure and must see it caught |
 | **The kind gate** | pull request | the warn gate on a throwaway local cluster: the site applied there, then the checks against it | built, passed once: green on 2026-11-10 after two red attempts, each a flake of the gate itself and fixed since; not shown to pass every time |
-| **The aggregate ci-gate** | pull request | one check that is green only when the others are | built; deliberately **not** a required check yet (still so on 2026-11-26), fix open (see below) |
+| **The aggregate ci-gate** | pull request | one check that is green only when the others are | **required on main since 2026-12-10**, beside the main check and the objectives line (three required checks). Strict up-to-date is off since 2026-12-09 |
 | **The objectives line** | pull request, by a workflow that runs from the base commit | a pull request that does not say which objectives it touches | proven: the workflow reads the base commit, so a pull request cannot change the script that judges it |
 | **Contract fuzzing against the OpenAPI** | against the reference app | responses that break the published schema | proven: when the fuzz was added (around 2026-11-07 and 11-08) it found eight faults, since fixed. A ninth, a repeated `radius` parameter accepted, was still open on 2026-11-11 |
 
@@ -66,24 +114,27 @@ self-tests. The controller that provisions the home CI runners goes further: its
 gated by 221 mutants, each a small deliberate breakage of the controller, and the gate passes
 only if every mutant makes the self-test fail (as stated in the runner runbook of 2026-11-09; not recounted since).
 
-**The aggregate gate is deliberately not a required check yet; the fix is open.** It exists so that one place says
-"everything that ran, passed". Which checks block a merge is set on the checks themselves, so the
-aggregate adds a summary, not a second lock. That is deliberate, with the fix open, not a claim that it protects
-the main branch by itself.
+**The aggregate gate became required on 2026-12-10.** It exists so that one place says "everything that ran, passed".
+It was kept out until then because a cancelled run could leave a stale red result that held a merge (the proof of
+2026-11-10 is on [How we work](how-we-work.html#proof-b-the-cancelled-required-check)). How the line around it is being
+made faster without loosening a rule is [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
 
 **What is not in the new set.** The static code analysis of the old pipeline, the web-app
 baseline scan, the exposure contract and the rate-limit contract are not part of it. The last
 two asserted properties of a public edge, and the new platform has no public entrance on
-2026-11-11 (one LAN-only ingress for the reference app), so there is nothing for them to assert (§8.4).
-On 2026-11-26 there is still no public name: an edge in front of the ingress is configured from
-git since 2026-11-25, and it publishes nothing. Image vulnerability scanning and
-SBOM generation in pull requests are **planned**, not built (2026-11-26).
+2026-11-11 (one LAN-only ingress for the reference app), so there is nothing for them to assert
+([V1.0's version](history.html#v10-security-the-old-chain)). On 2026-12-13 there is still no public name: an edge
+in front of the ingress is configured from git since 2026-11-25 and publishes nothing, and a referee machine off the
+private network runs the public attack cases against it every night. *Update 2026-12-13:* the SBOM and vulnerability
+gate now runs on the app pull requests and before every image push (the table above); a scan of vendor image bumps in
+pull requests is still **planned**.
 
 None of these gates check who, or what, authored the commit. **A change proposed by
 [the cloud model used as a development peer](index.md) walks through the identical gates**,
 and the owner, the one human login that merges, is accountable for what it produced. Required
-approvals are 0 (2026-11-26); a review routed by risk, by the owner and a reviewer agent with its
-own identity, is proposed, not built. AI-assisted is not a bypass lane.
+approvals are 0 (2026-12-13); four risk tiers, with the owner's go on the higher two, are decided and not built
+([How we work](how-we-work.html#11-fast-and-safe-delivery-on-trunk)), and a reviewer agent with its own identity is
+still owed. AI-assisted is not a bypass lane.
 
 ---
 
@@ -103,7 +154,10 @@ flowchart LR
 
 Two decisions carry most of the weight.
 
-**Provenance: built, not verified at admission.** CI attaches a provenance statement, but admission does not check it (record of 2026-11-07), so nothing on the cluster relies on it yet.
+**Provenance and SBOM: attested, checked in CI, not at admission.** Each signed image also
+carries an SLSA provenance and a CycloneDX SBOM attestation (six images on 2026-12-13: the warning app, the location
+app, the pipe view, the image scanner, the map tile server and the Flutter CI image). CI and the daily rescan check
+them; admission does not, because the registry offers no referrers API.
 
 **The signature is verified, not merely produced.** Signing without a verification step is
 ceremony. The pipeline verifies right after signing, and the cluster verifies again when the
@@ -127,9 +181,11 @@ from a closed list instead (§3).
 ## 3. Admission: the cluster refuses what the pipeline did not build
 
 Status: **proven** on 2026-11-11 (live and Ready when read), when there were two policies,
-both in Deny mode. On 2026-11-26 (read in git) there are five. Three are in Deny mode with
+both in Deny mode. On 2026-12-13 (read in git) there are six. Three are in Deny mode with
 failure policy Fail, so if the engine cannot decide, the pod is refused rather than let
-through. Two more, one for resource limits and one for allowed registries, only report.
+through. Three more only report: resource limits, allowed registries, and vendor signatures (a keyless check of
+the signatures of four vendor components, merged in report-only mode; it moves to Deny after a green gate at home and a
+week with no fail and no error).
 The engine was upgraded live on 2026-11-20, and runs three replicas since 2026-11-25.
 
 | Policy | Refuses | Status |
@@ -194,18 +250,20 @@ they stay out of shell history and process lists.
 **Supply chain, what the digest does and does not prove.** Vendor images are admitted by digest
 from a closed list. The digest was read from the registry on a pull request and reviewed. So the
 cluster trusts *the digest as pinned on a reviewed pull request*. It does **not** prove the bytes
-came untampered from the vendor, because no vendor signature is checked. That is an **open gap**.
-The Flux artifact that carries the manifests to the cluster is also **unsigned. Open.**
+came untampered from the vendor. *Update 2026-12-13:* for four vendor components that sign, a keyless signature check
+runs in report-only mode (**built**, not enforcing); most vendors do not sign, and for them the gap stays **open**.
+The Flux artifact that carries the manifests to the cluster is **signed since 2026-12-08**, and Flux on the home site
+checks that signature before applying it since 2026-12-13 (**live**).
 
 **Dependency updates.** Renovate is configured: a cooldown of 3 days after release, and patch updates merge
 themselves once every check is green; majors wait 14 days; the security tools and the
 admission and signing engines also wait 14 days and carry `needs-owner`, so they never merge
 themselves; risky areas (workflows, check scripts, hooks, the
 contract) carry a `needs-owner` label and never merge themselves; Kubernetes moves one minor
-at a time; at most 3 pull requests are open. On 2026-11-11 it was configured but not yet
-seen acting, so every pin was frozen. Status on 2026-11-26: **built, and held.** It raises
-updates, and every one waits for the owner's approval (28 were waiting on 2026-11-22); whether
-they flow on their own is the owner's open decision.
+at a time; at most 3 pull requests are open and 2 an hour. On 2026-11-11 it was configured but not yet
+seen acting. On 2026-11-27 the owner let patches and digests merge themselves on green; everything else waits for a
+tick on the dependency dashboard, which also lists unresolved known vulnerabilities. Status on 2026-12-13: **live.**
+The first update merged by Renovate itself on 2026-12-08; only app patches have merged on their own so far.
 
 **Where CI runs** (2026-11-26). Every pull-request job runs at home since 2026-11-12, on one
 throwaway virtual machine per job, with no secret in that machine. Jobs that hold a key, such as
@@ -275,335 +333,38 @@ application dependencies only, without weakening what it guards against.
 ## 7. What this does not do
 
 Stated plainly, because a control you misunderstand is worse than one you lack. Written
-2026-11-11, re-read and updated 2026-11-26.
+2026-11-11, re-read and updated 2026-11-26 and 2026-12-13.
 
-- **A scanner match is a hypothesis, not a vulnerability.** And there is no scanner in pull
-  requests yet (planned, 2026-11-26).
+- **A scanner match is a hypothesis, not a vulnerability.** *Update 2026-12-13:* the image gate runs on the app pull
+  requests and before every push; vendor image bumps are not scanned in pull requests (planned).
 - **The pull-request gate is narrower than a green check suggests.** It checks the repository's
-  rules, the site on a local cluster, and who is accountable for a change. It does not scan
-  images or dependencies for known vulnerabilities, it has no static code analysis, and the
-  aggregate check is deliberately not required. A change that introduces a vulnerable
-  dependency merges clean. That is a gap, not coverage.
-- **No host scan and no reboot coordination exist on the new platform. Open (2026-11-26).** The host layer
-  applies, by playbook, a firewall profile, key-only SSH and a timer for disk wear. It does not
-  patch kernels, scan them or schedule reboots; the host baseline writes those rules down, and
-  on 2026-11-26 the plays it names for them are still V1.0's. §8.5 describes what V1.0 did.
-- **No SBOM job runs (2026-11-26).** A weekly scan of the images that run is **built** on a branch, not live.
+  rules, the site on a local cluster, the app images for known vulnerabilities, and who is accountable for a change.
+  It has no static code analysis, and a vulnerable dependency outside an image of ours (a vendor image bump, a tool)
+  merges clean. That is a gap, not coverage.
+- **No host scan and no reboot coordination exist on the new platform. Open (2026-12-13).** The host layer
+  applies, by playbook, a firewall profile and a timer for disk wear, and *asserts* key-only SSH; it does not write the
+  SSH configuration. One owner key is root on all six nodes, has no backup and raises no alert when used. No login
+  on the nodes, two keys only and an alert on every login were **decided on 2026-12-12 and are not built**
+  ([Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login)). The nodes are not patched,
+  scanned or rebooted by anything yet; a reboot coordinator is picked and not installed.
+  [V1.0's account](history.html#v10-security-the-old-chain) shows what V1.0 did and what it got wrong.
+- **SBOMs are made and attested for six images (2026-12-13)**, and the weekly scan of the images that run is live. There
+  is no SBOM store and no nightly re-match of stored SBOMs.
 - **Runtime behaviour is not monitored for exploitation (2026-11-26).** Monitoring runs, but it
   watches health, not attacks, and nothing pages a person (see the note at the top).
-- **The default-deny gap, the unsigned Flux artifact, the vendor-digest trust and the
-  unread encryption at rest** are open, each described above.
-- **Closing a tracked finding does not verify a fix.** There is no tracker on the new platform.
-  The principle stands for whichever one comes next.
+- **The default-deny gap, the vendor-digest trust and the unread encryption at rest** are open, each described above.
+  The Flux artifact's signature, open here until 2026-12-13, is checked by the cluster since then.
+- **Closing a tracked finding does not verify a fix.** There is no tracker on the new platform, by choice; the triage
+  file's loans expire instead. The principle stands for whichever tracker comes next.
 
 ---
 
 ## 8. V1.0 (retired 2026-11-10)
 
-Everything in this section describes the platform that was torn down on 2026-11-10, written
-as of the dates in each part (2026-10-09 to 2026-10-27). **None of it is current.** It is kept
-because findings and lessons should not vanish with the machines they came from. Hand-typed
-counts below are the last values measured on that platform, not live figures.
-
-### 8.1 V1.0's gates, until 2026-11-10
-
-Every CI job ran on self-hosted runners inside the LAN, across the workflow files of the
-platform repository. Seven of the eight gates triggered on pull requests, and all but the secret
-scan were path-filtered.
-
-| Gate | Triggers | Catches | Blocking |
-|---|---|---|---|
-| **CodeQL** | pull request | SAST across Java/Kotlin, JavaScript/TypeScript and Python | no: the analysis step is `continue-on-error` |
-| **Secret scanning** | pull request | credentials committed by accident | yes |
-| **Trivy + Syft** | pull request | image CVEs, and the SBOM itself | yes (critical with a fix only) |
-| **DAST baseline** | pull request | live-app web findings | advisory |
-| **API contract tests** | pull request | schema drift against the published OpenAPI | no: report-first; only failing to boot the target fails the job |
-| **Exposure contract** | push to the main branch, daily, on demand | *what is reachable from the internet*, see §8.4 | yes |
-| **Rate-limit contract** | pull request | the auth endpoint's throttle still throttles | yes |
-| **Infra validation** | pull request | manifests, playbooks, shell, YAML | yes |
-
-"Yes" meant the job failed the workflow. Whether a failed check actually stopped a merge
-depended on a repository ruleset, and two files disagreed about whether one existed, so I did
-not claim it. CodeQL ran as advisory because the result upload is refused on a private
-repository without GitHub's paid scanning. The exposure contract encoded a real regression:
-the path-traversal bypass in §8.4, found on 2026-07-17.
-
-Other limits of that platform on 2026-10-27, for the record: only a *critical* finding with a
-fix failed the image job, and the dependency-level scan ran nightly rather than per pull
-request; nothing was enforced at admission (no policy engine, no network policies, one namespace
-of twenty-two with a Pod Security label); encryption at rest was off; the deploy path had no cloud
-fallback because the cluster sat behind a carrier-grade NAT boundary and GitHub-hosted runners
-had been refused after an Actions billing block, with fifteen runner instances on four machines.
-
-### 8.2 What gets scanned: derived from the cluster, never typed
-
-The nightly SBOM job used to hold a **hand-typed list** of applications to scan. Two live
-applications, both running two replicas, were not on it. They had no SBOM and no
-vulnerability record, and nothing reported a problem: the job printed success every night
-for exactly the apps it had been told about.
-
-It was the third instance of one failure class on that platform, a hand-kept list that
-went stale without a sound. The other two: an application sat in `ImagePullBackOff` for
-**12 days** because a build list never named it, and another was missing from both ship lists
-while running healthy.
-
-So the lists were deleted. Scope was then **derived at run time**: every Deployment in the
-application namespace for the apps I build, and every image on every pod, init containers
-included, for everything else. Deploying something enrolled it. An empty derivation was a
-**hard failure**, not an empty loop. The old mode failed by being quietly smaller than anyone
-believed, which is the mode worth killing. That principle carries to the new platform: when
-the scan returns (planned), its scope is derived from the live pods.
-
-The result of pointing that at reality for the first time, on the first run (2026-08-19):
-
-> **62 distinct images ran on the cluster. 56 of them were third-party. None of them had an
-> SBOM.** The public identity provider
-> had no vulnerability record at all. Nor did the databases, the object store, the metrics
-> and log stores, the storage layer, or the vulnerability tracker itself.
-
-By 2026-10-27 the status page counted 67 distinct running images. The tracker's accepted SBOM
-uploads proved acceptance, not analysis.
-
-**And no exclusion list was introduced to replace it.** Scanning everything was cheap: the
-platform scan took about eleven minutes (10m49s to 11m00s, 2026-10-07 to 2026-10-09) and the
-application scan about two. A "don't scan these" list is the identical bug pointed the other
-way, and it drifts in the direction that flatters.
-
-### 8.3 Prioritising without lying: two axes, both derived
-
-Every project in the vulnerability tracker was tagged from live cluster objects, on two axes,
-because either one alone ranks things wrongly:
-
-| Tag | Derived from |
-|---|---|
-| `exposure:public` | behind an ingress route on the public allowlist |
-| `exposure:lan` | behind any ingress, or a node-port / load-balancer service |
-| `exposure:internal` | cluster-internal service only |
-| `privileged` | a privileged container, or host network / PID / IPC |
-
-Spread as of 2026-10-09, from the classifier run against the live cluster: **4 public
-(the three first-party apps and the identity provider), 22 LAN-only, 42 internal, across 68
-image references; 8 privileged.**
-
-Why both axes, in one example each:
-
-- **Reachability alone** would call a storage driver sidecar harmless: nothing can reach
-  it. It is privileged with host mounts, so a compromise is total.
-- **Privilege alone** would call the dashboard stack harmless: it is unprivileged. It
-  holds credentials for every data source behind a login.
-
-A tempting split was explicitly rejected: **"delivery tooling versus observability
-tooling."** That is an *availability* taxonomy, and it does not transfer to security. The log
-store is "observability" and holds logs, which routinely contain tokens. The alert router makes
-outbound webhook calls. Meanwhile the storage sidecars are unreachable and all-powerful.
-
-> **Tags order triage. They never justify suppression.** `exposure:internal` means *less
-> reachable*, not *not affected*: everything internal becomes reachable the moment anything
-> external is.
-
-### 8.4 Exposure was asserted, not assumed (public edge, until 2026-11-10)
-
-**On the new platform there is no public entrance (2026-11-11), and the public-path contract is
-empty.** On 2026-11-26 that still holds: an edge is configured from git since 2026-11-25 and
-publishes nothing. What follows is the old edge, kept for its lessons.
-
-The old public edge was **default-deny**: a short allowlist of application path prefixes, and
-everything else returned 404. Internal surfaces (health and metrics endpoints, API schema
-endpoints, the operator consoles, the whole monitoring stack) were unreachable from the
-internet by rule, not by obscurity.
-
-**The allowlist alone was bypassable.** Prefix matching ran against the *raw* path, but the
-downstream router resolved `../` afterwards. So a request to an allowed prefix followed by
-traversal reached an internal console, verified as a real bypass (found and fixed 2026-07-17).
-The fix was a URL-decoding traversal rejection ordered *before* the allowlist, which covers the
-encoded variants too. Order matters; a correct rule in the wrong position is not a control.
-
-```haproxy
-# The order of these two blocks IS the control. Reversed, the second one is decoration.
-
-# 1. Reject traversal FIRST. HAProxy matches the RAW path; the router downstream
-#    resolves `../` afterwards — so `/app-one/../internal` matches `path_beg /app-one`
-#    here and still reaches an internal console. url_dec makes one rule cover `../`,
-#    `%2e%2e` and the `..%2f` encoded-slash trick.
-http-request deny deny_status 400 if { path,url_dec -m sub .. }
-
-# 2. Internal surfaces that sit UNDER an allowed prefix. url_dec again, so
-#    %-encoding cannot dodge the match. Still reachable LAN-direct.
-http-request deny deny_status 404 if { path,url_dec -m sub /actuator }
-http-request deny deny_status 404 if { path,url_dec -m sub /swagger-ui }
-http-request deny deny_status 404 if { path,url_dec -m sub /v3/api-docs }
-
-# 3. Only now, the default-deny allowlist.
-acl public_paths path_beg -i /keycloak /app-one /app-two /app-three
-http-request deny deny_status 404 if !public_paths
-```
-
-`/actuator` is worth singling out. `/actuator/health` is mild and `/actuator/info` is
-harmless, but `/actuator/prometheus` returned 622 lines when I looked (the count moved with the
-app version; I did not re-measure it), and their `uri=` labels enumerate the entire API
-surface, every path parameter, every route, which is at least as disclosive as leaving the
-API schema endpoint open.
-
-**Two places stated what was public, so they were checked against each other.** The edge
-configuration *enforced* the allowlist; the scanner's classifier *labelled* by it. A verifier
-failed the build if they disagreed, otherwise projects would be tagged with an exposure they
-did not have, silently, in the reassuring direction.
-
-### 8.5 Below the application: hosts, kernels, and what "patched" means (as of 2026-10-09)
-
-**On the new platform no host scan and no reboot coordination exist (open on 2026-11-26, §7).** This is what
-V1.0 did, measured on 2026-10-09.
-
-Every node's root filesystem is inventoried and tracked continuously, alongside the
-container images. This was the one layer an otherwise strong supply-chain posture did not
-cover: an unpatched kernel or TLS library *on the machine* had zero visibility while every
-image running on it was scanned nightly. OS patching was automatic and reboots were coordinated, one node at a time, drained first, held back while defined alert conditions were firing.
-
-#### Measuring it is where it gets subtle
-
-Host vulnerability counts are dominated by kernel packages, and one kernel source inflates
-into several binary packages. Worse, a patched machine keeps its previous kernel installed
-as a fallback — so the **raw count barely moves** after patching even though real exposure
-has gone to zero.
-
-So the exporter splits them:
-
-- **running** — against the kernel the machine is actually booted on. Must reach zero.
-- **superseded** — against a retained fallback kernel. Structural, never zero.
-- **non-kernel** — the genuine backlog worth working.
-
-Without that split, a real 300-to-0 improvement showed as "600 findings, unchanged."
-
-The split keys off `uname -r` **inside the scanning container** — containers share the host
-kernel, so this needs no extra mount and no extra privilege. And the regex is the whole
-trick, because the obvious version of it is wrong:
-
-```jq
-# WRONG — and it looks right:
-#   ^linux-[a-z-]*[0-9]+\.[0-9]+\.[0-9]+-[0-9]+
-#
-# Hardware-enablement kernels are named linux-hwe-X.Y-headers-X.Y.0-N.
-# `[a-z-]*` eats "hwe-", the pattern then demands a full version and hits
-# "X.Y-headers" instead, and cannot backtrack past it. Those packages fall
-# through as NON-kernel and get filed against the booted kernel — so a
-# SUPERSEDED kernel's CVEs are reported as live exposure.
-
-def is_versioned_kernel:
-  .PkgName | test("^linux-.*[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+");
-
-def keep($booted): select((is_versioned_kernel | not) or (.PkgName | contains($booted)));
-def drop($booted): select(is_versioned_kernel and ((.PkgName | contains($booted)) | not));
-```
-
-That broken version shipped. It was caught because the deploy log printed `booted: 578`
-while every prior measurement said running exposure was zero — **the contradiction was the
-tell, not a test.** And because a split that silently loses findings would look exactly like
-progress, the job now refuses to file unless the two halves sum to the original:
-
-```sh
-if [ "$(( booted + fallback ))" -ne "$total" ]; then
-  echo "REFUSING: split does not sum — not filing a partial report" >&2
-  exit 1
-fi
-```
-
-
-> The full script, with a `--self-test` that demonstrates the regex bug rather than asserting
-> it, is [in the examples directory](https://github.com/schultzzznet/schultzzznet/blob/main/examples/trivy-kernel-ab-split.sh).
-
-#### And then: patched is not running
-
-The automation had two halves. The patching half worked. The rebooting half read the wrong
-path: inside its container, the location it checked resolved to its own empty directory
-rather than the host's, so it concluded nothing needed rebooting and **logged that
-conclusion hourly, on every node, for weeks.**
-
-The result, discovered in July to August 2026 (the dated incident is on the
-[reliability page](reliability.md)), was a fleet where every fix was applied to disk and none of
-it was running: **16,002 host findings, every single one with a fix already available**, and
-four different kernel series live at once across the nine machines of that estate. No error,
-no alert, no dashboard anomaly; the patching automation was recorded as shipped. It is one line:
-
-```yaml
-# The distro writes /var/run/reboot-required on the HOST. The daemon runs in a
-# container, where the host's /var/run is mounted at /sentinel. Give it the HOST
-# path and it resolves INSIDE the container — an empty directory that will never
-# contain the file. The daemon then does exactly what it is told: checks, finds
-# nothing, logs "Reboot not required", hourly, on every node, for weeks.
-- --reboot-sentinel=/sentinel/reboot-required
-```
-
-The gate that stops it rebooting *into* an incident was originally the wrong shape too: an
-ignore-list ("reboot unless one of these alerts is firing") is unbounded in the dangerous
-direction, because every alert added later is implicit permission to reboot. It is now a
-block-list, so a new alert defaults to blocking. The lock's lifetime must also exceed drain
-timeout plus reboot time plus release delay, or the lock expires mid-cycle and a second node
-starts draining while the first is still down. The
-[annotated config](https://github.com/schultzzznet/schultzzznet/blob/main/examples/kured-args.yaml)
-has the numbers.
-
-The check that would have caught the original bug in about ten seconds, had anyone thought
-to distrust the log line, is to compare the claim with the fact: the daemon's last log
-lines, then `ls -l /var/run/reboot-required` and `uname -r` against the installed kernels on
-the node itself.
-
-
-**As of 2026-10-09** (the exporter's gauges, read that morning): 0 findings against the
-running kernel on all 6 nodes, 898 against retained fallback kernels (structural, never zero),
-1 non-kernel finding, and every node scanned within the last 2.5 hours. Those nodes no longer
-exist.
-
-> A vulnerability is closed when the fixed code is **executing**, not when the package is
-> installed. Those are different measurements and only one of them is the control.
-
-The [reliability page](reliability.md) carries the full incident and the procedural change it
-forced.
-
-### 8.6 From finding to tracked work, without a human retyping either side (history)
-
-Every prior section answers *is something wrong*. None of them answer the next question:
-does anything happen about it, or does it sit in a dashboard nobody opens?
-
-On V1.0, a scheduled agent, the one described on [its own page](aiops.md), was
-configured to poll both vulnerability trackers every 30 minutes and keep a matching set of
-tickets open in the work tracker: a new Critical or High finding opened one, a finding that
-disappeared closed it automatically. I could not find that agent running in the cluster on
-2026-10-09, so I cannot say it was polling. **None of this exists on the new platform
-(2026-11-26).** A read-only operations agent runs since 2026-11-25, outside the cluster with a
-read-only token; it answers questions and opens no tickets.
-
-**The interesting decision was how the two systems talk, not that they do.** The
-straightforward design has the tracker push a webhook when a ticket closes, and the house
-is behind carrier-grade NAT with no inbound path from the internet, the same constraint that
-shapes [the delivery chain](platform.md). Polling *outward* from inside the house needs nothing
-open to the internet in either direction. **That pull principle is now the cluster's own**: the
-reconciler pulls from git, nothing pushes in.
-
-Scope was chosen deliberately, not exhaustively. The embedded image's firmware findings and
-the first-party applications' dependency findings were tracked: **166 open tickets** when last
-counted (undated; history, not a gauge). The far larger pool of third-party platform-image
-findings was not: an automated dependency bumper was already the fixer there.
-
-> The first live run mis-set a filter and tracked *every* severity instead of two. Ninety-eight
-> low-and-medium tickets existed for about an hour before the fix landed and they were closed in
-> bulk. Caught by reading the actual count against the expected one, not by the run reporting
-> success, which it did, the whole time.
-
-### 8.7 Chaos, and a safety controller that has teeth (history)
-
-Faults were injected on a schedule, against a real target chosen for being *genuinely*
-unreliable rather than synthetically degraded. A safety controller halted injection when the
-system was not in steady state, and escalated when an injected fault did not self-heal
-inside its recovery budget.
-
-The controller was itself the source of the best lesson on that platform: it had never been
-deployed to the machine whose only job was to hold it. Arming it would have been a no-op
-that reported success. **"Armed" and "has fired" are different claims**: the field that
-distinguishes them is *when did this last run*, and it was on no dashboard. No chaos
-injection runs on the new platform on 2026-11-11. On 2026-11-26 there is still no scheduled
-injection; failures are drilled by hand instead (17 software drills on 2026-11-16 and 17, and
-power-off drills of worker machines since 2026-11-19), and since 2026-11-20 each scenario is
-rehearsed on a simulated cluster before it runs live. They are on the [reliability page](reliability.md).
+*Moved on 2026-12-13.* V1.0's gates, its scan derived from the cluster, its two-axis prioritising, its public-edge
+exposure contract, its host and kernel patching findings, its finding-to-work flow and its chaos controller are kept in
+full, dated, on [History: V1.0 in detail](history.html#v10-security-the-old-chain). None of it is current. The measurement
+traps in section 6 stay here, because their lessons did not depend on V1.0.
 
 ---
 

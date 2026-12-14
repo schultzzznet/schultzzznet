@@ -9,7 +9,7 @@ summary:
   - "**What it is:** the whole road of one change, from a pull request to an object running in the cluster: CI at home, merge on green, an OCI artifact built from main, Flux pulling it in order, admission checking what arrives, and a drift guard and dated records closing the loop."
   - "**Why the cluster pulls:** the house has no inbound path, and a pipeline that holds no cluster credential cannot leak one. Merge to running takes about 3 to 10 minutes (seen 2026-11-10/11); the publish step itself took 18 to 28 s."
   - "**Proven:** the pull path since 2026-11-10; six blank machines to a running site in one supervised session (2026-11-10); a hand edit put back by Flux (2026-11-10, once, by accident); two hand-run drift guard reads of the live site, the second finding no drift in 631 live objects (2026-11-14)."
-  - "**Not fully GitOps yet:** hosts, the first install, operator changes and the K3s upgrade of 2026-11-18 are still pushed from the operator's workstation. The artifact is unsigned and read through a moving tag that can move backwards (open). The aggregate CI check is not required yet (open)."
+  - "**Not fully GitOps yet:** hosts, the first install, operator changes and the K3s upgrade of 2026-11-18 are still pushed from the operator's workstation. The artifact was unsigned and read through a moving tag (open on 2026-11-20; signed since 2026-12-08 and checked by Flux since 2026-12-13). The aggregate CI check was not required (required since 2026-12-10)."
   - "**How to use it:** read this module first, then follow the twelve others in order. The exercise at the end builds the same loop on a laptop with kind and the flux command line."
 ---
 
@@ -34,7 +34,7 @@ own credential, its own log (or none) and its own idea of what the cluster shoul
 which of them made the cluster what it is.
 
 The previous platform (V1.0, retired on 2026-11-10) lived with that and paid for it. The failures that made the case, all
-dated on [the delivery chain](platform.html#v10s-four-stages-to-2026-11-10):
+dated on [the delivery chain](history.html#v10s-four-stages-to-2026-11-10):
 
 - A setting that fixed a severe incident lived only on the live object, not in git, for 19 days.
 - Four monitors applied by hand were lost in a rebuild, which silently switched off the storage alerts.
@@ -183,7 +183,7 @@ The design only counts if each failure has a known behaviour.
 
 | What fails | What happens | How anyone finds out |
 | --- | --- | --- |
-| A check or the gate goes red | Nothing merges, if the failing check is required. Today only two checks are required, so a red job outside them does not block on its own | The pull request page |
+| A check or the gate goes red | Nothing merges, if the failing check is required. Three checks are required since 2026-12-10 (the checks bundle, the objectives line and the aggregate `ci-gate`, which needs every other job), so a red job in the pull request run blocks | The pull request page |
 | The home CI hosts are down | There is no hosted fallback. Jobs wait in the queue (up to 24 hours) and nothing merges | The runner liveness alert; alerts for queue age and all hosts down are not built yet (open) |
 | The publish step fails | The cluster keeps running the last artifact. Nothing new arrives | The workflow run; no alert |
 | The registry or the internet is down | The source controller keeps the last artifact it stored. The kustomize controller keeps applying it, so drift is still reverted to the last known state | Seen on a throwaway cluster on 2026-11-06: about 80 s to notice, and it told nobody. A rule for a source that is not Ready is written now (built), not yet seen firing on a real cut |
@@ -295,17 +295,17 @@ exist yet). [How we work, section 10](how-we-work.html#10-failure-scenarios-simu
 
 - **The artifact is not signed, and Flux verifies nothing on it.** It is read through a moving tag. Whoever can write that
   package, or merge to main, decides what the cluster runs. Admission checks images, not the artifact. Signing it and verifying
-  it in Flux, or pinning a digest, is the stated next step (open).
-- **ci-gate is not a required check** (open). On 2026-11-10 a test on a throwaway ruleset showed that after the CI fallback, a
+  it in Flux, or pinning a digest, is the stated next step (open). *Update 2026-12-14:* signed by digest since 2026-12-08, and Flux on the home site checks the signature before it applies anything since 2026-12-13. The tag still moves; whoever can merge to main still decides what is signed.
+- **ci-gate is not a required check** (open; *update 2026-12-13:* required on main since 2026-12-10). On 2026-11-10 a test on a throwaway ruleset showed that after the CI fallback, a
   cancelled run's red result won over a green re-run, and the pull request stayed blocked 28 minutes after the green result
   existed. So two other checks are required, and a red job outside them does not block a merge by itself. The fallback itself
   was removed on 2026-11-12. The check is still not required, and whether that changes is the owner's decision; the test has
   not been re-run against the new setup (open).
 - **Merges need 0 approvals.** The owner reads important changes, and a reviewer identity for an agent is planned. Branch
   protection on main itself has never been tested by a refused merge; a throwaway ruleset was.
-- **The drift guard is not scheduled.** Two live reads by hand, no daily job with an alert yet (built, not proven as a daily guard).
+- **The drift guard is not scheduled.** Two live reads by hand, no daily job with an alert yet (built, not proven as a daily guard). *Update 2026-12-14:* it runs every morning since 2026-12-12 among seven live guards, each failing guard raises an alert, and a missed run raised its alarm on time on 2026-12-14; a clean daily drift result is still owed.
   V1.0's daily guard ran red from 2026-11-02 to 2026-11-09 and nobody read it, so a guard without delivery is worth little.
-- **Renovate is configured and has not been seen acting** (built). Until it opens pull requests, version bumps are a person.
+- **Renovate is configured and has not been seen acting** (built). Until it opens pull requests, version bumps are a person. *Update 2026-12-13:* it acts now: patches and digests merge themselves on green (first on 2026-12-08), and everything else waits for the owner's tick.
 - **The edges are pushed** (hosts, bootstrap, operators, K3s upgrades): the table above.
 - **The kind gate fails for its own reasons too.** On 2026-11-09 five gate runs in 83 minutes, on two branches, gave one green
   and four reds in four different places (the backup drill, a latency check, the fuzz test, the site build). The backup drill's

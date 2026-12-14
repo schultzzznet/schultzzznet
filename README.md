@@ -29,11 +29,12 @@ real customers who pay (none yet), and a platform is judged by the work built on
    items since 2026-11-27.
 2. **Run it in production.** K3s on six machines, everything pulled from git by Flux, PostgreSQL with three copies and
    restore drills, failure drills up to pulling the plug.
-3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control.
+3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control; since
+   2026-12-13 the cluster also checks the signature of the configuration it pulls.
    Decided 2026-12-10, planned: fast delivery on trunk without loosening a rule
    ([How we work, section 11](https://schultzzznet.github.io/schultzzznet/how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
-4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; dependency updates held
-   for a click.
+4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; patches and digests
+   merge themselves on green, other dependency updates are held for a click.
 5. **AI agents in both.** A frontier model builds through the same gates as a person; a small local model watches the
    running cluster, read-only, with a hosted second opinion on the owner's click, after a filter in code.
 
@@ -108,30 +109,30 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-07 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-14 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- The AI that watches the platform is compared with a small hosted model on answers the owner picks, for a week, before anything automatic is switched on.
-- Failover fixes, one at a time: the database safety setting goes on the second database next, followed by a drill.
-- The weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09.
+- The new package cache is being watched for three working days of builds before the build-speed work is called finished.
+- The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on.
+- The weekly restore test of both databases runs at home; its results are read and recorded next.
 
 **Waiting on the owner:**
 
-- A choice on the AI watcher's two-hour alert: tighten the rule, or move its target a little.
-- A decision on a trial that passed its first proof: take the next step, reject it, or try another option.
+- Whether the build-speed focus is over, and which order of work holds after it.
+- The go for the location app on the home site, after the owner's walks with the phone.
 - A key custody proof, about ten minutes, with the workstation off.
-- The second power-off drill again, at the machines.
-- A review of two proposals for the open-source tool bar.
+- The second power-off drill again, once both new apps run at home.
 
 **Next, in order:**
 
-1. The database safety setting on the second database, then a drill for it.
-2. Drill 6: the server that holds the ingress address and a database primary at once.
-3. In parallel with the failover work: the second reference app starts moving to the new platform, phone first.
-4. The private start page becomes an index of every view and register, generated from git.
+1. A web server library in two apps moves to its fixed release, so two dated security exceptions can be removed before they lapse.
+2. The location app gets a proper way to share a group's invite, by the phone's share sheet or a QR code, then its move to the home site.
+3. The chat app's first slice (groups, events and live positions) is built after the location app's core.
+4. The full trial runs start on the main line in report-only mode, before a promotion gate guards the live site.
+5. Every change that must be applied to a machine after it merges will be tracked until it is applied, with a daily list of what is owed.
 
 <!-- now:end -->
 
@@ -239,7 +240,7 @@ requests and 12,937 CI runs, torn down on 2026-11-10. Month by month, with recei
 > **V1.0 (retired 2026-11-10): corrections, 2026-10-27.** Five statements on the site had turned stale in the pessimistic direction
 > (pull requests, secrets in git, drift checking, the ops agent, a runner count), two on the embedded page
 > were false throughout, and the uptime shortfall now has a cause. They are listed, with dates, on
-> [the estate page](https://schultzzznet.github.io/schultzzznet/#v10-retired-2026-11-10-corrections-2026-10-27).
+> [History](https://schultzzznet.github.io/schultzzznet/history.html#v10-retired-2026-11-10-corrections-2026-10-27).
 >
 > **V1.0 (retired 2026-11-10): retractions, 2026-10-09.** Earlier versions of this profile said "no single points of
 > failure", "RPO 0, proven" and "Docker Swarm compatible", and that the AI runs inside the

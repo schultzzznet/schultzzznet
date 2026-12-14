@@ -117,9 +117,9 @@ is a count of claims that found a volume, not a statement about their health.
 {% when "reconciler" %}
 The GitOps reconciler applies the repository to the cluster. At the generation time above, {{ s.reconciler.kustomizations_ready }} of {{ s.reconciler.kustomizations }} Kustomizations
 were Ready (measured), and {{ s.reconciler.helm_releases_ready }} of {{ s.reconciler.helm_releases }} Helm releases, the charts it installs and
-upgrades from git (the operators, the admission engine and the ingress, since 2026-11-30 and 2026-12-01). Two limits. The artifact the reconciler reads is **not signed**
-(planned: signing is not in place), and it is read through a moving tag, so what is applied is
-whatever the tag points at when the reconciler looks. The artifact-signed row therefore reads
+upgrades from git (the operators, the admission engine and the ingress, since 2026-11-30 and 2026-12-01). Two limits. The artifact the reconciler reads is signed by digest since 2026-12-08, and the
+reconciler checks that signature before it applies anything since 2026-12-13. It is still read through a moving tag, so what is applied is
+whatever signed artifact the tag points at when the reconciler looks. The generator does not read the check's state yet, so the artifact-signed row reads
 **not measured yet**. A Ready Kustomization means the last apply succeeded; it does not mean the workload is
 correct.
 {% when "admission" %}

@@ -122,7 +122,7 @@ Host priority decides who takes a job when several hosts are free. Each host has
 
 ### Several hosts, one queue
 
-Two or more controllers (three today: the two iMacs and the spare laptop) watch one queue. Without care, each would start a VM for every queued job. Two guards prevent that:
+Two or more controllers (four since 2026-12-10: the two iMacs, the spare laptop and a small desktop) watch one queue. Without care, each would start a VM for every queued job. Two guards prevent that:
 
 1. **The claim rule.** Before starting a VM, a controller counts the runners already waiting for a home job on any host, and starts only when more jobs are queued than that. It waits a random part of 3 seconds and counts again.
 2. **The surplus guard.** In its first 120 seconds, a VM orders the idle runners by the time they were minted. If it stands beyond the number of queued jobs, on two polls in a row, it deletes itself. The later duplicate leaves, the earlier one runs the job.
@@ -141,9 +141,10 @@ At the end of every pull request run, an aggregate job named `ci-gate` needs eve
 
 - **Two iMac CI hosts** from 2013, each with 8 threads, about 15 GB of RAM and a SATA SSD, running Ubuntu with a ZFS root and Incus. Both serve both pools, both have priority 0. One job VM at a time each.
 - **An old laptop as a small-only spare**, with 4 threads and a smaller VM (3 vCPU, 8 GiB). Priority 1, so it waits up to 90 seconds for a free iMac. It has never completed a kind gate, so it does not serve the gate pool.
+- *Added 2026-12-13:* **a 2014 desktop with 8 GB as a second small-only host**, back since 2026-12-10, also priority 1. It sleeps when idle and the always-on machine wakes it when a job waits (applied, not yet proven). An image mirror on the two iMacs and a Java package cache on their job bridge were applied on 2026-12-11; their records are owed.
 - **Hosted runners** for the few jobs that hold a key or a write token: building and signing the reference app's image and publishing the site on a push to main, and a weekly scheduled upstream check.
 - **The liveness probe** on an always-on machine that is not a CI host. It reaches each host through an SSH key forced to one read-only probe command.
-- **Main's protection**, read on 2026-11-20: two required checks (the checks bundle and the objectives line), linear history, and branches must be up to date before merge. The protection binds admins, so a merge without green required checks is refused for everyone. The repository allows only squash merges. Because a branch must be up to date, a push to main runs no check: the merged tree is the tree the pull request proved. If that setting were turned off, a check after merge would be needed.
+- **Main's protection**, read on 2026-11-20: two required checks (the checks bundle and the objectives line), linear history, and branches must be up to date before merge. The protection binds admins, so a merge without green required checks is refused for everyone. The repository allows only squash merges. Because a branch must be up to date, a push to main runs no check: the merged tree is the tree the pull request proved. If that setting were turned off, a check after merge would be needed. *Update 2026-12-13:* it was turned off on 2026-12-09 for speed, and `ci-gate` became the third required check on 2026-12-10. The check after the merge, a promotion gate before the live site moves, is decided and not built ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 - **The cost guard**: a check fails any job without `timeout-minutes` or with one above 60 minutes (85 for the kind gate's job, the one named exception), and any pull request workflow where a newer push does not cancel the older run. A $20 spending limit was set on 2026-11-09. On 2026-11-12 hosted jobs began to fail once about $20 of overage was used, which suggests the limit stops spend; the exact stop point and its alerts are not verified.
 
 A pull request costs 3 VM starts if it changes only documentation, 4 with the kind gate, 5 with the app build too. A draft pull request skips the kind gate; marking it ready starts the gate once.

@@ -573,6 +573,18 @@ update had quietly dropped its memory limits, which keep a second model off a ma
 the cameras. They were put back by hand the same morning; a change that makes the setup own that file, so an
 update cannot drop them again, has since merged and was seen live.
 
+**A fourth alert, after a quiet failure (2026-12-14).** On 2026-12-12 a patch update of the agent's language runtime on
+the Mac dropped the operating system's permission for it to reach the local network. For 14 hours every read of the
+cluster failed, while the agent kept finishing its polls and the metrics store kept scraping it, so none of the three
+alerts fired. Since 2026-12-14 the agent exports the time of its last good read of the cluster, and an alert fires when
+that is more than two hours old; it is tested against recorded series and has not fired live yet. The lesson is written
+down in the private repository: a healthy process is not a working reader.
+
+**The daily live guards (since 2026-12-12).** On the same Mac, seven read-only checks of the live site run every morning,
+with a reader of their own that cannot read secrets; each failing check raises an alert. The first run found three faults
+in the checks and none in the site. On 2026-12-14 the job was stopped on purpose for a day and its missed-run alarm fired
+on time and cleared within a minute of the next run. A clean daily result from the drift check among them is still owed.
+
 **What this does not show (as of 2026-12-06).** No answer from the live agent had a human grade
 yet, and the cloud model had answered no live question. The measure that matters, graded posts each
 month, starts with the vote fix. *(Both changed on 7 December; see the next section.)*

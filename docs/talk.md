@@ -23,7 +23,7 @@ summary:
 **Status, 2026-12-09: planned.** There is no Talk app to install, and no screenshots yet: the pictures on this page are
 numbered slots, each saying what the real screenshot will show. This page is written before the app, on purpose, so what
 the app promises is public and dated before anyone is asked to trust it.
-The earlier version of Talk, which ran on the previous cluster, is described on [the apps page](apps.html#talk-a-messenger-with-a-live-event-mode);
+The earlier version of Talk, which ran on the previous cluster, is described on [History](history.html#talk-a-messenger-with-a-live-event-mode);
 it never had users and is not what this page describes.
 
 ## What Talk is for
