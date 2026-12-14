@@ -3,12 +3,13 @@ title: Embedded — a custom Linux image with a real supply chain
 tldr_what: "The embedded side: a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots with RAUC, with a rollback proven on hardware, a reproducible remote build and a bill of materials."
 tldr_why: "The best story is making a vulnerability scanner tell the truth: the obvious setup reports zero findings on an image with known vulnerabilities. The page also retracts two false claims and records a real automatic fall-back to the other slot after power cuts."
 tldr_use: "A worked signed-OTA setup for a small board, the steps that turn a scanner's zero into a short list a person can act on, and the limits that remain without secure boot."
-reread: 2026-11-26
+reread: 2026-12-14
 body_read: 2026-11-26
 summary:
   - "**What it is:** a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots (RAUC), with a rollback proven on hardware, built remotely and reproducibly, and producing a bill of materials. The tracker it fed was inside V1.0 and is gone since 2026-11-10; a new one is not built (2026-11-26)."
   - "**The best story:** making a scanner tell the truth. The obvious implementation reports zero findings on an image that demonstrably has known vulnerabilities; getting from zero, to about a hundred raw matches, to a short list a person can act on is the engineering."
   - "**Two claims were false on 27 October** (nightly upload refused since at least 24 September; no device reporting since 1 September). The fix was never shown to have run, and the tracker is now gone (2026-11-10), which supersedes the device-reporting claim as well: see [below](#two-claims-on-this-page-were-false-on-27-october)."
+  - "**Since 2026-11-26:** the build host is partly managed by a playbook from the platform repository (its disk filled twice, a free-space alert is owed); the five released update bundles have a second, checksum-verified copy in the platform's object store (2026-12-02); a board split, a Pi 4 profile and a secure-boot specification sit on an unmerged branch. [Below](#update-2026-12-13)."
   - "**Still true, and used lately:** the A/B path carries an image for a small wheeled test rig, where power cuts during boot caused an unplanned, automatic fall-back to the other slot. Limits as before: no secure boot, and the bootloader and kernel are shared between slots. The board does not report to the new cluster: the owner retired the fleet heartbeats for now on 2026-11-22."
 ---
 
@@ -46,25 +47,9 @@ it as a dated figure rather than refreshing it by guesswork.
 
 ## Two claims on this page were false on 27 October
 
-*Added 2026-10-27, after an outside review of the estate and a re-check of both against the build
-host and the fleet service. The sections they sit in are left as written, with a pointer.*
-
-- **"A daily job keeps the bill of materials alive."** On the morning of the 27th this was false:
-  the job ran every night, and its last step, uploading the result to the vulnerability tracker,
-  failed because the tracker refused the credential (HTTP 401). That was true of every retained
-  nightly log, 28 of 28 completed runs from 2026-09-24 to 2026-10-27, and the logs reach back no
-  further. Nothing reads the job's exit code (it is a user-level scheduled task, with no service
-  unit and no alert), and its preflight probed an unauthenticated endpoint, so a dead key passed it.
-  **Fixed that evening:** a new key was minted with the existing credentials script and installed on
-  the build host, and an upload run by hand was accepted (SBOM and VEX, both HTTP 200). The preflight
-  now authenticates with the key and stops the build up front if the tracker rejects it, so this
-  failure now costs seconds instead of a night. What is not proven is the scheduled path: the first
-  nightly with the new key runs at 03:30 on the 28th, and still nothing reads its exit code.
-- **"The device reports back."** The section describes an agent posting a heartbeat to the fleet
-  service. A proof of that is described for 2026-07-14, and I cannot support the repeat claimed for
-  2026-09-01 from the release's bill of materials, which lists no agent. As of 2026-10-27 no device had reported
-  since 2026-09-01 and the fleet service's device list was empty; the fleet service was removed on 2026-11-10, so this claim is superseded rather than "still true". No image
-  recipe installs the agent. It is a statement about a past proof, not a current capability.
+*Moved on 2026-12-14.* Both claims (a nightly upload refused since at least 2026-09-24, and no device reporting
+since 2026-09-01) were about V1.0's tracker and fleet service, which are gone. The account is kept whole and dated on
+[History](history.html#v10-embedded-delivery-the-tracker-the-nightly-upload-and-the-heartbeat).
 
 ---
 
@@ -89,11 +74,40 @@ cluster and stands as written. The delivery side did, and it is gone.*
   from 2026-08-30 to 2026-10.
 - **Update, 2026-11-26.** On 2026-11-22 the owner decided, per piece, what the new platform takes over.
   The store for the signed update bundles is kept, as a versioned bucket in the platform's object store:
-  planned, not built. The old store was inside V1.0, and whether a copy of its releases exists has not
-  been checked yet, which is a data-loss question still open. The bill-of-materials upload and the
+  planned, not built. The old store was inside V1.0, and whether a copy of its releases exists had not
+  been checked yet, which was a data-loss question (answered below, 2026-12-02). The bill-of-materials upload and the
   device heartbeats are retired for now, so the tracker and the fleet service above are no longer
   planned; they come back when the fleet grows. The scheduled 03:30 run and the nightly preflight
   were not looked at again for this revision.
+
+### Update, 2026-12-13
+
+*Read from the platform repository's registers and records, and from the embedded repositories' branches, on
+2026-12-13.*
+
+- **The build host is partly managed from the platform repository since 2026-11-26.** A playbook sets its DNS, the
+  shared-state cache server, a reboot gate, the nightly scan as a timer, removes V1.0 leftovers and turns off its remote
+  shell through the VPN. Still by hand: the build folders, the build hash server and the layer checkouts.
+- **Its disk filled twice:** on 2026-11-26 (76 MB free) and again by 2026-11-29 (0 bytes free). A free-space alert is
+  owed, and nothing on the platform scrapes the host. **Open.**
+- **The signing keys** that shipped devices trust have a second copy in the house. A restore of them has never been
+  tried. **Open.**
+- **The released update bundles have a second copy.** On 2026-12-02 the five released bundles (25 files, about 550 MB)
+  were copied into a bucket in the platform's object store and checked by SHA-256 with a read-only key. That makes two
+  copies, both in the house. **Not shown:** that their signatures still verify, an install on a device from either
+  copy, an off-site copy, versioning on the bucket. Five newer bundles on the build host were never released and are in
+  no backup.
+- **The device row still points at V1.0.** The rigs and the Pi 3 B+ are declared by the embedded repository and were
+  watched only by V1.0's fleet heartbeat, which is gone. The plan is to leave the fleet service retired and remove the
+  heartbeat target from the image (decided, not built). The embedded repository's own status notes, last updated
+  2026-08-30, still describe V1.0's services as live.
+- **Work on an unmerged branch** (no pull request, nothing on the main branch): the layer split into a core part and a
+  board part, board profiles, a secure-boot chain specification with an opt-in image check, and a Pi 4 default that was
+  set back to the Pi 3 on 2026-11-25. A draft pull request would use the image as a VPN subnet router at a second site;
+  nothing of it is built.
+- **The second board** (an i.MX 8M Nano dev unit) has survey and backup scripts, a board brief and a written secure-boot
+  chain on an unmerged branch. Nothing has been built, flashed or booted.
+- **"The embedded build in the cluster" is parked** until the apps are done.
 
 ---
 
@@ -169,24 +183,12 @@ silently never hits: present, populated, correct, and bypassed on every build. T
 *configured, plausible, inert* pattern as [the reliability audit](reliability.md), in a place
 nobody thinks to look.
 
-### A daily job keeps the bill of materials alive
+### A daily job kept the bill of materials alive (V1.0)
 
-*(The upload step of this job failed every night from at least 2026-09-24 until it was fixed by hand on 2026-10-27, and the scheduled path was never shown to work. Since 2026-11-10 its target is gone, and on 2026-11-22 the owner retired the upload for now: see [above](#two-claims-on-this-page-were-false-on-27-october) and the open items.)*
-
-Once a day the build host pulls the long-term-support layer branches, rebuilds, refreshes the
-CVE database, regenerates the SBOM and VEX, and re-publishes. The layer pull matters: an LTS
-branch receives backported security fixes continuously, so **a daily SBOM without it is a
-false sense of security**. It faithfully reports vulnerabilities fixed upstream weeks ago, and
-the noise trains you to ignore it.
-
-That job exists because the build-time checker and the tracker do different jobs, and both
-are kept. The **build-time checker** is more precise for this ecosystem (the build system's
-own CPE knowledge and per-recipe patch state) but it is a snapshot of the CVE data present
-when the image was built. The **tracker** re-evaluates the *stored* bill of materials against
-fresh data with no rebuild, no re-upload and no device involvement, so an image shipped months
-ago picks up a newly published CVE overnight. A fleet cannot be rebuilt every time the world
-learns something; that is the whole argument for keeping an inventory rather than only a scan
-result.
+*Moved on 2026-12-14.* The nightly rebuild that uploaded the bill of materials to V1.0's tracker, and why both a
+build-time checker and a tracker were kept, are on
+[History](history.html#v10-embedded-delivery-the-tracker-the-nightly-upload-and-the-heartbeat). The upload was retired
+on 2026-11-22.
 
 ---
 
@@ -390,35 +392,15 @@ scanner: configured, plausible, inert.
 
 ---
 
-## The device reports back
+## The device reported back (V1.0)
 
-*(V1.0. As of 2026-10-27 this section described a capability that was not deployed, and since 2026-11-10 the fleet service it reported to is gone: see [above](#two-claims-on-this-page-were-false-on-27-october). On 2026-11-22 the owner retired the device heartbeats for now; nothing is built on the new platform (2026-11-26).)*
-
-A fielded device that cannot be seen is a device you are guessing about. Each one runs a small
-agent (a couple of hundred lines, **standard library only, no dependencies**, which is itself
-a supply-chain decision) posting a heartbeat to a service running on the cluster.
-
-It reports the stable machine identity, the running image version and variant, **which boot
-slot is active**, system-on-chip temperature, undervoltage flags, uptime, and memory and disk
-utilisation. It degrades gracefully by design: if a tool it queries is missing, the field is
-null and the heartbeat still arrives. An agent that crashes because it could not read one
-optional value is worse than no agent, because it takes the device off the map for the wrong
-reason.
-
-The cluster side keeps the history in a replicated database and cross-references the artefact
-repository to show which devices are behind the latest published release. Verified end to end
-on 2026-07-14 (release 2026.07.1): an image carrying the agent was updated over the air onto
-the inactive slot, and the device appeared in the dashboard reporting its new version and the
-slot it had switched to. That proof was repeated with 2026.09.1 on 2026-09-01.
-
-The dashboard's update button deliberately **shows the command rather than running it.** The
-over-the-air path that is proven is the one the tooling drives; a second, self-service
-trigger would be an unproven path that looks identical from the outside. Making it real is a
-small change; it has not been made because it would need its own verification.
+*Moved on 2026-12-14.* The heartbeat agent and the fleet dashboard were V1.0's; the owner retired the device
+heartbeats on 2026-11-22. The account is on
+[History](history.html#v10-embedded-delivery-the-tracker-the-nightly-upload-and-the-heartbeat).
 
 ---
 
-### The same path, on a different machine (October 2026)
+## The same path, on a different machine (October 2026)
 
 The build host, the layers and the signed A/B path now also carry an image for a small wheeled
 test rig. That makes this page's claims checkable on a second device, and three things showed up

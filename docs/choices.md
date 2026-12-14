@@ -3,12 +3,13 @@ title: Why these tools, and what got rejected
 tldr_what: "Why each tool on the platform was chosen over the obvious alternative, in three lists: deferred, rejected on principle and rejected on right-sizing, including the choices that turned out wrong and the ones that are debts."
 tldr_why: "Every rejection names the condition that would reopen it, and two such triggers have already fired and been acted on: GitOps with Flux and policy admission. Replicated storage was traded away openly, not quietly."
 tldr_use: "A worked set of tool decisions for a small Kubernetes platform where nothing may cost a licence, and a habit worth copying: write down what would change your mind before you reject something."
-reread: 2026-11-26
+reread: 2026-12-14
 body_read: 2026-11-26
 summary:
   - "**What it is:** for each tool, why it and not the obvious alternative, in three lists: *deferred*, *rejected on principle* (no cloud-only analysis services; the cloud AI models are a deliberate exception) and *rejected on right-sizing* (a named condition would change the answer). A rejection without a reopen-trigger is just an opinion."
   - "**Two triggers fired and were acted on:** GitOps (Flux, reconciling since 2026-11-10; it put back a hand patch the same day) and policy admission (Deny rules live since 2026-11-10, a baseline pod policy in Deny since 2026-11-21, three admission replicas since 2026-11-25, and a live upgrade on 2026-11-20). Both now have two weeks on the new platform."
   - "**Storage changed:** V1.0's replicated storage is gone; the new one has node-local storage only. Database backups go to a small object store on one machine, with a second copy on the house NAS (2026-11-24); there is no off-site copy. A reviewed trade, not a hidden one; replicated storage is planned again."
+  - "**Node access (decided 2026-12-12, accepted 2026-12-13, not built):** no interactive login on the cluster nodes, an Ansible key and one offline emergency key only, every login alerting a chat channel. An API-only node OS (Talos) was turned down: its config is pushed, it leaves K3s. [Below](#node-access-no-login-two-keys-an-alert-on-every-login)."
   - "**Still open (2026-11-26):** no record that a trace has been read on the home cluster, encryption of secrets inside the cluster configured but not read back (2026-11-11), a service mesh deferred, and the 1 to 3 second window at pod start with everything open, found by a probe on 2026-11-10 and not re-run since."
 ---
 
@@ -216,6 +217,37 @@ The case against was: deployment is already declarative and reproducible from no
 
 That trigger is the part that makes this a decision rather than a preference: when the
 question comes back, it is a lookup instead of a fresh argument.
+
+---
+
+## Node access: no login, two keys, an alert on every login
+
+*Added 2026-12-13. Decided by the owner on 2026-12-12; the decision record was merged as accepted on 2026-12-13;
+**nothing is built**. The build is a planned item after the CI work and the app work; its first step, the login
+alert, may go earlier.*
+
+**Today (read 2026-12-13).** Node access rests on a single owner key with more reach than this decision allows, and
+logins raise no alert. A known gap being worked on.
+
+**The decision.**
+
+| Part | What it means |
+|---|---|
+| No interactive login on the six nodes | Nobody gets a shell on a node in normal work; changes arrive by playbook or by Flux |
+| An Ansible key | No terminal, no forwarding, bound to the play machine's address. Still root-equivalent, and said so |
+| One emergency key | Kept offline, with a copy off the operator workstation |
+| Every login reaches the chat channel | Critical for the emergency key, an unknown key or a password login; one grouped warning per play run for the Ansible key; a warning when the login counter goes silent |
+| The rest | The console stays locked, agents get no SSH key, and the key type follows the post-quantum review ([SN-002](customers.html)) |
+
+**Scope.** The six cluster nodes only. The CI builders may follow later; the Macs are out of scope. The edge, the
+referee and the always-on Mac first get key-only SSH (still owed), and the edge is the first to follow this decision
+after that.
+
+**Rejected: Talos Linux, an API-only node operating system.** It answers "no login" by having no shell at all, which is
+attractive. It was turned down for four reasons: its configuration is pushed to the node, against the rule that pull
+is never replaced by push; it means leaving K3s; it means two operating systems in one estate; and debugging goes only
+through its API. **Still open:** Kairos, an image-based A/B operating system that keeps K3s, is kept as a later
+finding rather than rejected. Nothing was trialled; this is a decision on paper, and it says so.
 
 ---
 

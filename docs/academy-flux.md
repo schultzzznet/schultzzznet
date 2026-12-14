@@ -9,7 +9,7 @@ summary:
   - "**What it is:** how a merged commit becomes the state of the cluster. A workflow packs the site's configuration from the commit into an OCI artifact; Flux in the cluster polls for it and applies about two dozen Kustomizations in a declared order, with pruning on and health checks."
   - "**Seen working (dated):** a hand patch to a tenant quota was put back by Flux within minutes (2026-11-10, seen by accident, not a planned test); a cluster DNS change was applied 34 seconds after its merge, and the K3s DNS add-on, a second writer, was removed and stayed gone across four server restarts (2026-11-20)."
   - "**What Flux does not own:** the hosts, Flux itself, the four operators the bootstrap script installs with Helm, and five objects made by hand. Each is a push path, listed below."
-  - "**Open:** the artifact is not signed and is read through a moving tag; the drift guard is built but nothing runs it daily; rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
+  - "**Open (2026-11-20):** the artifact is not signed and is read through a moving tag (signed since 2026-12-08, checked by Flux since 2026-12-13); the drift guard is built but nothing runs it daily (daily since 2026-12-12); rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
 ---
 
 # Academy 3: Flux and GitOps
@@ -34,7 +34,8 @@ what git declares, applies it, removes what left git, and puts back what someone
 - **The pipeline holds no cluster credential.** CI ends at an artifact in a registry, and nothing outside the cluster can call
   into it. That does not make a stolen CI token harmless: the publish job's token can write the package, and because the
   artifact is unsigned and read through a moving tag, whoever can push it decides what the cluster applies (see "Not proven,
-  or open" below).
+  or open" below). *Update 2026-12-14:* no longer true for the package alone: it is signed since 2026-12-08 and Flux
+  checks the signature since 2026-12-13, so writing the package without the CI key is not enough.
 - **The cluster can be rebuilt from git**, as far as git reaches. The parts git does not reach are the honest limit of the
   rule, and this module lists them.
 
@@ -191,7 +192,7 @@ not the only way in. The list, read from the bootstrap runbook and the delivery 
 | The host layer (playbooks run from the workstation) | The machines, K3s and its config, and K3s's own manifests folder | Every host change | **open:** a pull timer on each host is decided, not built |
 | The bootstrap script | Flux itself (until 2026-11-30 also four Helm releases: admission engine, certificate manager, Postgres operator, ingress controller; Flux's helm-controller holds them since 2026-11-30 and 2026-12-01); and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every Flux upgrade | **built** for the charts: a chart bump merged in git is applied by Flux (all 4 Ready, read 2026-12-04); **open** for Flux's own version |
 | Hand-made objects at bootstrap | The age key Secret, the registry pull Secret, the site-values ConfigMap, the load-balancer range, and the `site` source and root Kustomization | Bring-up; a change to them in git does nothing until re-applied | **built**; recorded in a decision record that is still proposed, not accepted; nothing compares them with git |
-| K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open:** two writers by design (below) |
+| K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open** on 2026-11-20: two writers. *Update 2026-12-14:* Flux is the one writer of the cloud provider; the host layer writes only the address range (held over a K3s restart) |
 | Drills by hand | Scratch databases and temporary network policies during a restore drill | Per drill, deleted after | **built**, by procedure |
 
 The publish workflow is not on this list: it pushes to the registry, never to the cluster.
@@ -211,10 +212,12 @@ every writer, but it does not stop it. The cases met here:
   server-side apply; remove K3s's ownership label from the Service, because K3s deletes an add-on's objects by that label; disable
   the add-on in K3s's config and restart the servers one at a time, the one holding K3s's own lease last; restart once more to see it
   stay gone. It stayed gone across four server restarts. It has not yet been through a K3s upgrade.
-- **The load balancer's cloud provider (open).** The host layer drops it into K3s's manifests folder, because the cluster needs it
+- **The load balancer's cloud provider (open on 2026-11-20; closed 2026-12-14).** The host layer drops it into K3s's manifests folder, because the cluster needs it
   before Flux exists. Flux then applies a hardened copy. On 2026-11-11 the live Deployment had two field managers, `k3s` and
   `kustomize-controller`. On the first bring-up the two copies carried conflicting rollout strategies; the fix made both valid,
-  rather than removing a writer. One owner is still to be chosen.
+  rather than removing a writer. One owner is still to be chosen. *Update 2026-12-14:* chosen and applied. Flux alone
+  writes the cloud provider; the host layer's file holds only the address range. It was rehearsed on K3s in a throwaway
+  cluster first and held over a K3s server restart on the home site.
 - **An autoscaler and `replicas` (built).** If git sets `replicas` and an autoscaler owns the count, every re-apply resets the
   count. A check in the required CI job fails the app template, or the reference app's deploy folder, if a workload sets both.
   Platform services and site folders are not checked by it.
@@ -327,7 +330,9 @@ the cluster sees them are static: the repository's own checks pass, every folder
 **Not proven, or open:**
 
 - **The artifact is not signed and is read through a moving tag.** Whoever can move that tag decides what the cluster applies, and
-  Flux verifies nothing. The preferred fix is to sign the artifact in CI and have Flux verify it (**open**).
+  Flux verifies nothing. The preferred fix is to sign the artifact in CI and have Flux verify it (**open** on 2026-11-20).
+  *Update 2026-12-14:* done. Signed by digest in CI since 2026-12-08; Flux on the home site verifies it since 2026-12-13.
+  The tag still moves, so a signed older artifact could still be served; that is open.
 - **Merge protection is thin.** A pull request and the required checks are needed, but 0 approvals are required, and every merge
   is under one human login (**open**). A bad merge is live within minutes with the reconciler's rights.
 - **Each Flux controller is one replica.** While its node is down, no change, restore or containment goes through git; running

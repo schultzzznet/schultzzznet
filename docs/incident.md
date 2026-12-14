@@ -227,11 +227,11 @@ continuously. It was retired with that platform on 2026-11-10.
 at hardware" and that "nothing has ever deliberately powered off a machine". That was false,
 and the site's other pages already said so. On 14 August a control-plane node was drained and
 powered off by hand for cleaning, and etcd ran two of three for about eight minutes. That is
-the same event as the [drain that removed its own control surface](reliability.md#the-drain-that-removed-its-own-control-surface).
+the same event as the [drain that removed its own control surface](history.html#the-drain-that-removed-its-own-control-surface).
 That section tells the forty minutes of improvised drain and does not mention the power-off
 or the eight minutes; those come from my private post-mortem of the day.
-Nodes have been powered off to measure a change, as [the estate page](index.md) says, and a
-[real power-off for a test](reliability.md#scheduling-by-fact-not-by-hope) took a controller down
+Nodes have been powered off to measure a change, as [the home page](index.md) says, and a
+[real power-off for a test](history.html#scheduling-by-fact-not-by-hope) took a controller down
 with its target. After this incident, drills also stopped the agent process on real workers
 and measured the outage.
 
@@ -305,14 +305,14 @@ successor cluster does not mirror its predecessor's settings. The two-instance c
 asynchronous by design and still are, so a small RPO above zero is the stated cost there. On
 2026-10-27, 8 of 13 clusters reported a synchronous standby; that count
 included the PostgreSQL 16 copies kept for rollback, and is V1.0 history. The long version is in
-[reliability](reliability.md#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee).
+[reliability](history.html#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee).
 
 On the restore time: in September I found that the repeatable drill behind the 2 July number
 had three bugs, one of which compared nothing to nothing. I fixed it on 16 September, and it
 now runs weekly. The last three scheduled runs (21 September, 28 September, 5 October) all
 concluded success; I did not read which database each one restored, and the run time is for
 the whole job, not the restore. The drill is described in
-[reliability](reliability.md#restore-is-drilled-not-assumed).
+[reliability](history.html#restore-is-drilled-not-assumed).
 
 And on service levels, V1.0's honest version (2026-10-09): **there was exactly one enforced SLO, and it was not
 user-facing.** It is the fault injector's recovery budget: if an injected fault has not

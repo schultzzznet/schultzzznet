@@ -78,4 +78,4 @@ keys. Each is named by its kind, not its detail.
 {%- endfor %}
 </ul>
 
-Items leave this list after two weeks. What changed for good stays on [Recently](index.html#recently) on the landing page.
+Items leave this list after two weeks. What changed for good stays on [Recently](index.html#recently) on the home page.

@@ -1,15 +1,16 @@
 ---
 title: Applications of the platform
 tldr_what: "The products the platform is meant to carry, one section each: embedded Linux on two boards, a robot mower, a rover, 3D-printed parts, three reference apps and the killer app still to come. Each row is dated and marked proven, built, planned or open."
-tldr_why: "It is honest about the gap between a production platform and products in production: one workload is proven on the new platform so far, and the killer app does not exist yet. What does exist is what is held ready for it: an app standard, a template and launch gates."
+tldr_why: "It is honest about the gap between a production platform and products in production: two workloads run on the new platform so far (Warn and the pipe view), and the killer app does not exist yet. What does exist is what is held ready for it: an app standard, a template and launch gates."
 tldr_use: "A view of what one product production platform can carry, from a cloud app to firmware on a board to a printed bracket, and a checklist of what must be true before an app is trusted to it."
 description: Which real workloads the platform serves or is meant to serve - embedded Linux, a mower, a rover, 3D printing, the reference apps and the killer app - each with a dated status word and what the platform still lacks for it.
-reread: 2026-11-26
-body_read: 2026-11-12
+reread: 2026-12-14
+body_read: 2026-12-14
 summary:
   - "**What it is:** the workloads the platform is meant to carry, one section each: embedded Linux (two boards), the mower, the rover, 3D printing, the reference apps and the killer app. Each has dated rows marked proven, built, planned or open, and a list of what the platform still lacks for it."
-  - "**Proven on the new platform, 2026-11-26: one workload.** The Warn backend runs on the home site with its login service on two replicas, has been through 17 software failure drills and the first power-off drills, and its database restores from backup. The location app is next. The other applications run on a bench or a workstation, or are not started."
-  - "**The killer app does not exist.** There is no name, user, market or date. What exists is what the platform holds ready for the day: a written app standard (3 of 110 rules built), a template, launch gates (none done) and a [product practice](product.html) for deciding what to build."
+  - "**On the new platform, 2026-12-13: two apps live.** The Warn backend (with its login service, failure drills and restores) and the pipe view, live since 2026-12-01. The location app is built and tested on a throwaway cluster, not live; a web page for Warn is decided, not built. The hardware work runs on a bench or a workstation."
+  - "**Hardware, 2026-12-13:** the rover rig has a gyro fitted and calibrated (2026-12-11), its turns are not steered by it yet; the mower's simulation gate passes nightly on hosted runners. Much of the rig and printing work sits on side branches of their repositories, not on main, and this page says where."
+  - "**The killer app does not exist.** There is no name, user, market or date. What exists is what the platform holds ready for the day: a written app standard (3 of 110 rules built on 2026-11-26), a template, launch gates (none done) and a [product practice](product.html) for deciding what to build."
   - "**The aim is to prove real, live applications of the platform.** Today this page is mostly the list of what still stands between the aim and the proof; it will get shorter in the right way when rows move to proven."
 ---
 
@@ -19,18 +20,18 @@ summary:
 
 {% include in-short.html %}
 
-The aim of this estate is to be a platform that real applications run on, and to show it. This page is the account of how far that has got, **and the honest answer on 2026-11-12 is: not far.** Exactly one application, the Warn backend, is running on the new platform, and the cluster it runs on is days old. The other applications are real work (a hardened Linux image, a robot rig that draws straight lines, printed parts), but they were served by V1.0 until it was torn down on 2026-11-10, run on a bench or a workstation, or are only planned. The killer app does not exist at all. Every row below carries a date and one of four words: **proven** (a dated record shows it working), **built** (it exists, its working on the platform is not shown), **planned**, **open** (a question with no answer yet). Nothing here is an uptime or a user claim, and "production" appears only as a goal.
+The aim of this estate is to be a platform that real applications run on, and to show it. This page is the account of how far that has got, **and the honest answer is still: not far.** On 2026-11-12 exactly one application, the Warn backend, ran on the new platform, on a cluster days old. On 2026-12-14 two run on the home site, the Warn backend and the pipe view; the location app is built and tested on a throwaway cluster, not live. The other applications are real work (a hardened Linux image, a robot rig that draws straight lines, printed parts), but they were served by V1.0 until it was torn down on 2026-11-10, run on a bench or a workstation, or are only planned. The killer app does not exist at all. Every row below carries a date and one of four words: **proven** (a dated record shows it working), **built** (it exists, its working on the platform is not shown), **planned**, **open** (a question with no answer yet). Nothing here is an uptime or a user claim, and "production" appears only as a goal.
 
 The word *application* is used loosely on purpose. A mobile app, a Linux image and a robot rig put different demands on the platform: public reads, signed delivery, a vulnerability record, a place to keep telemetry. That spread is the reason for choosing them.
 
-| Application | What it is | Platform status, 2026-11-12 | Section |
+| Application | What it is | Platform status, 2026-12-14 | Section |
 |---|---|---|---|
-| Embedded Linux (Pi) | Signed A/B Linux image with a bill of materials | Hardware-proven image; its supply-chain services were on V1.0 and are planned again | [below](#embedded-linux-two-boards) |
+| Embedded Linux (Pi) | Signed A/B Linux image with a bill of materials | Hardware-proven image; the release store kept (a second copy since 2026-12-02), the tracker upload and heartbeats retired for now (2026-11-22) | [below](#embedded-linux-two-boards) |
 | Embedded Linux (i.MX 8M Nano) | An image for a second board | Planned; survey scripts only | [below](#embedded-linux-two-boards) |
-| Mower | RTK-GPS pattern mowing, tried on a bench rig | Rig proven on the bench; no mower opened, no RTK fix | [below](#the-mower) |
-| Rover | Shared robot code, plus a camera rover scaffold | Built; host tests exist, no run record cited | [below](#the-rover) |
-| 3D printing | Parts as source code | Built; not on the cluster | [below](#3d-printing) |
-| Reference apps | Warn, Loc8, Talk | Warn proven on the cluster; Loc8 and Talk planned | [below](#the-reference-apps) |
+| Mower | RTK-GPS pattern mowing, tried on a bench rig | Rig proven on the bench, gyro fitted 2026-12-11; no mower opened, no RTK fix | [below](#the-mower) |
+| Rover | Shared robot code, plus a camera rover scaffold | Built; run nightly inside the mower's simulation gate (green 2026-12-09 to 2026-12-13); no rover of its own | [below](#the-rover) |
+| 3D printing | Parts as source code | Built; not hosted on the cluster, by decision (2026-11-22) | [below](#3d-printing) |
+| Reference apps | Warn, the pipe view, Loc8, Talk, a Warn web page | Warn and the pipe view live (2026-12-13); Loc8 built, not live; Talk and the web page designed | [below](#the-reference-apps) |
 | The killer app | An application that does not exist yet | Open | [below](#the-killer-app) |
 
 ---
@@ -41,11 +42,15 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 
 **How it uses the platform (or will).**
 
-- A shared artifact store for sources, releases and update streaming (V1.0; gone, planned again).
-- A vulnerability tracker that received the nightly bill of materials (V1.0; gone, planned again).
-- A fleet service that devices report to (V1.0; gone, planned again).
-- A dependency mirror for the build (V1.0; gone, planned again).
-- The build itself, the cache and the nightly job run on a separate small build host, not on the cluster. That is unchanged.
+- A store for the signed update bundles: kept, by the owner's decision of 2026-11-22, as a versioned bucket in the
+  platform's object store. The five released bundles were copied there on 2026-12-02 and checked by checksum (two
+  copies, both in the house; see [the embedded page](yocto.html#open-items-after-v10-was-removed-2026-11-11)).
+- A vulnerability tracker for the nightly bill of materials, and a fleet service that devices report to: V1.0's are
+  gone, and on 2026-11-22 both were **retired for now**; they come back when the fleet grows.
+- A dependency mirror for the build: V1.0's is gone; not rebuilt.
+- The build itself, the cache and the nightly job run on a separate small build host, not on the cluster. Since
+  2026-11-26 part of that host is managed by a playbook from the platform repository. "The embedded build in the
+  cluster" is parked until the apps are done.
 
 | Claim | Status | Date | Note |
 |---|---|---|---|
@@ -54,14 +59,15 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 | A release delivered over the air into the other slot | proven | 2026-09-01 | A bundle that broke later updates was withdrawn, not patched |
 | A build from an empty cache restored 490 of 490 tasks; with a dead mirror, 0 | proven | 2026-09-25 | Not re-run since |
 | Scanner truth: 0 findings, then about 100 raw matches, then 46 after triage | proven | 2026-07 | Old figure: first build on the previous LTS; not re-measured |
-| Nightly upload of the bill of materials | open | 2026-10-27 | Refused for 28 of 28 retained nightly logs; fixed by hand once; the scheduled run was never shown to work, and the tracker is now gone |
-| Vulnerability tracker, fleet service and dependency mirror on the new platform | planned | 2026-11-11 | None built |
+| Nightly upload of the bill of materials | retired for now | 2026-11-22 | Refused for 28 of 28 retained nightly logs to 2026-10-27; fixed by hand once; the scheduled run was never shown to work. The tracker went with V1.0, and the upload is retired for now |
+| Release store on the new platform | built | 2026-12-02 | Five released bundles (25 files) copied into the object store and checked by checksum with a read-only key. Not shown: their signatures, an install from the copy, an off-site copy, bucket versioning. Five newer, unreleased bundles on the build host are in no backup |
 | The same image carries the small bench rig used for the [mower and rover](#the-mower) work | proven | 2026-10-26 | An image, not a platform service; power cuts caused an automatic fall-back to the other slot |
-| Secure boot | planned | 2026-11-07 | Written down only; the current page says there is none |
+| Secure boot | planned | 2026-11-07 | Written down only, as a chain specification with an opt-in image check on an unmerged branch; the image has none |
 | A second board (i.MX 8M Nano) | planned | 2026-11-07 | Three commits (counted 2026-11-12): survey and backup scripts, a source brief, a written secure-boot chain. Nothing has been built, flashed or booted, and the survey was not checked as run |
-| Pi 4 as a target | planned | 2026-11-07 | The default machine was changed; no boot is shown |
+| Pi 4 as a target | planned | 2026-11-25 | On an unmerged branch the layer was split into a core and a board part, with board profiles; the default board went to Pi 4 and back to Pi 3 on 2026-11-25. Nothing of it is on the main branch; no Pi 4 boot is shown |
+| The image as a VPN subnet router at a second site | planned | 2026-11-28 | A draft pull request; nothing built |
 
-**What the platform still lacks for it.** Every service it used on V1.0: an artifact store, a tracker that takes the nightly upload, a fleet service, a dependency mirror, and an alert that reads the nightly job's exit code (nothing did, which is how 28 failures went unseen). The image pipeline is a candidate for the platform's signing and CI; it does not use them today. The second board is not an example of the platform at all yet.
+**What the platform still lacks for it.** An off-site copy of the release store, a check that the copies' signatures still verify, a free-space alert and monitoring for the build host (its disk filled on 2026-11-26 and again by 2026-11-29), a tried restore of the signing keys, and an alert that reads the nightly job's exit code (nothing did, which is how 28 failures went unseen). The tracker, the fleet service and the mirror are retired or not rebuilt. The image pipeline is a candidate for the platform's signing and CI; it does not use them today. The second board is not an example of the platform at all yet.
 
 ---
 
@@ -69,36 +75,41 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 
 **What it is.** A project to replace the brain of old robotic lawn mowers with an RTK-GPS pattern-mowing stack, keeping the drive motors, blade and battery. It is a learning application, **not the killer app**. The north star ("drop it into any garden") is an aspiration, not a result. Everything is at the bench stage: no mower has been opened or driven, no RTK fix has ever been obtained, and nothing has cut grass. The repository has 268 commits, counted from the repository on 2026-11-12.
 
-The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a microcontroller, motor drivers, wheel tachometers, a camera and a hobby GNSS receiver, on a printed LEGO Technic frame from the [printing](#3d-printing) work.
+The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a microcontroller, motor drivers, wheel tachometers (712 ticks per turn), a camera, a gyro and a hobby GNSS receiver, on a printed LEGO Technic frame from the [printing](#3d-printing) work. The microcontroller is the safety authority: it stops the motors when the Pi's heartbeat is missing for 500 ms, and on a stalled payload motor. The rig on the floor is the *bench-v8* profile (weight moved back, 2026-11-07); *bench-v9*, for a new fisheye camera, is a draft whose camera numbers are not measured.
+
+**Where the work lives.** The mower repository's main branch was last changed on 2026-11-03. All rig work since then (bench-v6 to bench-v9, the lane runs, the gyro, the fisheye preparation) sits on a side branch with no pull request to main yet. The rows below that are dated after 2026-11-03 describe that branch.
 
 **How it uses the platform (or will).**
 
 - The embedded image and its A/B updates (above): used on the rig.
-- A simulation-first test gate that runs the real protocol and planner nightly: used.
-- A pull-based heartbeat to a cloud app, with a phone client: source exists on the previous platform, not deployed (planned).
+- A simulation-first test gate that runs the real protocol and planner nightly: used, on GitHub-hosted runners, not on the home CI.
+- A cloud app with a phone client: written on V1.0, never deployed; frozen in the old repository until the mower needs a backend.
 - The bill of materials, vulnerability matching and tracker for the mower image: a plan to reuse the embedded pipeline, nothing wired.
 
 | Claim | Status | Date | Note |
 |---|---|---|---|
+| The square, five runs | proven | 2026-10-13 | Before the track width was fitted: an 80 cm square on wheel ticks closed between 0.2 cm and about 22 cm over five runs (a camera as referee, checked by hand). The limit is wheel slip: about 2 degrees per corner, about 20 cm over 3.2 m at worst. The 2026-10-26 run below came after the fit |
 | The rig drives an 80 x 80 cm square at 200 mm/s, every corner inside 2 cm | proven | 2026-10-26 | Wheel ticks alone; the owner's floor measurement |
 | Three straight parallel 800 mm lanes, 200 mm apart, on wheel ticks alone | proven | 2026-11-06 | Lanes within about 1 degree of the tape, end about 7 mm off target; the referee was ink from a printed pen holder on the floor, not the rig's own estimate |
 | Repeat runs overlap | proven | 2026-11-07 | Lines within about 1 cm run to run; turn pairs read 181 to 182.5 degrees for a 180 target |
 | A rolling-diameter correction | proven | 2026-11-07 | At the first value every lane drew 5 to 8 percent short; the second value was measured. A ratio guess of 1.015 made one lane lean 13 degrees while the ticks said straight |
 | A real GNSS receiver read by the tool | proven | 2026-10-13 | 10 seconds: any 3D fix 100 percent, **RTK fixed 0 percent**, verdict poor. Proof the tool works, and proof RTK is not shown. Date is that of the mower roadmap entry recording it |
 | A/B install of the image on the rig | proven | 2026-10-26 | Both slots on the same bundle |
-| Nightly simulation gate | built | 2026-07-30 | Added with the first platform commit; its checkout of the rover repository was fixed on 2026-10-11, after the shared code moved there on 2026-09-13. No run result is cited here, and a simulation result is not a field result |
-| Gyro in the loop | planned | 2026-10-26 | Ordered; the reader code is tested in simulation only, never on the chip |
-| Turn scatter of about 5 degrees on lane runs | open | 2026-11-07 | The ticks cannot see wheel slip; the gyro is the intended fix |
+| Nightly simulation gate | proven | 2026-12-13 | A digital twin running the real wire protocol and planner, nightly on a hosted runner. The last five runs, 2026-12-09 to 2026-12-13, passed in about 4.5 to 6 minutes each. A simulation result is not a field result |
+| Gyro fitted and calibrated | proven | 2026-12-11 | A gyro board on the Pi's I2C bus: 200 samples a second with 0 read errors, a rest bias of -1.449 degrees a second, noise 0.038 degrees a second, a heading drift of 3.4 degrees over 5 minutes, and a scale of -1.019 because it is mounted upside down; left and right agree within 0.1 percent |
+| Turns steered by the gyro | planned | 2026-12-13 | Not done. The rig last ran a build without the measured scale |
+| A fisheye camera for the rig | planned | 2026-12-13 | Its daylight test is not done, and the rig profile for it is a draft |
+| Turn scatter of about 5 degrees on lane runs | open | 2026-12-13 | The ticks cannot see wheel slip; the gyro, fitted on 2026-12-11, is the intended fix once turns are steered by it |
 | RTK base and fix, mower teardown, cutting safety, docking | planned | 2026-11-12 | The roadmap says Phase 0 |
-| Cloud app and phone client on the new cluster | planned | 2026-11-12 | Not deployed |
+| Cloud app and phone client on the new cluster | frozen | 2026-12-13 | Never deployed; kept in the old repository until the mower needs a backend |
 
-**What the platform still lacks for it.** A place for telemetry to arrive and be alerted on, a deployed cloud app, the bill-of-materials tracker, and a signing path for the image that is not the embedded project's own. The most useful thing the rig has produced is not a platform feature: ticks flattered curves, and ink and tape told the truth. An independent referee is the same habit the rest of this site argues for.
+**What the platform still lacks for it.** A place for telemetry to arrive and be alerted on, the rig work merged to its main branch, and a signing path for the image that is not the embedded project's own. The most useful thing the rig has produced is not a platform feature: ticks flattered curves, and ink and tape told the truth. An independent referee is the same habit the rest of this site argues for.
 
 ---
 
 ## The rover
 
-**What it is.** Two things. First, a shared platform for slow ground machines: a safety-gated serial wire contract with the microcontroller as the safety authority, firmware core, an image base, a microcontroller update tool, navigation geometry and RTK tools. The bench rig above runs on it (33 commits, counted from the repository on 2026-11-12). Second, a video rover: a software scaffold for a self-driving camera carrier (3 commits, same count date). No video rover exists; its printed parts are on the [printing](#3d-printing) side and do not yet go together.
+**What it is.** Two things. First, a shared platform for slow ground machines: a safety-gated serial wire contract with the microcontroller as the safety authority, firmware core, an image base, a microcontroller update tool, navigation geometry and RTK tools. The bench rig above runs on it (33 commits, counted from the repository on 2026-11-12). It defines two contracts: a north one for missions and telemetry as JSON messages, and the south serial one to the microcontroller. Second, a video rover: a software scaffold for a self-driving camera carrier that is meant to look like one more camera to the existing camera recorder (3 commits, same count date; last commit 2026-09-19). No video rover exists; its printed parts are on the [printing](#3d-printing) side and do not yet go together.
 
 **How it uses the platform (or will).**
 
@@ -111,11 +122,12 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | The safety gate and the wire contract have host tests | built | 2026-09-13 | Date of the platform commit. Test counts are on the [status page](status.html); they count definitions, not a pass rate, and no dated run record is cited here. It is not certified and has not driven a real blade |
 | The three implementations are pinned to the same reference frames | built | 2026-10-04 | Date of the latest golden-vector commit; no dated run record is cited here, and equality in tests is not interoperability on hardware |
 | Boot safety and the persistent journal installed on the rig | proven | 2026-10-26 | The first install found a shell-compatibility fault, fixed the same day |
+| The shared code runs in the mower's nightly simulation gate | proven | 2026-12-13 | The gate checks the shared repository out and runs the real wire protocol and planner against a digital twin; the last five nightly runs passed. A simulation, not hardware |
 | A second consumer of the shared code | built | 2026-09-19 | The video rover scaffold runs against an in-process simulator only |
 | A rover that drives, docks or charges | planned | 2026-11-12 | Nothing physical exists |
 | Remaining shared parts moved in from the product repositories | planned | 2026-11-12 | The repository's own table marks them "to move" |
 
-**What the platform still lacks for it.** CI for the shared repository itself, the same tracker and signing path as above, and a fleet service. With two consumers (one a scaffold) it is not a general robotics platform, and this page does not call it one.
+**What the platform still lacks for it.** CI for the shared repository itself, and the signing path as above. The tracker and the fleet service are retired for now (2026-11-22). With two consumers (one a scaffold) it is not a general robotics platform, and this page does not call it one.
 
 ---
 
@@ -129,8 +141,9 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 |---|---|---|---|
 | A printed copy of an open LEGO frame fits, hole for hole | built | 2026-11-03 | The commit "the printed pair is perfect" and a recorded fit gauge; no photograph or measurement is published here, so it is not marked proven |
 | Frame, plate and pen-holder parts for the rig | built | 2026-11-06 | Not yet in the printing page's parts list (regenerated 2026-10-27) |
+| A plate that holds the gyro flat on the rig | planned | 2026-12-11 | Designed in source, not printed; sizes from drawings, not calipers. Like the frame and plate, it is on a side branch of the printing repository with no pull request to main |
 | Publish only parts that git tracks, behind the leak guard | built | 2026-10-27 | |
-| Gallery and print pipeline on the new cluster | open | 2026-11-11 | An owner decision: add it as an application or retire it |
+| Gallery and print pipeline on the new cluster | decided | 2026-11-22 | The gallery stays with the printing repository and is not hosted; the print pipeline, never built, is dropped |
 
 **What the platform still lacks for it.** Nothing it has asked for. It is the application that least needs a cluster, which is itself a finding: not every workload is a reason to run one.
 
@@ -138,9 +151,9 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 
 ## The reference apps
 
-**What they are.** Three apps chosen to cover three shapes: **Warn** (public read, signed-in write), **Loc8** (private streaming inside groups) and **Talk** (user content between people). Each is a Flutter client and a Spring Boot service. The account of what they do, their screenshots and their bugs is on [the apps page](apps.html). They are not a product.
+**What they are.** Three apps chosen to cover three shapes: **Warn** (public read, signed-in write), **Loc8** (private streaming inside groups) and **Talk** (user content between people). Each is a Flutter client and a Spring Boot service. What they do is on [the apps page](apps.html); V1.0's screenshots and bugs are on [History](history.html#v10-apps-what-loc8-warn-and-talk-did). They are not a product.
 
-**How they use the platform.** A tenant entry in the platform repository, a database cluster with a connection pooler and backups, a signed image whose digest is committed, a contract fuzzed in CI, dashboards, and sign-in through the platform's identity provider. Of these, **Warn uses the first five; sign-in has not been shown on the new platform.**
+**How they use the platform.** A tenant entry in the platform repository, a database cluster with a connection pooler and backups, a signed image whose digest is committed, a contract fuzzed in CI, dashboards, and sign-in through the platform's identity provider. **Warn uses all six**; sign-in is built, shown once on 2026-11-16 on the owner's word only (no backend call was read). A fourth app, the **pipe view**, a read-only view of the CI line, has run on the home site since 2026-12-01.
 
 | Claim | Status | Date | Note |
 |---|---|---|---|
@@ -149,15 +162,17 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | A fuzz run against Warn's contract found a bug (a repeated scalar query parameter), fixed | proven | 2026-11-11 | An example of the platform catching a fault |
 | Signed image path, contract fuzz in CI, dashboards | built | 2026-11-11 | |
 | A tenant identity with no cluster rights had 10 planted cluster-scope actions refused | built | 2026-11-09 | On a local test cluster; not seen green in CI |
-| Warn's client moved into the platform repository | built | 2026-11-11 | On an unmerged branch; no device has run it against the new cluster |
-| A sign-in by an app through the new identity provider | open | 2026-11-11 | The provider runs in development mode with in-memory storage |
-| Loc8 on the new platform | planned | 2026-11-11 | Waits for a decision on how streams reach only current members (the old one kept streaming to people who had lost access) and a two-pod test |
-| Talk on the new platform | planned | 2026-11-11 | Last in the order; mail, push and a store release are open |
+| Warn's client moved into the platform repository | built | 2026-11-12 | Merged; no CI, release path or store material for it yet |
+| A sign-in by an app through the new identity provider | built | 2026-11-16 | The owner's first sign-in from the Warn app, on the owner's word only (no backend call was read). The provider is durable since 2026-11-15: two replicas on its own three-instance database |
+| The pipe view live on the home site | proven | 2026-12-01 | The first timed *app in a day*: 6 h 24 min to live. The record is partial: the owner's first use is in words only |
+| Loc8 on the new platform | built | 2026-12-13 | The stream decision was taken (server-sent events, 2026-11-17). The core is merged and green on its own kind gate, which holds its merges; since 2026-12-13 the app opens on a map with your own dot, drawn from the phone's GPS; positions are sent only to a group you share with. It is not listed on the home site, so it does not run there; the owner uses it on a test cluster. The owner's phone walks, a storage key and bucket, and the go for the site are owed |
+| Talk on the new platform | planned | 2026-12-13 | Design only, no code in V2.0: groups, repeating events, end-to-end encryption on the open MLS standard (recommended). Mail, push and a store release are open |
+| A web page for Warn, beside its Flutter apps | planned | 2026-12-06 | Decided, not built: a compiled web app in Warn's own image, a server session, an open view with rough positions. Its code waits for Loc8's first slice ([the apps page](apps.html#the-web-page-next-to-the-flutter-apps-decided-not-built)) |
 | Any of them meeting the full app standard | open | 2026-11-12 | No score yet |
 
 The other workloads on V1.0 (a fleet dashboard, the mower's cloud engine, a CI dashboard and a status page) are not applications of the new platform: they are gone or never ran there.
 
-**What the platform still lacks for them.** A public address, a durable identity provider, a release path to testers for the clients, the stream-delivery decision for Loc8, mail and push for Talk, and a load test.
+**What the platform still lacks for them.** An HTTPS name (private first, then public; [the plan](platform.html#the-public-entrance-private-first-public-later)), a release path to testers for the clients, mail and push for Talk, and a load test. *Update 2026-12-13:* the durable identity provider (2026-11-15) and the stream decision for Loc8 are no longer missing.
 
 ---
 
@@ -171,7 +186,7 @@ When one is chosen it gets its own repository and arrives by the same written co
 
 | Item | Status | Date | Honest count |
 |---|---|---|---|
-| App standard: about 90 rows in groups from delivery to launch | built | 2026-11-11 | Written, not enforced. Part of the register's 109 rules, of which 3 are built, 19 partly, 87 not. No app has a score |
+| App standard: about 90 rows in groups from delivery to launch | built | 2026-11-11 | Written, not enforced. Part of the register's 110 rules (2026-11-26), of which 3 are built, 20 partly, 87 not. No app has a score |
 | App template and a scaffolding script | built | 2026-11-11 | Only partly: passes its manifest check; one-file tenant entry, secrets layout, attack cases and drift report are not built |
 | The Land test: a never-seen open-source app from an empty repository to public, signed, traced and backed up | built | 2026-11-09 | A rehearsal: one green run on a local test cluster with Warn as the stand-in, 635 seconds, after one red run; later commits have no green run. Not the real test: no random draw, no public address. The target times are proposals |
 | Launch gates: 16 items such as terms, privacy, breach runbook, legal entity and store accounts | built | 2026-11-11 | A register only: 0 of 16 done; only the owner can do them. No stranger may sign up until they pass |
@@ -204,7 +219,7 @@ These are aims, kept apart from the tables above on purpose. None is a result, a
 ## What this page does not prove
 
 - **That any hope above is likely.** They are aims with the reasons given, not forecasts.
-- **That the platform is reliable.** It is days old. The aim is reliability; there is no uptime to quote.
+- **That the platform is reliable.** The cluster was rebuilt on 2026-11-10. The aim is reliability; there is no uptime to quote.
 - **That a second application would land.** Warn is one app, moved by its author with full knowledge of the platform. The Land test exists to answer that, and has been rehearsed once.
 - **That any of the hardware applications needs the platform.** The rig runs without a cluster. Whether telemetry, alerts and a tracker make it better is a planned test, not a result.
 - **Anything about users.** There are none.

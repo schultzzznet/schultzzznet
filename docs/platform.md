@@ -1,15 +1,16 @@
 ---
 title: How the platform builds and ships things
-tldr_what: "How a change gets from a pull request into the running cluster: required checks, an artifact built from main, Flux pulling it every two minutes, admission checking every image, and where CI runs. The delivery layer of the product production platform."
-tldr_why: "The cluster pulls; nothing pushes into it. The pipeline holds no cluster credential and there is no inbound path, yet a merge is live within minutes. The page also names the gaps: an unsigned delivery artifact, and a new pod open for 1 to 3 seconds before default-deny applies."
-tldr_use: "A worked pull-based delivery chain you can compare with your own, a contract an app must meet to be deployed, and a split between hosted runners for jobs that hold keys and a throwaway machine per job at home for the rest."
-reread: 2026-11-26
-body_read: 2026-11-26
+tldr_what: "How a change gets from a pull request into the running cluster, and every machine around it: required checks, an artifact built from main, Flux pulling it, admission checking every image, the CI builders, the edge, the backup and AI host, and how each machine is managed."
+tldr_why: "The cluster pulls; nothing pushes into it. The pipeline holds no cluster credential and there is no inbound path, yet a merge is live within minutes, and the cluster checks the signature first. The page also names the gaps: hosts still pushed from one workstation, nothing published."
+tldr_use: "A worked pull-based delivery chain to compare with your own, a role-level map of a small estate with how each machine is managed, the contract an app must meet, and a split between hosted runners for keys and a throwaway VM per job at home."
+reread: 2026-12-14
+body_read: 2026-12-14
 summary:
-  - "**How a change arrives (proven 2026-11-10/11):** pull request, required checks, squash merge, a publish step builds an artifact from main, and Flux on the cluster pulls it every 2 minutes. There is no inbound path and the pipeline holds no cluster credential."
-  - "**Where CI runs:** every pull request job runs at home since 2026-11-12, on a fresh virtual machine per job that holds no secret, after the included hosted minutes and a $20 spending limit ran out. How it works: [Academy: CI at home](academy-ci.html)."
-  - "**Admission:** own images need a CI signature and vendor images pass a digest-pinned list (built 2026-11-10); a baseline pod policy is enforced since 2026-11-21, and the engine runs three replicas since 2026-11-25. Default-deny fails for 1 to 3 s after a pod starts (probe of 2026-11-10)."
-  - "**Open:** the delivery artifact is unsigned; operators and ingress were installed by a bootstrap script, not reconciled (2026-11-11); a new pod is outside default-deny for about 1 to 3 seconds. The cluster was built on 2026-11-10, so nothing here claims uptime."
+  - "**How a change arrives (proven 2026-11-10/11):** pull request, three required checks (since 2026-12-10), squash merge, a publish step builds and signs an artifact from main (since 2026-12-08), and Flux on the cluster pulls it every 2 minutes and checks its signature before applying it (since 2026-12-13). No inbound path; the pipeline holds no cluster credential."
+  - "**Every machine, by role ([below](#every-machine-in-the-estate-and-how-it-is-managed), read 2026-12-13):** six cluster nodes, four CI builders, an edge and a referee, an always-on Mac for backups and the local AI, the operator workstation, two NAS, a DNS box and an embedded build host. The cluster is pulled; the hosts are pushed from one workstation, on a closed list with end dates."
+  - "**Where CI runs:** every pull request job at home since 2026-11-12, one fresh VM per job with no secret, on four builder hosts since 2026-12-10, with an image mirror and a package cache applied on 2026-12-11 (not yet recorded). Jobs that hold a key run hosted. [Academy: CI at home](academy-ci.html)."
+  - "**Public entrance:** an edge configured from git since 2026-11-25 publishes nothing. The plan is a private name for the owner's devices first, a public tunnel only when someone else uses an app (decided, not built)."
+  - "**Open:** nothing patches or reboots the nodes; node access rests on one owner key and logins raise no alert (no login decided 2026-12-12, accepted 2026-12-13, not built); nothing is published; a new pod is outside default-deny for 1 to 3 s (2026-11-10)."
 ---
 
 # The delivery chain
@@ -21,10 +22,10 @@ summary:
 An application does not have to live in the platform's repository to run on it. It meets a
 contract, and the platform checks that contract instead of trusting it. This page was first written
 on 2026-11-11, about 13 hours after a new cluster was brought up on 2026-11-10 and 2026-11-11 to
-replace the one torn down. It was read in full again on 2026-11-26, when the cluster was 16 days old;
-each section says which date it describes. Every claim carries a date and a status: **proven** (a
-record or a live check shows it), **built** (in place, not proven), **planned** or **open**. Material about V1.0 is kept, dated, in sections marked
-*V1.0*. Measured counts for the new cluster are on the [generated stats](status.md)
+replace the one torn down. It was read in full again on 2026-11-26, when the cluster was 16 days old, and on
+2026-12-13 and 14, when the machines around the cluster were added; each section says which date it describes. Every claim carries a date and a status: **proven** (a
+record or a live check shows it), **built** (in place, not proven), **planned** or **open**. V1.0's delivery chain moved to
+[History](history.html#v10-delivery-the-satellite-and-the-old-chain) on 2026-12-13; this page is about V2.0. Measured counts for the new cluster are on the [generated stats](status.md)
 page as that page's measurement catches up; anything not measured there is "not measured yet" here too.
 
 ---
@@ -48,21 +49,33 @@ The colours count copies:
 - **dashed:** planned, not built;
 - **dotted:** wanted, not designed yet (Rook-Ceph).
 
-Green is not the same as proven by a drill. In a simulation of the third power-off drill, losing a node that carries the
-ingress or a database pooler failed about half of the requests for about 45 seconds and a few more up to about 90 seconds;
-that fix is open, and the live drill has not run yet. Both were still true on 2026-11-26: so far only worker
-machines have been powered off. Only the app's own images are signed; every other image must be pinned
-by digest to a listed vendor. It was first drawn in pencil and redrawn in TikZ.
+Green is not the same as proven by a drill. A simulation of the third power-off drill showed that losing a node that
+carries the ingress or a database pooler fails about half of the requests for about 45 seconds, and a few more up to
+about 90 seconds. That fix is open, and on 2026-11-26 the live drill had not run: only worker machines had been powered
+off. Only the app's own images are signed; every other image must be pinned by digest to a listed vendor. The picture
+was first drawn in pencil and redrawn in TikZ.
 
-<a href="assets/diagrams/stack.pdf"><img src="assets/diagrams/stack.png" alt="The home site as one stack: clients, entry, apps, platform services, the Kubernetes core, six nodes, host OS and hardware on the left; GitHub, CI on home runners and how each layer changes (pull, push, by hand) on the right" width="1760" loading="lazy" style="max-width:100%;height:auto"></a>
+<a href="assets/diagrams/stack.pdf"><img src="assets/diagrams/stack.png" alt="The home site as one stack: clients, entry, apps, platform services, the Kubernetes core, six nodes, host OS and hardware on the left; GitHub, CI on home runners, backups, how each layer changes (pull, push, by hand) and node logins in the middle; every machine beside the cluster and the security and supply chain on the right" width="1679" loading="lazy" style="max-width:100%;height:auto"></a>
 
 [The PDF](assets/diagrams/stack.pdf) zooms and prints; the source is [stack.tex](assets/diagrams/stack.tex).
 
+**Redrawn on 2026-12-14** from the private repository (no live read). New since the picture of 2026-11-21: the apps
+(the pipe view live, Loc8 on a test cluster, Talk and Warn's web page as designs), the signed delivery artifact that
+Flux checks before it applies anything, Renovate acting, Flux's helm controller owning the four operators, four CI
+builders with their caches, the decided no-login rule, and two panels on the right: every machine beside the cluster
+by role (detail in [the table below](#every-machine-in-the-estate-and-how-it-is-managed)), and the security and
+supply chain from the commit to the public listing, each item in the colour of its state (detail on
+[DevSecOps](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13)).
+
 ### The design booklet
 
-*New platform, state on 2026-11-21: the public edition of my private design booklet.*
+*The public edition of my private design booklet: state on 2026-11-21, brought up to date on 2026-12-14 in its new
+parts. Parts 2 and 2a to 2e (every machine, how a change arrives, the apps, the supply chain, logins and pull against
+push), 9 (the side projects) and 10 (V1.0 as history) are new or redrawn; parts 3 to 8 are as read on 2026-11-21, with
+dated updates where a fact changed. Where the PDF and this page disagree, this page and
+[DevSecOps](devsecops.html) win.*
 
-The picture shows the stack; the [design booklet](assets/booklet/design.pdf) (PDF, 15 A3 landscape pages) explains it. It holds
+The picture shows the stack; the [design booklet](assets/booklet/design.pdf) (PDF, 22 A3 landscape pages) explains it. It holds
 this picture, the intended end state drawn the same way, every row of the single-points register with its decision, 27 failure
 scenarios with what a user would notice and whether each is proven live, only simulated or not proven at all, the 31 core
 decisions with what was not chosen and the cost accepted, the safety net of checks, scans, signing, patching and drills, and
@@ -91,7 +104,7 @@ the house and holds no cluster credential. Proven in use 2026-11-10/11.
 
 ## How a change reaches the cluster
 
-*New platform, state on 2026-11-11; the CI box in the picture is that day's (since 2026-11-12 every pull request job runs at home, see [Where CI runs](#where-ci-runs)). V1.0's staged plan is further down, under [its four stages](#v10s-four-stages-to-2026-11-10).*
+*New platform, state on 2026-11-11; the CI box in the picture is that day's (since 2026-11-12 every pull request job runs at home, see [Where CI runs](#where-ci-runs)). V1.0's staged plan is on [History](history.html#v10s-four-stages-to-2026-11-10).*
 
 ```mermaid
 flowchart LR
@@ -129,7 +142,7 @@ credential for the cluster.
 3. A publish workflow builds an artifact from main and pushes it to the registry.
 4. Flux on the cluster polls the source every 2 minutes; each Kustomization re-applies every 5 minutes, with pruning on. The live count of Kustomizations and their state is on the [status page](status.md); a number written here would go stale.
 
-**Next for this path (decided 2026-12-10, planned).** Every check runs on every pull request: the two required checks stay required, and the app tests, image scan and manifest render are to become required; the heavier kind gates (trial runs on a throwaway local cluster) run before the merge only for the area a change touches, and in full on the newest main commit after it; and the live site moves only to a main commit on which every gate is green. The measured reasons and the design are in [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
+**Next for this path (decided 2026-12-10, partly built).** Since 2026-12-10 three checks are required on main: the main check, the objectives line and the aggregate `ci-gate`; strict up-to-date is off since 2026-12-09. Every check runs on every pull request, and the app tests, image scan and manifest render are to become required; the heavier kind gates (trial runs on a throwaway local cluster) run before the merge only for the area a change touches, and in full on the newest main commit after it; and the live site moves only to a main commit on which every gate is green. The measured reasons and the design are in [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
 
 **Hand patches do not stay (seen live 2026-11-10).** When a tenant's quota was patched by hand, Flux
 put it back within minutes. That is the old rule, "git is the only way in", now enforced by a
@@ -139,16 +152,21 @@ controller instead of a daily diff.
 a single secrets unit that had to exist before the thing that decrypts it (built, applied 2026-11-10; the
 deadlock itself was recorded on the day).
 
-**Open, stated plainly (2026-11-11, re-read 2026-11-26):**
+**The open items of 2026-11-11, and what became of them (read 2026-12-14):**
 
-- **Further delivery hardening is a known gap being worked on.** How a change is trusted on its way to the
-  cluster gets more steps; the detail stays private until they are built.
+- **The artifact was unsigned (2026-11-11). It is signed and checked now (read 2026-12-14).** Since 2026-12-08 the
+  publish step signs the artifact by digest with the CI key before the tag moves. Since 2026-12-13 Flux on the home site
+  checks that signature before it applies anything, and reported the source as verified that day. What this does not
+  close: the key is reachable from main, so whoever can merge to main still decides what the cluster runs. Further
+  hardening is a known gap being worked on.
 - **Helm-chart software was not reconciled.** Operators, ingress, the admission engine, certificate
   management and the database operator were installed by the bootstrap script (read 2026-11-11 and again 2026-11-26). *Update 2026-12-04:* no longer true. Flux's helm controller
-  adopted the ingress controller and certificate management on 2026-11-30, the database operator the same day and the admission engine on 2026-12-01; 4 of 4 Ready on the [status page](status.html). Flux's own version is still pushed by the script. Open for that part only.
+  adopted the ingress controller and certificate management on 2026-11-30, the database operator the same day and the admission engine on 2026-12-01; 4 of 4 Ready on the [status page](status.html). *Update 2026-12-14:* the controller that hands out load-balancer
+  addresses had two writers, the host layer and Flux; since 2026-12-14 Flux is its one writer. Flux's own version is
+  still pushed by the script. Open for that part only.
 - **Default-deny has a gap at pod start (probed live 2026-11-10, recorded as a failed probe).** For about 1 to 3 seconds after a pod starts, its egress and ingress are open; after that the rules hold. Not tested: egress from the first packet under another engine, ingress from outside the cluster, DNS limits. The probe had not been run again by 2026-11-26. Open.
 - **Keycloak ran in its dev profile on an in-memory database** (seen by the same probe, 2026-11-10), so it lost state on a restart. *Update 2026-11-26:* no longer true. Since 2026-11-15 the login service runs two replicas on its own three-instance database, and account deletion in it is live since 2026-11-16.
-- **Monitoring is running and read on the new cluster (2026-11-11).** The monitoring tenant was merged into the private repository on 2026-11-11; its first live run failed on a missing namespace in the node exporter manifests, and a one-line fix for a missing namespace in the node exporter manifests landed the same day. At 07:00 UTC on 2026-11-11 all 18 Kustomizations were Ready, the metrics, alert, dashboard and state-metrics pods had been Running for under ten minutes, and the node exporter ran on all six machines. Read afterwards on the same day: 18 of 18 scrape targets up, 12 alert rules, 0 recording rules, 0 dashboards, about an hour of history. No alert was known to reach a person that day. *Update 2026-11-26:* alerts reach a chat channel since 2026-11-16, an outside dead-man's switch watches the alert heartbeat since the same day, and the metrics store runs two replicas since 2026-11-19. Nothing pages a person yet (open). The SBOM figure stays not measured yet.
+- **Monitoring is running and read on the new cluster (2026-11-11).** The monitoring tenant was merged into the private repository on 2026-11-11; its first live run failed on a missing namespace in the node exporter manifests, and a one-line fix landed the same day. At 07:00 UTC on 2026-11-11 all 18 Kustomizations were Ready, the metrics, alert, dashboard and state-metrics pods had been Running for under ten minutes, and the node exporter ran on all six machines. Read afterwards on the same day: 18 of 18 scrape targets up, 12 alert rules, 0 recording rules, 0 dashboards, about an hour of history. No alert was known to reach a person that day. *Update 2026-11-26:* alerts reach a chat channel since 2026-11-16, an outside dead-man's switch watches the alert heartbeat since the same day, and the metrics store runs two replicas since 2026-11-19. Nothing pages a person yet (open). The SBOM figure stays not measured yet.
 
 ---
 
@@ -167,7 +185,7 @@ What the tenant pack enforces:
 | Default-deny network policy | Nothing in or out except three allows: DNS, same-namespace traffic, and one combined outbound 443 plus tracing-port allow. Anything else is written per app. | steady state proven on the live site 2026-11-10; **fails for about 1 to 3 s after a pod starts** (recorded as a failed probe); ingress from outside and DNS limits not tested |
 | ResourceQuota and LimitRange | Each tenant has a ceiling and per-container defaults. | built, applied; the quota was patched by hand once and reverted by Flux |
 | Resource limits, probes, budgets | The manifest checker fails a manifest without them. | built, checked in CI |
-| Image signature | A first-party image must carry the CI signature. | covers one named first-party image. Policy Ready with action Deny, and first-party pods running in an enforcing namespace (live check 2026-11-11). Proven on a throwaway local cluster 2026-11-07. *Update 2026-11-26:* proven on the real site on 2026-11-20, when a probe around a live admission upgrade saw an unsigned image of ours refused and the signed one admitted (dry runs; no pod was started) |
+| Image signature | A first-party image must carry the CI signature. | covers one named first-party image. Policy Ready with action Deny, and first-party pods running in an enforcing namespace (live check 2026-11-11). Proven on a throwaway local cluster 2026-11-07. *Update 2026-11-26:* proven on the real site on 2026-11-20, when a probe around a live admission upgrade saw an unsigned image of ours refused and the signed one admitted (dry runs; no pod was started). *Update 2026-12-13:* the policy now covers four images of ours (the warning app, the location app, the pipe view and the image scanner); six are signed in CI |
 | Vendor images | A closed list, each pinned by digest. | a separate digest-pin policy, Ready; refused an off-list image on the real site 2026-11-10 (in the day's history, not a gate record) |
 
 **"Nothing enforces them" is no longer true.** V1.0 shipped limits, probes and a
@@ -200,40 +218,146 @@ not built, exists.
 - **A kind gate on pull requests that touch the reference app:** the app is deployed onto a throwaway
   local cluster running the same tenant pack and admission, and exercised there.
 - **Contract fuzzing** against the app's OpenAPI description, in the same gate.
-- **An aggregate check, `ci-gate`, left out of the required checks until the watchdog recovers by itself** (still left out, read 2026-11-26). Proof B, run on a throwaway branch pattern, 2026-11-10: after a
-  watchdog fallback, a red aggregate result won over a green run, and the pull request stayed blocked 28 minutes
-  after a green run existed. On main the same block is expected but not shown; main's required checks are two others. Keeping `ci-gate` out is the intended way to avoid a stale aggregate holding a merge, not a proven result.
+- **An aggregate check, `ci-gate`, required on main since 2026-12-10.** It was left out until then because of Proof B,
+  run on a throwaway branch pattern on 2026-11-10: after a watchdog fallback, a red aggregate result won over a green
+  run, and the pull request stayed blocked 28 minutes after a green run existed. Since 2026-12-08 the merge train waits
+  for `ci-gate` on the head commit, and since 2026-12-10 the location app's kind gate is one of the checks it waits for.
+  The trunk design around it is [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
 
 ---
 
 ## Where CI runs
 
-*New platform, 2026-11-11, with updates dated 2026-11-26.*
+*New platform. First written 2026-11-11; rewritten 2026-12-13 from the private repository's main branch and its records.*
 
-- **Since 2026-11-12 every pull request job runs at home** (read 2026-11-26), one throwaway VM per job with no secret in it, after the included hosted minutes and the $20 limit ran out. How it works: [Academy: CI at home](academy-ci.html). The points below are the record of 2026-11-10 and 11.
-- **Mac runners were retired on 2026-11-10.** Two Ubuntu home CI builder hosts replace them, each an old (2013) desktop-class machine with about 15 GB of RAM. Each host runs one job VM at a time, fresh per job, behind an allow-list proxy, with no secret inside it. Both took jobs in parallel for the first time on 2026-11-11; those gates were started when I wrote this and have not finished, so parallel running is not yet proven.
-- **Jobs that hold a key stay on hosted runners** (still so in the workflow files, read 2026-11-26: the publish and signing jobs run hosted).
-- **Proof C, a throwaway pull request, 2026-11-10:** the full kind gate passed at home on
-  attempt 3, after two red runs that were flakes of the gate itself, in 32 minutes 20 seconds. Once.
-- **First real pull request, 2026-11-10:** the kind gate passed at home in one run, 33 minutes 12 seconds, with the old runners still active beside it; about 25 hosted minutes saved. Once; neither result shows it holds every time.
-- **The case is saved Actions minutes, not speed:** about 33 minutes at home against 24 to 27 hosted.
-- **Why now:** by day nine of November the included hosted minutes (3,000) were about 90 percent used: 89.5 percent by my own tally, 92 by the budget tool, a different figure (measured 2026-11-09). A $20
-  budget was set on 2026-11-09; whether it stops spend at $20 was not verified then. Both the included minutes and the $20 later ran out (read 2026-11-26). A hosted gate costs roughly $0.15 (an estimate: about 25 minutes at $0.006, not measured). Spend guards are merged.
-- **Not proven:** a per-host heartbeat is merged but was not applied to both hosts on 2026-11-10, so I do
-  not claim the two hosts share load or that failover between them works (still not claimed, 2026-11-26).
+- **Every pull request job runs at home since 2026-11-12**, one throwaway VM per job with no secret in it, after the
+  included hosted minutes and the $20 limit ran out. How it works: [Academy: CI at home](academy-ci.html).
+- **Jobs that hold a key stay on hosted runners.** On main, the image build, the signing and the publish run on
+  GitHub-hosted runners only; a check fails a workflow that routes them anywhere else.
+- **Four builder hosts since 2026-12-10.** Two 2013 all-in-one desktops serve both pools (the kind gates and the small
+  jobs) and are asked first. A 2014 laptop and a 2014 desktop with 8 GB serve the small pool only. The desktop came back
+  on 2026-12-10 after a hardware fault was fixed; it sleeps when idle and the always-on Mac wakes it when a job waits
+  (applied 2026-12-10, **built**, not proven). One more small-pool host, an 8 GB laptop, is **planned**. Each host runs one job VM at a time
+  and is set up by playbooks pushed from the operator workstation.
+- **The job VM's only ways out** are an allow-list proxy and an allow-list DNS on its own bridge; it has no route to the
+  home network. Isolation was proven by breaking it on purpose on 2026-11-09, on the earlier host operating system; no
+  record shows the same test on today's hosts (**built** there, not re-proven).
+- **Caches, applied 2026-12-11, not yet recorded.** An image mirror on the two gate hosts, after a public registry's
+  anonymous pull limit stopped two gates: a gate copied all eight pinned images from it and the host tests passed. And a
+  read-through cache for Java packages on the job bridge of both gate hosts. Both are **built**; the records are owed.
+- **The first proofs (2026-11-10):** the full kind gate passed at home on attempt 3 in 32 minutes 20 seconds after two
+  flakes of the gate itself, and a first real pull request passed in one run in 33 minutes 12 seconds. The case was saved
+  hosted minutes, not speed: about 33 minutes at home against 24 to 27 hosted. A hosted gate costs roughly $0.15 (an
+  estimate).
+- **Liveness:** a probe on the always-on Mac checks the runner controllers every two minutes. Its script comes from git;
+  its schedule file was placed by hand. A message from it reaching a person has not been seen.
+
+---
+
+## Every machine in the estate, and how it is managed
+
+*Added 2026-12-13, read from the private repository's registers that day. Roles only: no machine names, addresses or
+places.* Since 2026-12-12 the private estate map is generated from three registers (machines, systems, and the
+playbooks' host list), and a hook fails when the map is out of step or a machine in the host list is missing from it.
+Where they disagree, the playbooks' host list wins for machines. Things that cannot be declared (the router, the NAS,
+the wiring) are kept as dated captures, and a capture counts as declared while it is under six months old.
+
+| Machine, by role | What it does | How it is managed | State, 2026-12-13 |
+|---|---|---|---|
+| **Six cluster nodes** | All six are retired laptops. Three business laptops run the control plane, etcd and workloads; three older laptops run workloads. One of these is the target for fault injection | Operating system and K3s by playbook, pushed from the operator workstation; everything inside the cluster pulled by Flux | **live**, all on the same Ubuntu LTS and K3s release. Nothing patches the operating system or reboots the nodes yet: a reboot coordinator is picked and not installed (**planned**). Scheduled fault injection on the live site is **planned**; it runs on throwaway clusters only. Decided 2026-12-11: the newest Ubuntu LTS on every machine and VM we install, the CI job VM first (**decided, not built**; the nodes still run the previous LTS) |
+| **Four CI builders** | One job VM at a time each (above) | Playbooks pushed from the operator workstation | **live** |
+| **The edge** (a small single-board computer) | The only public entrance: the public tunnel goes to a proxy, which goes to the cluster's ingress | Only the proxy's configuration comes from git; the rest is as V1.0 left it | **live, publishes nothing**: on 2026-11-25 the backend was up, the host name pinned, and every name answered 404 |
+| **The referee** (a small single-board computer) | Kept off the private network. Every night it runs the public attack cases through the tunnel | Its schedule comes from git; its old outside prober is as V1.0 left it | **live**; its result alerts nobody yet |
+| **The always-on Mac** | The backup store (copy 1 of the database backups, and the second copy of the rover release files); the local model for the operations agent; the model router in front of the local model and one small hosted model; the read-only operations agent; the runner liveness alert; the wake-up for the sleeping builder; the camera recorder | The agent, the model, the alert script and the wake-up by playbooks pushed from the workstation; the backup store, its container VM and the camera recorder by hand | backup store **proven** by restores on 2026-11-10 and 2026-11-15; agent read-only **live** since 2026-11-25; router **live** since 2026-12-07 (the hosted second answer only on the owner's click); an alert when the agent can no longer read the cluster, **live** since 2026-12-14; the daily live guards **live**, their missed-run alarm seen firing on time and clearing on 2026-12-14. Details: [the operations agent](aiops.html#the-ai-brain-on-the-new-platform-december-2026) |
+| **The operator workstation** | Every play and every cluster command runs from here | By hand (a written exception); only its VPN watchdog from git | **live**; a single seat, a known single point |
+| **The owner's laptop** | The mobile operator seat | Only its VPN watchdog from git | **live** |
+| **The house NAS** | Pulls copy 2 of the database backups every hour, with a read-only key. Also holds an older V1.0 share | Only the pull script from git; the shares and the schedule by hand | **live**; the older share is a known gap being worked on |
+| **A second NAS at another site** | Not part of the backup chain yet | Unmanaged | a third, cloud copy through it is **planned** |
+| **The DNS box** (a home-automation single-board computer) | The house's only DNS, with the wildcard for the home names | By hand, in its own web console; no backup or restore record | **live**; an accepted single point until the first launch gate |
+| **The embedded build host** (a single-board computer) | Builds the [embedded images](yocto.html) and signs them | Partly by playbook since 2026-11-26; the build folders and the build hash server by hand | **live**; its disk filled twice (2026-11-26 and 2026-11-29), a free-space alert is owed and nothing scrapes it. The keys' restore was never tried |
+| **The embedded devices** (the rover test rig, a small board) | Run the [embedded image](yocto.html) with signed A/B updates | Updated over the air from the build host; they no longer report to the platform (V1.0's heartbeat target retired 2026-11-10) | **live** on the bench; removing the old heartbeat target from the image is decided, not built |
+| **Router, switches, internet line, mains** | The network and power | Not managed; captured, not declared | one feed, no UPS: accepted single points |
+| **The VPN account** | The private network between the machines, and the public tunnel | Nothing in git declares it; its access rules and the tunnel setting live only in the account | **live**; undeclared settings are a known gap |
+
+**Pull and push, honestly.** The target is that every change reaches every machine by pull. Today only the cluster
+pulls. The hosts are pushed from the operator workstation by playbook, and each push path is on a closed list in git; a
+check fails on any play or script that is not on it. The owner's rule, in a decision record: *never replace anything pull, and
+only trivial things in a push.* The node, builder and embedded-host pushes and the always-on Mac's are allowed until
+2027-03-31; the edge and the referee are accepted, for review on 2027-01-31. A pull timer on each host is decided and
+not built: it needs a deploy key and a per-host identity.
+
+How a change reaches each kind of machine, and who may log in, as decided and as built on 2026-12-14:
+
+```mermaid
+flowchart LR
+  GIT[("git, main branch<br/>signed artifact")]
+  WS["Operator workstation<br/>runs the playbooks"]
+  subgraph CL["Six cluster nodes"]
+    FLUX["Flux inside the cluster<br/>PULLS and checks the<br/>signature (live)"]
+    OS["Node OS and K3s"]
+  end
+  HOSTS["CI builders, edge, referee,<br/>always-on Mac, build host"]
+  ALERT["Chat channel"]
+  GIT -->|pull| FLUX
+  WS -->|"push by playbook, closed list<br/>(allowed until 2027-03-31)"| OS
+  WS -->|push by playbook| HOSTS
+  GIT -.->|"pull timer per host<br/>(decided, not built)"| HOSTS
+  OS -.->|"every login<br/>(decided, not built)"| ALERT
+```
+
+Solid lines run today; dashed lines are decided and not built. The decided node access: no interactive login, one
+Ansible key for the plays, one offline emergency key, and every login reported to the chat channel.
+
+**Who may log in to a node.** Today node access rests on a single owner key with more reach than the decision below
+allows, and logins raise no alert: a known gap being worked on. On 2026-12-12 the owner decided: no interactive login on the
+nodes, an Ansible key and one offline emergency key only, and every login reaches the chat channel. The decision record
+was merged as accepted on 2026-12-13. **Decided, not built**; the reasons, and why an API-only node OS was turned down, are on
+[Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login). The edge, the referee and the
+always-on Mac first get key-only SSH, which is still owed.
+
+---
+
+## The public entrance: private first, public later
+
+*Added 2026-12-13.* Nothing on the home site is published to the public, and nothing is served on a private name either.
+
+- **Decided 2026-11-17 and 2026-11-18, not built.** The core apps get HTTPS and a name from the VPN service, on one name:
+  first its private route, which only the owner's devices can reach, then its public tunnel (the service calls it
+  Funnel) when anyone else uses the app.
+  No own domain and no own certificate authority.
+- **Used once, as a trial.** On 2026-12-07 the private route served the location app's first trial from the operator
+  workstation, in front of a throwaway cluster, on the private network only. The home site has no such route yet. Loc8 is
+  the exception, by design: location data stays on the private route and never goes through the public tunnel.
+- **The edge is ready and empty.** The public tunnel reaches the edge, the edge reaches the ingress, and every name
+  answers 404 (2026-11-25). Publishing the warning app through it is **planned** and waits for the private-name step to be built first.
+- **Known gap.** The tunnel setting and the access rules of the private network are not declared in git.
+
+---
+
+## Dependency updates
+
+*Added 2026-12-13.* Renovate runs as a hosted app on the private repository. It waits 3 days after a release (14 for a major) and runs
+early on Monday mornings (UTC). Patches and digests merge themselves once every check is green (the owner's choice of 2026-11-27);
+everything else waits for a tick on its dashboard. At most 3 of its pull requests are open, and 2 an hour; it rebases
+only on a conflict since 2026-12-11. A hook checks the markers that tell it where a version lives. The first update
+it merged by itself was on 2026-12-08, an app patch; no platform pin has merged by itself yet. Security tools and the
+admission and signing engines wait 14 days and always need the owner. Details: [DevSecOps](devsecops.html#5-secrets-and-the-supply-chain-honestly).
 
 ---
 
 ## Supply chain
 
-*New platform, 2026-11-11.*
+*New platform, rewritten 2026-12-13.* The full chain, with the state of every link, is on
+[DevSecOps](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13). In short:
 
-- **Own images** are signed in CI with a key that only main can use. The signature is checked at admission:
-  **proven on a throwaway local cluster on 2026-11-07**; the real site has the same policy Ready since
-  2026-11-10, a live check on 2026-11-11 shows it Ready with action Deny, the warn namespace set to enforce, and first-party pods running, which points to admission by signature having happened, but no record verified it that day. *Update 2026-11-26:* a probe on the real site on 2026-11-20 saw an unsigned image of ours refused and the signed one admitted (dry runs; proven). It covers one named first-party image.
-- **Vendor images** are admitted by a closed list plus a digest pin, checked by a separate policy (Ready), not by signature. Open, see above.
-- **No vulnerability tracker or SBOM store runs (read 2026-11-26).** A weekly scan of running images is built on a branch, not live. Dependency updates are held for my approval. V1.0's counts are not carried over.
-- **Delivery hardening:** a known gap being worked on (above).
+- **Own images** (six on 2026-12-13) are scanned before the push, signed by digest with a key that only main can use,
+  and carry SBOM and provenance attestations. Admission refuses an unsigned image of ours: proven on the real site on
+  2026-11-20.
+- **Vendor images** are admitted by a closed list plus a digest pin (Deny). A keyless check of the vendors' own
+  signatures runs in report-only mode for the four that sign; for the rest the digest is the only trust. Open.
+- **What runs is rescanned**: our pinned images daily, every running image weekly, and a failed weekly scan alerts the
+  chat channel. No vulnerability tracker runs, by choice; an SBOM store is planned.
+- **The delivery artifact** is signed since 2026-12-08, and Flux checks that signature before applying it since 2026-12-13.
 
 One lesson holds regardless of the cluster: **a vulnerability scanner only matches what it can
 identify.** An SBOM whose components carry only generic package identifiers produces zero
@@ -243,204 +367,20 @@ believing a clean report. The [embedded side](yocto.md) is where that was learne
 
 ---
 
-## The satellite, as history
+## V1.0, the old delivery chain
 
-*V1.0, dated 2026-08-11 to 2026-10-09.* Kept because its lesson still stands.
-
-A contract that has only ever been exercised from inside the repository that defines it is
-not a contract, it is a coincidence. So one application lives in **its own repository**
-and deploys onto the platform by calling the published workflow.
-
-It is deliberately tiny: a single endpoint that returns a line of text, no database, no
-identity integration. **That is the design.** The variable under test is the contract, not
-the application. Its own CI is only the call to the platform's workflow; it has no tests and
-no dependency automation.
-
-It was validated end to end on 2026-08-11, 1 minute 46 seconds from push to two healthy pods. As of
-2026-10-09 it is **not running**: it has no deployment in the cluster. Nothing in the
-platform repository calls the published contract (`deploy-app.yml`) any more, so the
-contract has no live caller. The three reference apps deploy through a separate, gated
-workflow, `cd-deploy.yml`. I have not redeployed the satellite since.
-
-What it declares in its manifest is not tiny, and that is the interesting part. None of this
-is checked by the platform (verified 2026-10-09 by reading the deploy workflow):
-
-| Declared | Value |
-|---|---|
-| Replicas | 2 |
-| Topology spread | `maxSkew: 1` over hostname, **`DoNotSchedule`**, so one node cannot hold both |
-| Disruption budget | at least one replica always available |
-| Resources | CPU, memory **and ephemeral storage**, requests and limits both |
-| Probes | liveness and readiness on separate schedules, with distinct initial delays |
-| Shutdown | a pre-stop delay so the load balancer drains first, then a framework-level graceful shutdown, inside a termination grace period long enough for both |
-| API access | service account token mounting **switched off**; it never talks to the cluster API |
-
-The shutdown chain is the detail most often missed. Removing a pod from a Service and killing
-it are asynchronous events, so a pod that exits *promptly* on the signal drops the in-flight
-requests still being routed to it. The delay is the difference between a rolling update being
-invisible and being a small burst of errors every deploy.
-
-### What the contract does not ask, and why that matters
-
-This is a design lesson rather than a bug report. The satellite's manifest declares **no
-pod-level security context**: no non-root assertion, no read-only root filesystem, no
-`allowPrivilegeEscalation: false`, no dropped capabilities.
-
-I used to write that it "inherits a non-root user from its base image and is fine in
-practice". **That was wrong.** Its Dockerfile has no `USER` line, and as far as I could tell
-(I did not re-check the base image's published config today) the base image sets none
-either, so the container runs as root. Nothing checked, because the contract never asked.
-
-Everything the *repository* owned was whatever that repository chose.
-
-> **A platform contract silently defines the floor for everything built on it.** What it
-> omits is not neutral. It is a permission, and it will be taken.
-
-Both gaps are stated rather than papered over, because the fix is a genuine trade-off:
-tightening the contract raises the floor for every satellite and simultaneously raises the
-cost of being one. The current position is a deliberate choice for a small estate, and it
-would be the wrong one at ten teams.
-
-**Update 2026-11-11:** the new tenant pack makes this exact case refuse to start. Pod Security `restricted`
-rejects a container that runs as root, so the floor is now set by the platform and not by what the
-contract forgot to say. Whether a satellite repository can meet the new pack has not been tried (not proven).
-
----
-
-## V1.0 (retired 2026-11-10)
-
-*Everything below describes the platform torn down on 2026-11-10, with values measured between
-2026-10-09 and 2026-10-27 on the old repository. None of it is current.*
-
-### Why every job ran on my own machines
-
-At 2026-10-27, 77 `runs-on:` lines in the workflow files were self-hosted and none GitHub-hosted. The
-label counts below were re-counted on 2026-10-27:
-
-| Runner label | `runs-on:` lines | What ran there |
-|---|---|---|
-| Linux builders | 29 | most CI, scans, DAST and jobs that need containers or service sidecars |
-| Mac builder | 45 | the deploy, image scans and the registry/signing/`kubectl` work, the mobile CI, and light application CI |
-| Mac gate pool | 2 | only the 90-minute release gate, on three dedicated runner instances |
-| One Linux builder, picked by its own label | 1 | the nightly mutation-testing run |
-
-The weakness was plain: the deploy ran on a single Mac builder. Every deploy, including the satellite
-repositories that called in, stopped when it was off. It was the one part of the delivery path with no
-redundancy, and there was no cloud fallback.
-
-
-
-### Contract and deploy workflow
-
-A satellite shipped by bringing a `Dockerfile` for `linux/amd64` and a manifest whose image line was a
-placeholder (`${IMAGE}`, `${APP}`, `${NS}` were the only substitutions), and calling the published
-reusable workflow. It was validated end to end on 2026-08-11 in 1 minute 46 seconds, and by 2026-10-09
-nothing in the repository called it any more. The template shipped resource limits, a probe and a
-disruption budget, but the deploy ran `envsubst` and `kubectl apply` and checked none of them.
-
-Two deploy workflows exist, and this page used to blur them. The **ungated** one,
-`deploy-app.yml`, is the published contract for satellites, and the diagram below is its
-path. The **gated** one, `cd-deploy.yml`, is used by the three reference apps and is
-described in the next section.
-
-```mermaid
-flowchart TD
-  P["push / release in the application repo"] --> C["its own CI"]
-  C --> U["calls the platform's reusable deploy workflow"]
-  U --> D["job: deploy, on the Mac builder"]
-  D --> S1["1 · check out the application repo"]
-  S1 --> S2["2 · build the artifact (only if the stack needs it)"]
-  S2 --> S3["3 · build + push image<br/>git-SHA tag, provenance, SBOM"]
-  S3 --> S4["4 · sign, then verify the signature"]
-  S4 --> S5["5 · render the manifest and apply it"]
-  S5 --> S6["6 · wait on the rollout"]
-```
-
-Step 3: **the deployed tag is the git SHA.** A floating tag would let a rollout pull a cached
-older layer and report success. A `:latest` alias is pushed next to it, but nothing deploys
-it, so "what is actually running" stays answerable.
-
-Step 4: **the signature is verified, not just created.** Signing something and never
-checking the signature is a ceremony, not a control.
-
-### The old release gate
-
-Three applications, the reference apps, go through a release gate between resolving the
-release and deploying it. That gate lives in the gated workflow, `cd-deploy.yml`, and exactly
-three workflows call it, counted 2026-10-09. The platform's other apps do not pass through
-it, and none of them use the ungated satellite contract either.
-
-```mermaid
-flowchart LR
-  T["release triggered"] --> R["resolve (Mac builder)"]
-  R --> G{"release gate<br/>is this commit's CI green?"}
-  G -- pass --> K["deploy to Kubernetes"]
-  G -- fail --> X["stop, no rollout"]
-  K --> V["rollout status + smoke test"]
-```
-
-The gate blocks on a red test suite. Health, vulnerability and code-quality signals are
-reported but advisory, by decision rather than by omission. The old Swarm branch still
-exists, but Swarm is retired and it runs only on a manual dispatch.
-
-**Satellite repositories do not pass through the gate at all.** The ungated satellite
-workflow (`deploy-app.yml`) is a single job with no policy step, so a satellite's own CI is the only thing
-between a commit and a rollout. That is a deliberate consequence of keeping the contract
-small, and an asymmetry worth knowing when deciding what belongs in a satellite versus the
-platform itself.
-
-### V1.0's four stages, to 2026-11-10
-
-*Added 2026-10-27, from a decision made on the 24th.* The rule was: *git is the only way a change reaches the cluster.*
-
-**It reopened a decision, and the reopen-trigger had fired.** On 2026-08-10 a pull-based
-reconciler (Argo CD, Flux) was rejected on principle: it solves multi-team drift, which a
-one-maintainer estate does not have, and rebuild-from-git was already proven by a drill. The
-[choices page](choices.html#the-worked-example-argocd-and-flux-a-reopened-decision) wrote down when to reopen it:
-*manifests are ever observed drifting from git*. They were, repeatedly, and each time with a cost:
-
-- a retention setting that lived only on the live object for 19 days after a SEV1;
-- four hand-applied monitors lost in a rebuild, one of which had silently disabled storage alerts;
-- ten log-ruler values and an alert rule committed but not applied for days;
-- unpinned application manifests rolled back by the next deploy;
-- an installer that dropped a flag and brought a second default storage class back;
-- and on 2026-10-21 a deploy that pinned a new image in git and a second deploy two minutes later
-  that rolled the cluster *back* to the old one, where it stayed for two days.
-
-**What was measured before choosing.** Every hand-run step was classified (about 172 make targets and 59
-playbooks; the published split sums to 173). 104 are checks, drills and status views, which are not state at all; 24 are host-level
-automation; 20 are imperative orchestration; 6 are wrappers; **19 are declarative applies a controller
-could own.** On the same day, of about 80 plain manifests, 74 matched the live cluster and 6 did not (the published counts sum to 80, not 81; not re-checkable now).
-
-**Four stages, each useful on its own, as planned and as they stood on 2026-10-27:**
-
-| Stage | What | State on 2026-10-27 |
-|---|---|---|
-| 1. Detect | A read-only diff of every plain manifest against the live cluster, daily, with an alert on any difference. About three seconds. Deliberate exceptions carry a reason and an expiry. | **Done 2026-10-24.** It found 6 differences on its first run and all were resolved the same day. Three files are excluded with dated reasons that force a decision by 2026-12-01. |
-| 2. Secrets in git | SOPS with age, two recipients (an operator key and a recovery key); a check fails any new plaintext Secret. | **Done 2026-10-25** for all 14 Secrets. **Open:** rotating the old values, which stay in git history, starting with the object-store root credential. |
-| 3. Roll out from git | The declarative half applied on merge (19 steps), by a reconciler (Flux by default) or by CI. | **Not built on V1.0.** *Done on the new platform on 2026-11-10: see above.* |
-| 4. Imperative steps | Realm setup, database major-upgrade scripts, bootstrap and key jobs, turned into idempotent jobs case by case. | **Not started.** |
-
-**It reaches beyond the cluster.** The machine that runs the operations agent is not in the
-cluster, and it is the one place where an unreviewed change matters most (it can act on the
-cluster after a click). It now follows the same rule: the deploy exports a merged commit instead
-of copying a working directory, stamps it, and a daily check compares the host with git.
-
-**What this does not give.** There is no continuous reconciliation: a hand edit is caught by the
-next daily run, not instantly. The diff sees plain manifests, not Helm releases (a separate check
-covers those). And the rule is one person's discipline plus guards, because the plan cannot enforce
-review. A related lesson from 2026-10-20: a rollout writes the new image tag into the manifest and
-re-applies every application manifest, so an app shipped from a scratch checkout without committing
-its pin is rolled back by the next deploy. Two services were, for about 100 minutes, until the pin
-was committed.
+*Moved on 2026-12-13.* The satellite repository and V1.0's delivery chain (its runners, its contract and deploy workflow,
+its release gate and its four stages to GitOps) are history now. They are kept in full, dated, on
+[History: V1.0 in detail](history.html#v10-delivery-the-satellite-and-the-old-chain). The one lesson that still sets a rule
+here: a platform contract silently defines the floor for everything built on it, and what it omits is a permission.
 
 ---
 
 ## Read next
 
-- **[DevSecOps, end to end](devsecops.md)**: every gate from commit to running pod, and what each proves. *Rewritten for V2.0, with V1.0 kept under a labelled heading.*
+- **[DevSecOps, end to end](devsecops.md)**: every gate from commit to running pod, and what each proves. *Rewritten for V2.0; the whole supply chain with its states since 2026-12-13; V1.0 on [History](history.html#v10-security-the-old-chain).*
 - **[High availability, audited](reliability.md)**: which failure domains survive losing a machine. *Rewritten for V2.0 on 2026-11-11. On 2026-11-26: worker machines have been powered off in five drills since 2026-11-19, two passed, one failed and two passed in part; no server has been powered off yet.*
-- **[The operations agent](aiops.md)**: what a local model may change on a cluster without asking. *Mostly V1.0. On the new platform a read-only agent runs since 2026-11-25, outside the cluster: it answers questions and executes nothing.*
+- **[The operations agent](aiops.md)**: a read-only agent outside the cluster since 2026-11-25, its alerts and the daily live guards; V1.0's agent with a narrow write path is kept on [History](history.html).
 - **[The embedded side](yocto.md)**: from zero findings to a hundred raw matches on one image.
 
 ---

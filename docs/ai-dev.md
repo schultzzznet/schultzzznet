@@ -44,7 +44,7 @@ flowchart LR
   B["backlog item"] --> PR["pull request"]
   PR --> GATE["checks: tests, secret scan, signing"]
   GATE --> MERGE["merge"]
-  MERGE --> ART["signed images, unsigned artifact"]
+  MERGE --> ART["signed images, signed artifact"]
   ART --> FLUX["Flux pulls the published artifact built from Git"]
   FLUX --> ADM["admission checks the signature"]
   ADM --> HEALTH["health check, alerts to a chat channel"]
@@ -55,7 +55,7 @@ The last arrow is dashed because it is not wired. Nothing turns a recurring anom
 backlog item automatically; the author notices it and writes the item (2026-11-26). No Jira link is
 recorded in this loop on the new platform, and the old Jira backlog was retired by the owner on 2026-11-22:
 delivery is a pull request, the checks, signed images, and Flux applying the published artifact built from Git.
-The artifact Flux pulls is itself unsigned (2026-11-26). Monitoring is built: it was merged on 2026-11-11, and alerts reach a
+The artifact Flux pulls was itself unsigned on 2026-11-26; it is signed since 2026-12-08, and Flux checks that signature since 2026-12-13. Monitoring is built: it was merged on 2026-11-11, and alerts reach a
 chat channel since 2026-11-16. Nothing pages a person, and nothing files an alert as a backlog item. *V1.0 (retired 2026-11-10):*
 the loop also had a Jira item, a code-quality server and auto-deploy for three apps.
 
@@ -99,8 +99,9 @@ nothing is exempt, not that nothing is red.
 - **The agent working rules are stricter than that record.** An agent merges only when the owner has
   asked, never with the admin override, and never changes branch protection, rulesets, environments or
   secrets. Review by an agent would be a second identity, not independent judgement.
-- **Dependency updates:** Renovate runs, but every update it finds is held until the owner approves it
-  (2026-11-26). Whether updates may flow on their own is the owner's decision, still open.
+- **Dependency updates:** Renovate runs. Since the owner's decision of 2026-11-27, patches and digests merge themselves
+  once every check is green, after a 3-day cooldown; everything else waits for the owner's tick. The first such merge
+  was on 2026-12-08 (read 2026-12-13).
 
 *V1.0 repository (retired 2026-11-10), kept as history.* This was a one-person repository, so the gate was CI, not a second human. One person read and
 pushed every change and was accountable for it. **That changed on 2026-10-18, in form but not in

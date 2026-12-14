@@ -3,13 +3,13 @@ title: Printing — parts as code, previewed on the workstation
 tldr_what: "The mechanical side of the platform: every printed part is source code (OpenSCAD or a Python generator) with its bolt patterns and clearances as named parameters, and the mesh, G-code and previews are build output."
 tldr_why: "Buy the interfaces and print everything between them: motors, boards and batteries come off a shelf, and brackets, decks and docks are a parameter change and a few hours away. Each part is published here by one command through the same leak guard as every page."
 tldr_use: "Parametric parts and a parts-as-code workflow you can adapt for your own robots and mounts, from a parameter to a spinning preview."
-reread: 2026-11-26
+reread: 2026-12-13
 body_read: 2026-11-26
 summary:
   - "**What it is:** the mechanical layer of the estate. Every part is source (OpenSCAD or a Python generator) with its bolt patterns and clearances as named parameters; the mesh, G-code and previews are build output, rebuilt from it."
   - "**The idea:** buy the interfaces and print everything between them. Motors, boards and batteries come off a shelf; the brackets, decks and docks are a parameter change and a few hours away."
   - "**The chain:** a part is rendered to a mesh, previewed as a spinning GIF on the workstation, and published to this page by one command that runs the same leak guard as every other page. The gallery pod that also rendered previews ran on V1.0 and is gone (2026-11-10)."
-  - "**The parts list is dated:** regenerated 2026-10-27, 29 parts in 14 models. Newer work in the printing repository (Technic-style frames and plates, a marker holder, a lamp mount, a wheel yoke) is not listed yet (2026-11-26)."
+  - "**The parts list is dated:** regenerated 2026-10-27, 29 parts in 14 models. Nine newer models (Technic-style frame and plate, a marker holder, a lamp mount and shield, a knife holder, a laptop rack, a wheel yoke, a gyro holder) sit on a side branch with no pull request to main, so they are not listed yet (read 2026-12-13)."
 ---
 
 # Parts as code: from a parameter to a spinning preview
@@ -153,7 +153,13 @@ test's expected count wrong: it counts every `.stl` under `models`, which is 28 
 ## The parts
 
 Every part in the repository, rendered from the committed source. The list below was generated on
-2026-10-27 from `aa1c78e`: 29 parts in 14 models. **Parts list regenerated 2026-10-27; newer work in the printing repository (Technic-style frames and plates, a marker holder, a lamp mount, a wheel yoke and others) is not yet listed (2026-11-26).** A model that exists only on the workstation, such as a
+2026-10-27 from `aa1c78e`: 29 parts in 14 models. **Parts list regenerated 2026-10-27; newer work in the printing repository is not yet listed.** *Read 2026-12-13:* the
+printing repository's main branch is still at 2026-10-27. Nine newer models sit on a side branch with no pull request to
+main: a Technic-style frame and plate, a marker holder, a lamp mount for a bike and a lamp shield, a knife holder, a
+laptop rack, a wheel yoke, and a holder that keeps the rover rig's gyro flat. The frame fits an open LEGO frame hole for
+hole (2026-11-03; a fit gauge gave 5.1 mm axle bearings and 4.9 mm pin holes). The gyro holder is designed, not printed,
+from drawings rather than calipers. Because the publish command runs from main, those models appear here only once the
+branch is merged. A model that exists only on the workstation, such as a
 third-party download, is never published; the generator now skips anything git does not track. The camera
 tilt mount is modelled but not yet printed, and its horn and shaft dimensions are assumed. The drone frame and its
 floats are **finished work, not roadmap**: a later decision narrowed the scope to ground

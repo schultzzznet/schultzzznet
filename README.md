@@ -29,11 +29,12 @@ real customers who pay (none yet), and a platform is judged by the work built on
    items since 2026-11-27.
 2. **Run it in production.** K3s on six machines, everything pulled from git by Flux, PostgreSQL with three copies and
    restore drills, failure drills up to pulling the plug.
-3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control.
+3. **Ship it.** CI on home machines, one throwaway virtual machine per job, signed images and admission control; since
+   2026-12-13 the cluster also checks the signature of the configuration it pulls.
    Decided 2026-12-10, planned: fast delivery on trunk without loosening a rule
    ([How we work, section 11](https://schultzzznet.github.io/schultzzznet/how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
-4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; dependency updates held
-   for a click.
+4. **Watch it and keep it.** Metrics, logs, alerts and dashboards; upgrades as reviewed plays; patches and digests
+   merge themselves on green, other dependency updates are held for a click.
 5. **AI agents in both.** A frontier model builds through the same gates as a person; a small local model watches the
    running cluster, read-only, with a hosted second opinion on the owner's click, after a filter in code.
 
@@ -49,7 +50,7 @@ done about it, and whether that is proven. If it runs on this hardware, it runs 
   synchronous commit; for 23 days the site promised no lost writes and it was not true. An audit found it, not an alert.
   **Done:** restored and read back on every primary the same morning, and a guard now fails a new cluster that lacks a
   setting its predecessor had.
-  [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee)
+  [Reliability](https://schultzzznet.github.io/schultzzznet/history.html#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee)
 - **Seven controls, deployed, green and doing nothing.** One reboot daemon reported "nothing to do" hourly for weeks while
   16,002 patched-but-not-running findings piled up. **Done:** each fixed; the lasting rule, every control reporting when it
   last acted, is written and **not built yet**. [Measurement traps](https://schultzzznet.github.io/schultzzznet/devsecops.html#6-measurement-traps-found-by-checking)
@@ -108,30 +109,30 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-07 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-14 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- The AI that watches the platform is compared with a small hosted model on answers the owner picks, for a week, before anything automatic is switched on.
-- Failover fixes, one at a time: the database safety setting goes on the second database next, followed by a drill.
-- The weekly restore test of both databases is merged; its first scheduled run is due on 2026-12-09.
+- The new package cache is being watched for three working days of builds before the build-speed work is called finished.
+- The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on.
+- The weekly restore test of both databases runs at home; its results are read and recorded next.
 
 **Waiting on the owner:**
 
-- A choice on the AI watcher's two-hour alert: tighten the rule, or move its target a little.
-- A decision on a trial that passed its first proof: take the next step, reject it, or try another option.
+- Whether the build-speed focus is over, and which order of work holds after it.
+- The go for the location app on the home site, after the owner's walks with the phone.
 - A key custody proof, about ten minutes, with the workstation off.
-- The second power-off drill again, at the machines.
-- A review of two proposals for the open-source tool bar.
+- The second power-off drill again, once both new apps run at home.
 
 **Next, in order:**
 
-1. The database safety setting on the second database, then a drill for it.
-2. Drill 6: the server that holds the ingress address and a database primary at once.
-3. In parallel with the failover work: the second reference app starts moving to the new platform, phone first.
-4. The private start page becomes an index of every view and register, generated from git.
+1. A web server library in two apps moves to its fixed release, so two dated security exceptions can be removed before they lapse.
+2. The location app gets a proper way to share a group's invite, by the phone's share sheet or a QR code, then its move to the home site.
+3. The chat app's first slice (groups, events and live positions) is built after the location app's core.
+4. The full trial runs start on the main line in report-only mode, before a promotion gate guards the live site.
+5. Every change that must be applied to a machine after it merges will be tracked until it is applied, with a daily list of what is owed.
 
 <!-- now:end -->
 
@@ -239,7 +240,7 @@ requests and 12,937 CI runs, torn down on 2026-11-10. Month by month, with recei
 > **V1.0 (retired 2026-11-10): corrections, 2026-10-27.** Five statements on the site had turned stale in the pessimistic direction
 > (pull requests, secrets in git, drift checking, the ops agent, a runner count), two on the embedded page
 > were false throughout, and the uptime shortfall now has a cause. They are listed, with dates, on
-> [the estate page](https://schultzzznet.github.io/schultzzznet/#v10-retired-2026-11-10-corrections-2026-10-27).
+> [History](https://schultzzznet.github.io/schultzzznet/history.html#corrections-2026-10-27).
 >
 > **V1.0 (retired 2026-11-10): retractions, 2026-10-09.** Earlier versions of this profile said "no single points of
 > failure", "RPO 0, proven" and "Docker Swarm compatible", and that the AI runs inside the
@@ -259,24 +260,28 @@ not claim it would move unchanged.
 
 **Scaling.** V1.0 (retired 2026-11-10): CPU-based autoscalers existed; not re-measured on the new one. Scaling on request rate is not built.
 
-**Supply chain (V1.0 (retired 2026-11-10), as of 2026-10-27).** First-party images are signed with cosign using a local key, so this is
-signing, not keyless Sigstore. As of 2026-10-27, 6 of the 7 first-party images running verify
-against the release key, and the tracker has accepted 71 SBOMs. Acceptance is not analysis.
-I rate it SLSA Build L2 myself; nobody has audited that. **Secrets:** every Secret in git has been
-encrypted with SOPS and age since 2026-10-25; the old values are not yet rotated and the cluster does
-not encrypt them at rest.
+**Supply chain (read 2026-12-13).** A secret scan of all history runs on every pull request. Six images of ours are
+scanned before the push (an SBOM and a vulnerability gate that also fails on known-exploited findings), signed by digest
+with a key only main can use, and attested with SBOM and provenance. Admission refuses an unsigned image of ours
+(proven on the real site 2026-11-20); vendor images must be on a pinned list, and their own signatures are checked in
+report-only mode. The artifact Flux pulls is signed since 2026-12-08 and checked by Flux since 2026-12-13. What runs is
+rescanned daily and weekly; findings are listed in a triage file with expiring loans and, for customers, on the
+Customers' corner. There is no vulnerability tracker, by choice. Renovate merges patches and digests on green; the rest
+waits for me. **Secrets:** encrypted in git with SOPS and age. V1.0's chain is on
+[History](https://schultzzznet.github.io/schultzzznet/history.html#v10-security-the-old-chain).
 
-**AI (V1.0 (retired 2026-11-10), as of 2026-10-30; the agent is not part of the new cluster).** Alerting was a loop with two models and a person: alerts go straight to Slack, an hourly post is composed by code, a small local model answers questions and writes a morning digest, and a cloud model grades the agent's posts once a day (drafts only, no tools; it is sent alert text, so the claim that nothing leaves the house is retired, see [the loop](https://schultzzznet.github.io/schultzzznet/aiops.html#the-loop-two-models-one-human)). The ops agent answers in Slack, queries Prometheus, and proposes actions such as a node
-drain or a scale, which a human approves with a button. It does not act alone. Since 2026-10-26 its
-arguments are validated, only named approvers count, and what it says is recorded and graded
-(a first review found "critical" in 79 of 96 summaries, with no critical alert firing in 69 of them). An orchestrator
-that closes the whole delivery loop into one policy-gated workflow is not built; chaos injection
-is partial: my last self-rating (2026-09) counted 2 of 31 planned failure scenarios.
+**AI (read 2026-12-14).** An operations agent runs since 2026-11-25 on a Mac outside the cluster, read-only: it
+answers questions about the cluster and executes nothing. A small local model answers first; since 2026-12-07 I can
+ask a small hosted model for a second answer with one click, behind a filter in code (no addresses, versions, secrets or
+raw log lines leave) and hard spend caps. Four alerts watch the agent, the last added on 2026-12-14 after its reads
+failed for 14 hours with no alert, and seven daily live guards check the site. Nothing pages a person. V1.0's agent,
+which proposed actions a person approved and was graded by a cloud model, is on
+[History](https://schultzzznet.github.io/schultzzznet/history.html#v10-operations-agent-a-narrow-audited-write-path).
 
 **Embedded.** A custom Yocto layer on the 6.0 LTS release (wrynose) for a Raspberry Pi 3 B+: a
-signed RAUC A/B image, updated over the air, with an SBOM and CVE scan. **The nightly upload of that
-SBOM to the tracker failed every night from at least 2026-09-24 until it was fixed on 2026-10-27, and no device has reported back
-since 2026-09-01** (corrected on the site on 2026-10-27). A signed update and a deliberate rollback have both
+signed RAUC A/B image, updated over the air, with an SBOM and CVE scan. On V1.0 the nightly upload of that SBOM to a tracker failed for weeks unseen; the tracker and the device heartbeats
+went with V1.0 and are not rebuilt. The build host is partly managed by playbook from the platform repository since
+2026-11-26, and the released update bundles have a second, checksum-checked copy in the platform's object store. A signed update and a deliberate rollback have both
 been proven on the board, and the same path now carries an image for a bench test rig. A Pi 3 cannot do
 hardware secure boot, so the updates are signed and integrity-checked, but the boot chain is not
 verified.
@@ -288,8 +293,10 @@ All on the site, **<https://schultzzznet.github.io/schultzzznet/>**:
 - [Recently](https://schultzzznet.github.io/schultzzznet/#recently): what changed, newest first, with dates.
 - [What I'd do differently](https://schultzzznet.github.io/schultzzznet/lessons.html): the mistakes, with their costs, and [what four outside reviews found](https://schultzzznet.github.io/schultzzznet/lessons.html#13-what-outside-reviews-found).
 - [Measurement traps](https://schultzzznet.github.io/schultzzznet/devsecops.html#6-measurement-traps-found-by-checking): confident, wrong numbers, found by checking.
-- [The apps](https://schultzzznet.github.io/schultzzznet/apps.html): three Flutter apps (location, hazard warnings, messaging) with screenshots, and what is not finished.
+- [The apps](https://schultzzznet.github.io/schultzzznet/apps.html): what runs at home (Warn, the pipe view), what is built (Loc8, map first), what is designed (Talk, a web page for Warn); V1.0's screenshots are on History.
 - [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html) and [incidents](https://schultzzznet.github.io/schultzzznet/incident.html).
+- [Every machine and how it is managed](https://schultzzznet.github.io/schultzzznet/platform.html#every-machine-in-the-estate-and-how-it-is-managed), and [the supply chain, link by link](https://schultzzznet.github.io/schultzzznet/devsecops.html#the-supply-chain-end-to-end-read-2026-12-13).
+- [History](https://schultzzznet.github.io/schultzzznet/history.html): V1.0, kept whole and dated.
 - [The AI ops agent](https://schultzzznet.github.io/schultzzznet/aiops.html) and [AI in development](https://schultzzznet.github.io/schultzzznet/ai-dev.html).
 - [The embedded image](https://schultzzznet.github.io/schultzzznet/yocto.html).
 - [Live status](https://schultzzznet.github.io/schultzzznet/status.html).
