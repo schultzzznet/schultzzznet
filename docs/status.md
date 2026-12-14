@@ -85,7 +85,7 @@ still apply to any monitor; the badges themselves are gone.*
 - **The 30-day shortfall was a planned shutdown.** The whole estate was shut down on purpose from 2026-10-14
   to 2026-10-18, about 15 percent of thirty days. Both the off-site probe and the heartbeat counted it as
   downtime, because neither can be told that a shutdown is planned (see
-  [the reliability page](reliability.html#the-estate-was-shut-down-on-purpose-for-four-days)).
+  [the reliability page](history.html#the-estate-was-shut-down-on-purpose-for-four-days)).
 - **The uptime numbers were never the goal.** The platform is a learning one operated to production standards,
   not a product carrying an availability commitment.
 

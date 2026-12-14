@@ -1,5 +1,8 @@
 % The home platform (V2.0): the design in one place. PUBLIC EDITION.
 % The stack today, where it is going, every single point, what happens when things fail, the safety net and why it is built this way.
+% Brought up to date 2026-12-14: parts 2 and 2a to 2e (the estate, how a change arrives, the apps, the supply chain, logins),
+% 9 (side projects) and 10 (V1.0 as history) are new or redrawn from the private booklet of 2026-12-13/14; parts 3 to 8 are
+% as read on 2026-11-21, with dated updates where a fact changed (the signed and checked artifact, Renovate, four CI hosts).
 % Derived 2026-11-21 from the private design booklet (itself read from the private platform repository and a read-only live read that
 % day). Left out on purpose: machine names, addresses, exact versions, plan and decision ids, pull request numbers, private paths, and the
 % detail of open security weaknesses, which are named only as known gaps being worked on. Same colours as ../diagrams/stack.tex.
@@ -45,9 +48,9 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{{\color{bandline}\hrule width\headwidth height\headrulewidth}}
-\fancyhead[L]{\small\textbf{The home platform: the design in one place}\quad{\color{ink!60}public edition, 2026-11-21}}
+\fancyhead[L]{\small\textbf{The home platform: the design in one place}\quad{\color{ink!60}public edition, 2026-11-21, updated 2026-12-14}}
 \fancyhead[R]{\small\color{ink!60}\nouppercase{\leftmark}}
-\fancyfoot[L]{\scriptsize\color{ink!60}A public edition of a private booklet, read on 2026-11-21. A plan is never shown as built, and a simulation never as a live drill. Machine names, addresses, versions and the detail of open security gaps are left out on purpose.}
+\fancyfoot[L]{\scriptsize\color{ink!60}A public edition of a private booklet, read on 2026-11-21; parts 2, 2a to 2e, 9 and 10 brought up to date on 2026-12-14. A plan is never shown as built, and a simulation never as a live drill. Machine names, addresses, versions and the detail of open security gaps are left out on purpose.}
 \fancyfoot[R]{\small\color{ink!60}\thepage}
 \fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
 
@@ -76,7 +79,8 @@
 
 % section 7 (the safety net): more status kinds, where a check runs, what it stops
 \newcommand{\stLater}[1][]{\Pill{draw=plan,dotted,line width=0.9pt,fill=white,text=plan!85!black}{LATER\opt{#1}}}
-\newcommand{\stOld}{\Pill{draw=ink!45,fill=band,text=ink!60}{OLD PLATFORM ONLY}}
+\newcommand{\stOld}{\Pill{draw=ink!45,fill=band,text=ink!60}{V1.0 ONLY}}
+\newcommand{\stLive}[1][]{\Pill{draw=multi,fill=multifill,text=multi!80!black}{LIVE\opt{#1}}}
 \tikzset{wh/.style={inner xsep=2pt, inner ysep=1.1pt, font=\sffamily\scriptsize, line width=0.5pt,
   text height=1.6ex, text depth=0.3ex, draw=ink!35, fill=band, text=ink}}
 \newcommand{\Wh}[2][]{\tikz[baseline=(p.base)]\node(p)[wh,#1]{#2};}
@@ -128,7 +132,7 @@
   \draw[bandline, line width=0.6pt, rounded corners=4pt] (0,0) rectangle (39.4,25.6);
   \node[anchor=north west, font=\bfseries\fontsize{40}{46}\selectfont] at (1.2,24.4) {The home platform};
   \node[anchor=north west, font=\fontsize{28}{34}\selectfont, text=ink!80] at (1.2,22.2) {the design in one place};
-  \node[anchor=north west, font=\Large, text=pull] at (1.25,20.3) {2026-11-21\quad\color{ink!60}public edition};
+  \node[anchor=north west, font=\Large, text=pull] at (1.25,20.3) {2026-11-21, updated 2026-12-14\quad\color{ink!60}public edition};
   \node[anchor=north west, text width=21.5cm, font=\Large, align=left] at (1.25,19.0) {%
     \textbf{Purpose:} \emph{learn by building a platform any app can land on, so that on the day the killer app appears,
     the platform carries it and never comes back to haunt us.} It is a learning platform on deliberately weak hardware, with AI
@@ -145,14 +149,18 @@
   \node[anchor=north west, font=\bfseries\large] at (1.25,8.6) {Inside};
   \node[anchor=north west, text width=21cm, align=left] at (1.25,7.9) {%
     \begin{tabular}{@{}r@{\enspace}l@{\qquad}r@{\enspace}l@{}}
-    1 & This page: purpose and legend & 5 & What happens when \dots\ (27 scenarios)\\
-    2 & Today: the stack as it runs & 6 & Why it is built this way (31 decisions, 24 principles)\\
-    3 & Where it is going: the intended end state & 7 & The safety net: checks, scans, signing, patching, drills\\
-    4 & Single points of failure (all 27 register rows, and those with no row) & 8 & What is not proven yet, by risk\\
+    1 & This page: purpose and legend & 4 & Single points of failure (all 27 register rows, and those with no row)\\
+    2 & Today: the stack and the estate around it & 5 & What happens when \dots\ (27 scenarios)\\
+    2a & Every machine, and how git manages it & 6 & Why it is built this way (31 decisions, 24 principles)\\
+    2b & How a change arrives: trunk, tiers, Renovate, flags & 7 & The safety net: checks, scans, signing, patching, drills\\
+    2c & The apps, and the web page beside the Flutter apps & 8 & What is not proven yet, by risk\\
+    2d & Security and the supply chain, end to end & 9 & The side projects: mower, rover, embedded, printing\\
+    2e & Logins, keys, and pull against push & 10 & History: V1.0, kept apart\\
+    3 & Where it is going: the intended end state & & \\
     \end{tabular}};
 
   % numbers strip
-  \node[anchor=north west, font=\bfseries\large] at (24.0,8.6) {Where the proof stands, 2026-11-21};
+  \node[anchor=north west, font=\bfseries\large] at (24.0,8.75) {Where the proof stands, 2026-11-21};
   \foreach \x/\y/\bnum/\btxt in {24.0/7.8/0 of 27/{single points fixed (13 accepted, 14 open)},
                               31.6/7.8/2 of 7/{power-off drills run live (drill 1 pass, drill 2 fail)},
                               24.0/4.5/3 of 7/{power-off drills simulated (1 and 2 pass, 3 fails); 4 to 7 not built yet},
@@ -165,9 +173,10 @@
 
   % legend
   \node[anchor=north west, draw=ink!40, fill=white, rounded corners=4pt, text width=14.2cm, align=left, inner sep=8pt] at (24.0,24.4) {%
-    {\large\bfseries Legend}\\[6pt]
+    {\large\bfseries Legend}\\[3pt]
     \textbf{Status of an item} (the same everywhere in this booklet)\\[3pt]
     \stProven[2026-11-19]\enspace a live record on the home site, with its date (a power-off, a restore, an alert)\\[2pt]
+    \stLive\enspace runs on the home site on every change or schedule; no failure test behind it\\[2pt]
     \stDrill\enspace a live pod kill, drain or switchover that passed; not a power-off, so it never fixes a single point\\[2pt]
     \stSim\enspace passed on a simulated home-shaped cluster or the throwaway test cluster only\\[2pt]
     \stBuilt\enspace running, but no record shows it survives the failure\\[2pt]
@@ -176,12 +185,12 @@
     \stOpen\enspace not decided: a fix, a target or an owner question\\[2pt]
     \stProp\enspace proposed in an open change, not agreed yet\\[2pt]
     \stGap\enspace a security gap being worked on; its detail is kept private\\[2pt]
-    \stFailed\enspace a test that missed its target\enspace \stNone\ \stNotProven\enspace nothing recorded\\[8pt]
+    \stFailed\enspace a test that missed its target\enspace \stNone\ \stNotProven\enspace nothing recorded\\[3pt]
     \textbf{Decision on a single point}\\[3pt]
     \dAcc\enspace the owner accepts it, until a stated event\\[2pt]
     \dOpen\enspace not accepted; it must be fixed and proven\\[2pt]
     \dNoRow\enspace no row in the register yet\\[2pt]
-    \dDecided\enspace decided by the owner (a rule, or a choice not to build)\\[8pt]
+    \dDecided\enspace decided by the owner (a rule, or a choice not to build)\\[3pt]
     \textbf{In the pictures}\\[3pt]
     \tikz[baseline={([yshift=-0.6ex]current bounding box.center)}]\node[draw=multi,fill=multifill,line width=0.9pt,rounded corners=2pt,minimum width=1cm,minimum height=0.42cm]{};\enspace more than one copy, spread over nodes\\[2pt]
     \tikz[baseline={([yshift=-0.6ex]current bounding box.center)}]\node[draw=single,fill=singlefill,line width=0.9pt,rounded corners=2pt,minimum width=1cm,minimum height=0.42cm]{};\enspace one copy: a single point\\[2pt]
@@ -193,11 +202,129 @@
 \end{tikzpicture}
 
 % ================================================================== 2. TODAY
-\Part{2}{Today: the stack as it runs}{The one-page stack picture of 2026-11-21, checked against the cluster and the private repository that day (the same picture as on the platform page).
-Green means more than one copy runs, not that a power-off proved it.}
+\Part{2}{Today: the stack as it runs, and the estate around it}{The stack picture of 2026-11-21, brought up to date on 2026-12-14 from the private repository (no live read; the same picture as on the platform page).
+On the right: every machine beside the cluster (detail in part 2a) and the security chain (detail in part 2d). Green means more than one copy runs, not that a power-off proved it.}
 \begin{center}
 \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{../diagrams/stack.pdf}
 \end{center}
+
+% ================================================================== 2a. THE ESTATE (added 2026-12-14)
+\Part{2a}{Every machine, and how git manages it}{The cluster is six of the machines. The rest carry the way in, the CI, the backups, the AI, the DNS and the device builds. Read 2026-12-13 from the private registers;
+since 2026-12-12 the private map is generated from three registers, and a hook fails when it is out of step. Roles only: no machine names, addresses or places.
+\textcolor{push}{\textbf{push}}: a person runs a play from git;\ \textcolor{hand}{\textbf{by hand}}: nothing in git sets it.}
+{\footnotesize
+\begin{longtable}{@{}L{4.8cm}L{12.6cm}L{8.8cm}L{5.4cm}L{5.6cm}@{}}
+\textbf{Machine} & \textbf{What it does} & \textbf{How git manages it} & \textbf{State} & \textbf{What is open}\\\hline
+\endfirsthead
+\textbf{Machine} & \textbf{What it does} & \textbf{How git manages it} & \textbf{State} & \textbf{What is open}\\\hline
+\endhead
+\Group{5}{The cluster}
+\textbf{Six cluster nodes} & All six are retired laptops: three business laptops run the control plane, etcd and workloads; three older laptops run workloads. One is the fault-injection target (on test clusters only so far). &
+\textcolor{push}{\textbf{push}}: OS and K3s by playbook from the operator workstation; everything inside the cluster \textcolor{pull}{\textbf{pull}}ed by Flux. & \stLive & Nothing patches or reboots the nodes (a reboot coordinator is picked, not installed). The newest Ubuntu LTS everywhere: \dDecided\ 2026-12-11.\\
+\Group{5}{The way in}
+\textbf{The edge} (a single-board computer) & The only public entrance: the VPN service's public tunnel (Funnel) goes to a proxy, which goes to the ingress. On 2026-11-25 the backend was up, the name pinned, nothing published, 404 for every name. &
+\textcolor{push}{\textbf{push}}: only the proxy's file, an accepted push path, reviewed 2027-01-31; the rest is as V1.0 left it. & \stBuilt\ publishes nothing & Publishing Warn waits for the private names first. Key-only SSH owed.\\
+\textbf{The VPN account} & The private network between the machines, its private route (HTTPS names only the owner's devices reach) and its public tunnel. Decided: the core apps get a name from it, the private route first, the public tunnel once anyone else uses an app; no own domain, no own CA. The private route was used once, for the location app's first trial (2026-12-07). Loc8 stays private by design. &
+\textcolor{hand}{\textbf{declared by nothing}}: its access rules and the tunnel setting live only in the account. & \stBuilt & \stGap\ undeclared settings.\\
+\textbf{The referee} (a single-board computer) & Kept off the private network; runs the public attack cases through the tunnel every night. &
+\textcolor{push}{\textbf{push}}: its schedule, an accepted push path, reviewed 2027-01-31. & \stProven[2026-11-25] first four cases & Its result alerts nobody yet. Key-only SSH owed.\\
+\textbf{The DNS box} & The only house DNS, with the wildcard for the house names. & \textcolor{hand}{\textbf{by hand}} in its own console; no backup or restore record. & \dAcc\ until the first launch gate & A second resolver.\\
+\textbf{Router, switches, line, mains} & One feed, no UPS. & \textcolor{hand}{\textbf{by hand}}; dated captures count as declared while under six months old. & \dAcc\ single points & --\\
+\Group{5}{CI: the builders and their job VMs}
+\textbf{Four builders} & Two 2013 all-in-ones serve the gates and the small jobs and are asked first; a 2014 laptop and a 2014 desktop serve small jobs only (the desktop sleeps when idle and the always-on Mac wakes it). One job VM at a time each. Every pull-request job runs at home since 2026-11-12; jobs that hold a key run on hosted runners only, and a check enforces that. &
+\textcolor{push}{\textbf{push}}: playbooks from the operator workstation. & \stProven[2026-11-12] every PR job at home;\ \stBuilt\ the wake-up & One more small-job laptop \stPlanned.\\
+\textbf{Job VM isolation} & An allow-list proxy and an allow-list DNS are the only ways out; no route to the home network. & \textcolor{push}{\textbf{push}}: the VM templates. & \stProven[2026-11-09] broken on purpose, on the earlier host OS only & A re-test on today's hosts.\\
+\textbf{Caches} & An image mirror and a Java package cache on the two gate hosts since 2026-12-11, after a public registry's pull limit stopped two gates. CI only, not the cluster. & \textcolor{push}{\textbf{push}}. & \stBuilt\ applied, records owed & Whether they end the build failures.\\
+\Group{5}{Beside the cluster}
+\textbf{The always-on Mac} & The backup store (copy 1 of the database backups; the second copy of the rover release files); the local model and the model router; the read-only operations agent; seven daily live guards; the runner alert and the wake-up; the camera recorder (out of scope). &
+\textcolor{push}{\textbf{push}}: the agent, the model, the guards and the alert scripts (allowed until 2027-03-31). \textcolor{hand}{\textbf{by hand}}: the backup store, its container VM, the recorder. & \stProven[2026-11-10/15] restores;\ \stLive\ agent (read only), guards;\ \stProven[2026-12-14] missed-run alarm & Key-only SSH owed.\\
+\textbf{The operator workstation} & Every play and every cluster command runs from here. & \textcolor{hand}{\textbf{by hand}} (a written exception); only its VPN watchdog from git. & \stBuilt & A single seat; a register row.\\
+\textbf{The owner's laptop} & The mobile operator seat. & \textcolor{hand}{\textbf{by hand}}; only its VPN watchdog from git. & \stBuilt & --\\
+\textbf{The house NAS} & Pulls copy 2 of the database backups every hour with a read-only key. Also holds an older V1.0 share. & \textcolor{push}{\textbf{push}}: only the pull script. \textcolor{hand}{\textbf{by hand}}: shares, schedule. & \stBuilt;\ \stProven[2026-11-24] Warn restored from it & \stGap\ the older share.\\
+\textbf{A second NAS, elsewhere} & Not in the backup chain yet. & \textcolor{hand}{\textbf{not managed}}. & \stPlanned\ copy 3 through it & Copy 3, encrypted.\\
+\textbf{The embedded build host} & Builds and signs the embedded images (part 9). Its disk filled twice (2026-11-26 and 11-29). & \textcolor{push}{\textbf{push}}: DNS, the cache server, a reboot gate, the scan timer (since 2026-11-26). \textcolor{hand}{\textbf{by hand}}: build folders, hash server. & \stBuilt & A free-space alert; nothing scrapes it; a key restore never tried.\\
+\textbf{The embedded devices} & The rover test rig and a small board: signed A/B updates from the build host. They no longer report to the platform. & \textcolor{hand}{\textbf{not from the platform repository}}. & \stLive\ on the bench & Remove V1.0's heartbeat target: \dDecided.\\
+\end{longtable}}
+
+% ================================================================== 2b. HOW A CHANGE ARRIVES (added 2026-12-14)
+\Part{2b}{How a change arrives: trunk, tiers, Renovate and flags}{Every change is a pull request, merged to main, published as one signed artifact and pulled by Flux. We work trunk-based: small changes merge to main often, and main must stay safe to ship.
+On 2026-12-10 the owner chose trunk with a promotion gate, together with four merge-risk tiers (decided 2026-12-08). Both are decided; most of it is not built.}
+{\small
+\begin{longtable}{@{}L{6.4cm}L{17.6cm}L{13.2cm}@{}}
+\textbf{Step} & \textbf{What it means} & \textbf{State, 2026-12-14}\\\hline
+\endhead
+\Group{3}{Before the merge}
+Every rule check, the app's tests, the image build with a vulnerability scan, the manifest render & To be required on every pull request, and never loosened. & \stLive\ as checks; \texttt{ci-gate} the third required check since 2026-12-10; making the others required \stPlanned.\\
+The touched area's kind gate & Only the gate for the area a pull request touches: an app change runs that app's gate. & \stLive\ for the location app since 2026-12-10 (it caught a real geofence bug that day); the rest \stPlanned.\\
+Four risk tiers & T0 text, T1 CI-only tools and app source: green checks. T2 the live site, hosts, gates and rules: the owner's go. T3 data, exposure, signing: the owner's go, a rehearsal of this exact tree, a backup under a day old and a written rollback. Computed from the base commit's tier file, so a pull request cannot lower its own tier. & \dDecided\ 2026-12-08;\ \stPlanned\ the tier file and its check.\\
+\Group{3}{After the merge}
+The full set of gates on the newest main commit & Only the newest commit is tested, so a burst of merges costs one run. & \stPlanned; the home controller accepts main-branch runs since 2026-12-11, none routed home yet.\\
+The promotion gate & The live site moves only to a main commit on which every gate is green; a red main keeps it on the last good commit, with an alert. & \stPlanned; it must exist before any gate leaves the pull-request path.\\
+The thin merge train & Merges green pull requests in one pass, rebases only on a real conflict. & \stPlanned; today a serial script that waits for \texttt{ci-gate}.\\
+Image pins & A pin of an image of ours may not age without notice. & \stLive\ 2026-12-10: a warning at 24 hours, a failure at 48.\\
+\Group{3}{Dependencies and flags}
+Renovate & A 3-day cooldown, 14 days for a major and for security tools. Patches and digests merge themselves once every check is green (the owner's choice of 2026-11-27); everything else waits for the owner's tick. At most 3 open pull requests, 2 an hour; rebases only on a conflict. & \stLive; the first self-merge on 2026-12-08, an app patch; no platform pin has merged by itself yet.\\
+Feature flags & Unfinished work merged early and switched off. The open standard OpenFeature as the interface, one candidate among several; it waits until an app sends usage events and a product question needs a flag. & \stPlanned, no tool picked; to be confirmed in February 2027. Today an app can be merged and tested without being listed on the live site (the location app is).\\
+Measuring it & DORA's four keys, before and after. & \stPlanned; the speeds of 2026-12-10 are estimates.\\
+\end{longtable}}
+
+% ================================================================== 2c. THE APPS (added 2026-12-14)
+\Part{2c}{The apps, and the web page beside the Flutter apps}{The apps are the load the platform proves itself against. None is a product: none is in an app store, the Android builds are debug-signed, registration is closed.}
+{\small
+\begin{longtable}{@{}L{5.0cm}L{20.4cm}L{11.8cm}@{}}
+\textbf{App} & \textbf{What it is} & \textbf{State, 2026-12-14}\\\hline
+\endhead
+\textbf{Warn} (backend) & Road hazards people report. A Java and Spring Boot service, 2 to 4 replicas, on a three-instance database with a quorum rule for failover. Signs in through the platform's login service. & \stLive\ at home;\ \stProven[2026-11-25] answered every request in a power-off drill.\\
+\textbf{Warn} (Flutter client) & Android and iOS. & \stBuilt; one sign-in on 2026-11-16 (the owner's word only); no release path.\\
+\textbf{Warn web page} & A page in the browser beside the Flutter apps: React and TypeScript compiled into Warn's own image (same origin, no new service); the server signs in and the browser keeps only a session cookie; an open ``nearby'' view with positions snapped to a 100 m grid. & \dDecided\ 2026-12-06,\ \stPlanned; the code waits for the location app's first slice.\\
+\textbf{The pipe view} & A read-only page of the CI line: train order, what is not scheduled, a Now tab, cell times, failure reasons. The first timed ``app in a day'': 6 h 24 min to live. & \stLive\ at home since 2026-12-01.\\
+\textbf{Loc8} & Location sharing in small invite-only groups. Since 2026-12-13 it opens on a map with your own dot, drawn from the phone's GPS; groups start from ``Share with someone'', and only then are positions sent, to that group. Positions are kept 7 days. & \stBuilt; core merged 2026-12-10, its own gate green and holding its merges; used by the owner on a test cluster, not at home.\\
+\textbf{Talk} & A messenger with groups and live events; an end-to-end encryption design on the open MLS standard. & \stPlanned: a design, no code in V2.0.\\
+\end{longtable}}
+
+% ================================================================== 2d. SECURITY AND THE SUPPLY CHAIN (added 2026-12-14)
+\Part{2d}{Security and the supply chain, end to end}{From a commit to the running pod and the public listing, read 2026-12-13. Part 7 holds the older, longer table of every check; where they disagree, this page is newer.}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sc/.style={draw=multi, fill=multifill, rounded corners=3pt, text width=5.6cm, minimum height=3.3cm, align=left, inner sep=5pt, anchor=north west, font=\footnotesize, line width=0.9pt},
+  sb/.style={sc, draw=builtc, fill=builtc!10},
+  ar/.style={-{Stealth[length=3mm]}, line width=1.1pt, draw=pull}]
+\node[sc] (a) at (0,0) {\textbf{1 Source}\\ A secret scan of the whole history on every pull request; linters and an IaC scan, each with a self-test; encrypted secrets only (a plaintext guard).};
+\node[sc] (b) at (6.6,0) {\textbf{2 Dependencies}\\ Renovate: 3-day cooldown, patches and digests merge on green, the rest on the owner's tick; its dashboard lists unresolved known vulnerabilities.};
+\node[sc] (c) at (13.2,0) {\textbf{3 Scan before push}\\ Syft makes the SBOM, Grype (the CVE engine) matches it. Fails on a fixed High or Critical not in the triage file, or any finding on the known-exploited list. Self-tests plant an old base image and a famous flaw.};
+\node[sc] (d) at (19.8,0) {\textbf{4 Sign and attest}\\ Six images of ours signed by digest with a key only main can use; SLSA provenance and an SBOM attestation each; a verify step must refuse a control key.};
+\node[sc] (e) at (26.4,0) {\textbf{5 Delivery artifact}\\ Signed by digest since 2026-12-08; Flux on the home site checks the signature before it applies anything since 2026-12-13. Whoever can merge to main decides what is signed.};
+\node[sc] (f) at (33.0,0) {\textbf{6 Admission}\\ Our images must carry the CI signature (Deny, proven on the real site 2026-11-20); vendor images must be on a pinned list (Deny); a baseline pod policy (Deny).};
+\node[sc] (g) at (0,-4.2) {\textbf{7 Rescan, daily}\\ Every pinned image of ours: signature, provenance and SBOM attestation checked, then rescanned with that day's database. Red on 2026-12-06, green the next day after a fix.};
+\node[sc] (h) at (6.6,-4.2) {\textbf{8 Rescan, weekly}\\ Every running pod's image, with a canary that must be found. A failed run alerts the chat channel. Vendor findings go into a digest ranked by exploit likelihood (EPSS).};
+\node[sc] (i) at (13.2,-4.2) {\textbf{9 Listings}\\ A triage file in git: each accepted finding has an expiry of at most 90 days, and a check fails an expired one. One record line per weekly scan; step summaries; Renovate's dashboard.};
+\node[sc] (j) at (19.8,-4.2) {\textbf{10 For customers}\\ Numbered security notices and known issues on the Customers' corner, each with a locked public issue (since 2026-12-07).};
+\node[sb] (k) at (26.4,-4.2) {\textbf{Report only}\\ Vendor signatures (a keyless check for four vendors that sign), a registry list and required limits. Most vendors do not sign: the digest is the only trust.};
+\node[sc, draw=plan, dashed, fill=white] (l) at (33.0,-4.2) {\textbf{Not built}\\ Host and kernel scans, OS patching and reboots, a CIS benchmark run, runtime detection, an SBOM store, a scan of vendor bumps in pull requests, post-quantum keys. No tracker, by choice.};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f,g/h,h/i,i/j}{\draw[ar] (\u.east) -- (\v.west);}
+\draw[ar] (f.south) -- ++(0,-0.35) -| (g.north);
+\end{tikzpicture}
+\end{center}
+\textbf{What the chain does not prove.} That a signature from another key is refused on the real site, or a wrongly signed artifact (only the good case was seen there); that vendor bytes are the vendor's; anything about the hosts' own packages. A zero from the scanner means ``nothing it could match'', not ``nothing there''. A scanner match is a hypothesis: whether the flaw can be reached in this image is not checked.
+
+% ================================================================== 2e. LOGINS, KEYS, PULL AND PUSH (added 2026-12-14)
+\Part{2e}{Logins, keys, and pull against push}{The host hardening has three parts: no interactive login on the nodes, keys only, and every change by pull. The first two were decided by the owner on 2026-12-12 and accepted as a decision record on 2026-12-13; nothing of them is built.}
+{\small
+\begin{longtable}{@{}L{7.0cm}L{19.0cm}L{11.2cm}@{}}
+\textbf{Part} & \textbf{What it means} & \textbf{State, 2026-12-14}\\\hline
+\endhead
+Today & Node access rests on a single owner key, with more reach than the decision allows, and logins raise no alert. & \stGap\ being worked on.\\
+No interactive login on the six nodes & Nobody gets a shell on a node in normal work; changes arrive by playbook or by Flux. & \dDecided,\ \stPlanned\\
+An Ansible key & No terminal, no forwarding, bound to the play machine. Still root-equivalent, and said so. & \dDecided,\ \stPlanned\\
+One emergency key & Kept offline. & \dDecided,\ \stPlanned\\
+Every login reaches the chat channel & Critical for the emergency key, an unknown key or a password login; one grouped warning per play run; a warning when the login counter goes silent. Its first step, the login alert, may come first. & \dDecided,\ \stPlanned\\
+Scope & The six cluster nodes. The CI builders may follow; the Macs are out of scope. The edge, the referee and the always-on Mac first get key-only SSH, and the edge is the first to follow the decision after that. & \stPlanned\\
+Rejected: an API-only node OS & No shell at all is attractive, but its configuration is pushed to the node (against the pull rule), it means leaving K3s and running two operating systems, and debugging goes only through its API. An image-based A/B OS that keeps K3s stays a later option. & \dDecided\\
+\Group{3}{Pull against push}
+The cluster & Flux pulls one signed artifact and checks its signature before it applies anything. & \stLive\\
+The hosts & Pushed by playbook from the operator workstation; every push path is on a closed list in git, and a check fails on any play or script not on it. The owner's rule: never replace anything pull, and push only trivial things. Host pushes are allowed until 2027-03-31; the edge and the referee are reviewed on 2027-01-31. & \stLive\ the check\\
+A pull timer on each host & Each host pulls its own configuration from git; it needs a deploy key and a per-host identity. & \dDecided,\ \stPlanned\\
+\end{longtable}}
 
 % ================================================================== 3. WHERE IT IS GOING
 \Part{3}{Where it is going: the intended end state}{The same stack, drawn from the decisions and the plan. Fill = copies at the end. Outline: solid built, dashed planned (or only proposed, tagged so), dotted wanted.
@@ -358,10 +485,11 @@ The tag in each box gives its status. Orange boxes stay single at the end, or ar
   \ds{\textbf{git main}: the only way in; every change a pull request.}\\
   \ds{\textbf{On main}: GitHub-hosted runners build, push and sign (the key only there).}\\
   \ds{\textbf{GHCR \X1}: accepted until a mirror serves the cluster} \tP{PLANNED}\\
+  \ds{\textbf{Site artifact}: signed (12-08), checked by Flux before apply (12-13)}\\
   \ds{\textbf{Delivery hardening}: further steps} \tO{OPEN}\\
-  \ds{\textbf{Renovate}: configured; update automation} \tO{KNOWN GAP}};
+  \ds{\textbf{Renovate}: live; patches and digests merge on green (12-08)}};
 \node[box, text width=12.0cm, minimum height=2.6cm, align=left, anchor=north west] (ci) at (26.9,20.6) {%
-  {\normalsize\bfseries Home CI}\ \ds{three hosts (one for small jobs only); a fresh VM per job}\\[1pt]
+  {\normalsize\bfseries Home CI}\ \ds{four hosts since 12-10 (two for small jobs only); a fresh VM per job}\\[1pt]
   \ds{only the private repository's own PR checks; they push nothing.}\\
   \ds{(1) the waits fix: merged 2026-11-21, not yet applied to the hosts; (2) measure a small job;}\\
   \ds{(3) a second small-job slot per gate host; (4) a recorded standby takeover.}\enspace \tP{PLANNED}};
@@ -485,7 +613,7 @@ No certificate changes while its node is out; it is rescheduled about 5 minutes 
 The autoscaler holds its count, no new volumes, traces dropped. kube-state-metrics down blinds several alerts; a node-down alert still fires. &
 \stBuilt\ 1/1 each. & Not decided. & \stNone\\
 \textbf{Storage}: every volume is local-path, on one node's disk & \dNoRow\ (a design choice) &
-Ceph deferred: loop files on these laptops, a day of its own, and a trim incident on the old cluster. A drained node leaves a database at two of three. &
+Ceph deferred: loop files on these laptops, a day of its own, and a trim incident on V1.0's cluster. A drained node leaves a database at two of three. &
 \stBuilt\ every volume local-path. & \stWanted\ Rook-Ceph back, a design record first. & \stNone\\
 \Group{6}{Delivery and supply chain}
 \textbf{Delivery}: Flux, one source- and one kustomize-controller, pulling one artifact from GHCR & \dOpen &
@@ -533,7 +661,7 @@ While down: no failover, switchover or backup for any database. Owner question: 
 \stBuilt\ 2/2 on two nodes. & \stPlanned\ drill 4: the leaders' server off plus a primary kill. &
 \stDrill[2026-11-17] both operator pods killed with the warn primary: writes back in 27.6 s, no write lost.\\
 \textbf{Backup plugin} \X2; the operator waits for it during a failover; it carries the WAL archive & \dOpen &
-On the old platform it froze failover for every database; login was down 26 minutes. While down, WAL piles up on the database volume. &
+On V1.0 it froze failover for every database; login was down 26 minutes. While down, WAL piles up on the database volume. &
 \stBuilt\ 2/2. Flaw: with both pods down, failover waits about 13.5 s for a new plugin pod instead of about 3 s. &
 \stPlanned\ fix the extra seconds, then drill 4. &
 \stFailed[2026-11-17] both pods + primary: 35.2 s and 34.9 s against 30 s (no write lost).\ \stDrill[2026-11-17] one pod + primary: 26.0 s.\\
@@ -575,9 +703,9 @@ Git is the only way in, so everything that changes the platform hangs on them. &
 \stGap & \stGap\ protecting the accounts that can merge; a register row. & \stNone\\
 \textbf{The edge machine} (the entrance's identity) & \dNoRow\ (inside the public entrance) &
 No copy. & No public path is open yet. & The entrance opens only after the edge machine and outside testing meet the platform's bar. & \stNone\\
-\textbf{Builders}: three CI hosts, one of them for small jobs only & \dNoRow &
+\textbf{Builders}: three CI hosts on 2026-11-21, one of them for small jobs only; four since 2026-12-10, two for small jobs only & \dNoRow &
 Only the private repository's own pull requests; main's images build on GitHub-hosted runners. All down: pull requests wait. &
-\stBuilt\ three hosts take jobs (one small jobs only). & \stPlanned\ a recorded standby takeover; the job-pickup fix (merged 2026-11-21, not yet applied to the hosts). & \stProven[2026-11-10] liveness alert, against the old cluster only; not proven since.\\
+\stBuilt\ three hosts take jobs (one small jobs only). & \stPlanned\ a recorded standby takeover; the job-pickup fix (merged 2026-11-21, not yet applied to the hosts). & \stProven[2026-11-10] liveness alert, against V1.0's cluster only; not proven since.\\
 \textbf{One Slack channel} as the alert sink & \dNoRow &
 Since 2026-11-16 the off-site dead-man's switch reports a silent house. &
 \stBuilt\ Slack + an off-site heartbeat service. & No pager, by choice. & \stProven[2026-11-16] test alert and heartbeat silence.\\
@@ -664,7 +792,7 @@ Moves after about 5 min on a node loss; otherwise re-run the bootstrap's first s
 Two replicas or accept one.\\
 \textbf{A disk fills up} (node, database volume, Loki, CI host) &
 Depends. If archiving fails, WAL piles up until writes stop. &
-Not known for this site. Old platform: all writes blocked, login and two apps down. &
+Not known for this site. V1.0: all writes blocked, login and two apps down. &
 By hand; no runbook. ``Never force-delete a stateful pod on a full disk.'' &
 \stNotProven &
 \stGap\ disk and archive alerting. The full-disk case in simulation.\\
@@ -791,7 +919,7 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 {With no date the cutover can drift; quarter-end scoring is the only deadline, and no quarter has started.}
 \Dec{GitHub is the source of truth; pull requests only}{\stProven\ for the path: 76 of the first 77 commits went through a pull request}
 {Git is the only way a change reaches the platform. main is protected: required checks, up to date, squash only, no force push, administrators bound. Branch protection and environments are the owner's.}
-{``If this site vanished tonight, would git alone bring this back?'' The old platform had fixes that lived only on the cluster, a stale-checkout deploy that rolled the cluster back for two days, and branch protection decided but never enforced.}
+{``If this site vanished tonight, would git alone bring this back?'' V1.0 had fixes that lived only on the cluster, a stale-checkout deploy that rolled the cluster back for two days, and branch protection decided but never enforced.}
 {Hand changes by console, kubectl edit or a laptop play; UIs that write.}
 {A bad merge goes live; the checks are the gate.}
 \Dec{Merge approval: the owner for important changes, a reviewer for the rest}{\stOpen\ proposed; not built.\ \stGap\ protecting the accounts that can merge}
@@ -823,7 +951,7 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 \DGroup{The cluster}
 \Dec{K3s as the distribution}{\stProven[2026-11-18] install and one minor upgrade (partial: one gap no gate caught)}
 {K3s on all six nodes. Every flag in config files, never on the command line. Secrets encrypted at rest. ServiceLB and the bundled Traefik off.}
-{``Conformant, light enough for our weakest node.'' Flags in files because the installer dropped one on an upgrade of the old platform. ServiceLB once broke the nodes' own DNS.}
+{``Conformant, light enough for our weakest node.'' Flags in files because the installer dropped one on an upgrade of V1.0. ServiceLB once broke the nodes' own DNS.}
 {k0s and RKE2 were candidates; no written comparison.}
 {Upgrades are by hand today (git lagged the nodes by two hours).}
 \Dec{Three servers and three agents on old machines}{\stBuilt\ no server power-off, quorum loss or holder-off test yet}
@@ -832,9 +960,9 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 {A single server; servers on the laptops; buying machines.}
 {A noisy tenant can starve etcd (quotas are the only guard). One server's disk is wearing.}
 \Dec{The old cluster torn down first; Ubuntu LTS everywhere}{\stBuilt\ teardown done 2026-11-10; the reason for Ubuntu is not recorded (proposed)}
-{The owner judged the old cluster a test with throwaway data; it was torn down in one day and the six machines rebuilt. All nodes and runner hosts run Ubuntu LTS from an installer stick built from git.}
+{The owner judged V1.0's cluster a test with throwaway data; it was torn down in one day and the six machines rebuilt. All nodes and runner hosts run Ubuntu LTS from an installer stick built from git.}
 {The site needed those machines. While no live data exists, learning goes before production.}
-{Keeping the old cluster until the gates pass; Debian; an immutable OS (never evaluated).}
+{Keeping V1.0's cluster until the gates pass; Debian; an immutable OS (never evaluated).}
 {No fall-back cluster: a rebuild takes about 4.5 hours. One OS family: one fault hits every machine.}
 \Dec{Hosts: Ansible, each host pulling its own config}{\stPlanned\ pull; the plays proven at the bring-up}
 {Ansible with the inventory as the truth. Decided: each host pulls its own config on a timer. Throwaway VMs rehearse the host layer.}
@@ -860,7 +988,7 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 {One more part on every server; the move is untested on this network.}
 \Dec{Traefik as the ingress}{\stDrill\ pod kill passed;\ \stFailed[in simulation] drill 3}
 {Traefik \X2, budget 1, plain Ingress objects; reachable on the house network only for now. Encryption in transit is a known gap being worked on.}
-{``The old platform used Traefik, K3s bundles it, and that is the whole record.''}
+{``V1.0 used Traefik, K3s bundles it, and that is the whole record.''}
 {Contour and Envoy Gateway: never compared.}
 {In the simulated drill 3 about half of new connections failed until NotReady.}
 \Dec{Names and HTTPS: house names, a public second resolver, a tunnel}{\stProven[2026-11-11] the house wildcard name;\ \stPlanned\ the rest}
@@ -887,7 +1015,7 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 {A login in progress is lost with its pod. Realm drift by hand edits.}
 \Dec{Storage: local-path; Rook-Ceph wanted back}{\stBuilt\ local-path;\ \stWanted\ Rook-Ceph}
 {local-path is the one storage class. Database durability rests on three instances plus backups.}
-{Ceph needs loop files on these laptops and a day of its own, and cost the old cluster a trim incident.}
+{Ceph needs loop files on these laptops and a day of its own, and cost V1.0's cluster a trim incident.}
 {Rook-Ceph now (deferred, not rejected); Longhorn, OpenEBS (not compared).}
 {Nothing else stateful survives a node loss; a drained node leaves a database at two of three. No design record or plan item for Ceph yet.}
 \Dec{Backups: Garage outside the cluster, three copies}{\stProven[2026-11-10/15] restores from copy 1;\ \stBuilt\ copy 2;\ \stPlanned\ copy 3}
@@ -919,7 +1047,7 @@ Many design records are still ``proposed, in use''; a decision register holds ev
 {A break-out test is planned; known gaps are being worked on.}
 \Dec{Usage telemetry in the apps we write}{\stOpen\ proposed (2026-11-08); not built}
 {The backend records usage events and the experiment variant each user saw, keyed by a pseudonymous id, on by default and named in the privacy policy. The client sends its own events only after the user opts in. No advertising ids, no third-party analytics or tracking code.}
-{Usage questions and A/B tests could not be answered on the old platform. Pseudonymous data is still personal data, and reading from a device for analytics needs consent first.}
+{Usage questions and A/B tests could not be answered on V1.0. Pseudonymous data is still personal data, and reading from a device for analytics needs consent first.}
 {Third-party analytics; advertising identifiers; client events on by default.}
 {No app we write may claim ``no analytics''. Client figures are a sample of those who opted in.}
 
@@ -1077,7 +1205,7 @@ The picture follows a change from a pull request to the running cluster, then th
   \C{cP}{\textbf{K3s upgrade play}: once, 2026-11-18}
   \C{cPl}{K3s by Plan via Flux}
   \C{cX}{\textbf{OS patching}, safe reboots}
-  \C{cX}{\textbf{Renovate}: update automation}
+  \C{cP}{\textbf{Renovate}: live since 12-08}
   \C{cB}{\textbf{Drift guard}: one live run}
   \C{cD}{\textbf{Pod kills and drains}: 2026-11-16/17}
   \C{cF}{\textbf{Power-offs}: drill 1 pass, drill 2 fail}
@@ -1125,7 +1253,7 @@ The picture follows a change from a pull request to the running cluster, then th
 \textbf{oasdiff} & Breaking-change gate on warn's API contract against main: a removed operation or property, a narrowed type, a new required parameter fail. & \wPC\ \wPR & \gMerge & \stProven[2026-11-21] the self-test plants four faults. & Sees only what the contract file shows.\\
 \textbf{Contract check, Schemathesis} & Every app has a contract and every operation says who may call it; the test-cluster gate fuzzes the live warn app against its contract. & \wPC; \wKind\ in the gate & \gMerge & \stProven[2026-11-21]. & None stated.\\
 \textbf{Generated Dart client check} & Fails when the contract, the generator or its options changed without a regeneration, or a generated file was edited by hand. & \wPC\ \wPR & \gMerge & \stBuilt\ merged 2026-11-21. & Its first red on a real contract change.\\
-\textbf{Pact} & Consumer-driven contracts with a broker, designed on paper. & \wNone & -- & \stLater\ ``oasdiff now, Pact later''; never built on the old platform either. & Its trigger: a client released apart from the platform's repository.\\
+\textbf{Pact} & Consumer-driven contracts with a broker, designed on paper. & \wNone & -- & \stLater\ ``oasdiff now, Pact later''; never built on V1.0 either. & Its trigger: a client released apart from the platform's repository.\\
 \textbf{Test-cluster gate} & A throwaway kind site from the pull request: hand edits reverted, planted pods refused, own key admitted and a stranger's refused; sign-in, a trace with its SQL, the fuzz, a rolling update losing no request; backup, destroy, restore, timed. & \wPR\ (two of the CI hosts; median 36.8 min) & \gMerge & \stProven[2026-11-21]. & The event-stream gate stays advisory; the test cluster has no ingress, so the public path is not covered.\\
 \textbf{k6 load test} & Thresholds in git; a compare script checks p95, p99 and errors against a baseline. & \wKind\ \wHand; the compare self-test \wPR & self-test \gMerge; the load test \gNone & \stSim[2026-11-11] partial record.\ \stPlanned\ against warn at home. & Waits on the 28-day retention.\\
 \Group{6}{The image supply chain (the app's own image, warn)}
@@ -1135,9 +1263,9 @@ The picture follows a change from a pull request to the running cluster, then th
 \textbf{SBOM binding and attestation} & Shows the SBOM's packages sit in the layers of the image the registry holds at that digest; cosign then attests the SBOM beside the signature. & \wMain & \gPush\ (main fails, nothing signed) & \stProven[2026-11-20] 278 packages in 4 of the image's 8 layers. & An SBOM store and a nightly re-match (planned).\\
 \textbf{cosign signing and provenance} & Signs the warn image by digest with the key only main can use; attests SLSA provenance and the SBOM; a verify step checks it, and another key must be refused. & \wMain & \gPush\ (an empty key or a failed verify fails main) &
 \stProven[2026-11-20]; green on every warn change since 2026-11-12. & Only the app's own images are signed; vendor images are pinned by digest.\\
-\textbf{Site artifact (publish)} & Builds the Flux OCI artifact from main, after the render and plaintext guards. & \wMain & \gPub\ on the guards & \stProven\ on every merge. & \stGap\ further delivery hardening.\\
-\textbf{Trivy} & Old platform: a nightly host-scan DaemonSet and SBOM CronJobs. In the new platform it lost a spike to Syft and Grype; its release tags were hijacked in March 2026. & \wNone\ in V2.0 & -- & \stOld & Its jobs moved to build time; a host-scan successor is planned.\\
-\textbf{Dependency-Track} & Old platform: SBOMs re-derived nightly and re-analysed daily. Tried in the new platform: a 2.3 GB JVM, 24 Highs nobody could act on, and it missed the real one. & \wNone\ in V2.0 & -- & \stOld\ the trial's verdict was ``leave''. & Its job: Syft, Grype and the triage file at build time; the re-check of running images below. Findings triage stays open.\\
+\textbf{Site artifact (publish)} & Builds the Flux OCI artifact from main, after the render and plaintext guards; signs it by digest since 2026-12-08, and Flux on the home site checks that signature before it applies anything since 2026-12-13. & \wMain; check \wCl & \gPub\ on the guards & \stProven\ on every merge;\ \stLive[2026-12-13] the check. A refused bad signature is shown on a test cluster only. & \stGap\ further delivery hardening.\\
+\textbf{Trivy} & V1.0: a nightly host-scan DaemonSet and SBOM CronJobs. In V2.0 it lost a spike to Syft and Grype; its release tags were hijacked in March 2026. & \wNone\ in V2.0 & -- & \stOld & Its jobs moved to build time; a host-scan successor is planned.\\
+\textbf{Dependency-Track} & V1.0: SBOMs re-derived nightly and re-analysed daily. Tried in V2.0: a 2.3 GB JVM, 24 Highs nobody could act on, and it missed the real one. & \wNone\ in V2.0 & -- & \stOld\ the trial's verdict was ``leave''. & Its job: Syft, Grype and the triage file at build time; the re-check of running images below. Findings triage stays open.\\
 \textbf{Scan of running images} & Lists every pod's image digest, then Syft, Grype and the triage gate; fails on a short list, a missed canary or an unscanned image (it raises an alert). Planned: weekly, then a nightly re-match of stored SBOMs once an SBOM store exists. & \wCl\ (a CronJob) & \gRep\ (the alert) &
 \stBuilt\ self-test and a test-cluster run (2026-11-11); being switched on. & \stGap\\
 \Group{6}{The cluster's door and walls}
@@ -1160,23 +1288,23 @@ The picture follows a change from a pull request to the running cluster, then th
 \textbf{Logs} & An OpenTelemetry log agent on every node collects container and audit logs into Loki; a replay hook proves rules fire on real lines. & \wCl; replay \wPR & hook \gMerge; runtime \gRep & \stBuilt\ logs from every node (2026-11-15).\ \stSim[2026-11-19] Loki outage: no line lost. & Keeping logs in more than one copy (planned); a live log-alert test.\\
 \textbf{Traces} & The OTel gateway collector to Tempo (24 h); dropped-span alerts; a hook reads a span back by id, also after a Tempo restart. & \wCl; hook \wPR & \gMerge\ (hook, test-cluster gate) & \stBuilt\ live; the trace-to-log link and a live restart are not recorded. & Tempo's memory; the AI host's way in.\\
 \textbf{Dashboards} & 7 Grafana dashboards as code; a hook checks titles, units, the data source and the wiring. & \wCl; hook \wPR & \gMerge & \stBuilt\ live; Grafana's own state is not persisted. & Grafana persistence.\\
-\textbf{Runner liveness alert} & A script on the backup host, every 2 minutes, probes each runner host and posts to Alertmanager. & \wHost; self-tests \wPR & \gRep & \stBuilt\ proven 2026-11-10 against the old cluster only. & \stGap\ every failure reaching a person.\\
+\textbf{Runner liveness alert} & A script on the backup host, every 2 minutes, probes each runner host and posts to Alertmanager. & \wHost; self-tests \wPR & \gRep & \stBuilt\ proven 2026-11-10 against V1.0's cluster only. & \stGap\ every failure reaching a person.\\
 \textbf{Scheduled-workflow check} & Fails when a scheduled workflow's last run failed or its schedule stopped or never fired; a known red is muted until a date. & \wSched\ daily & \gRep & \stProven[2026-11-21]. & \stGap\ every red run reaching a person.\\
 \textbf{Deadlines and end of support} & Deadlines inside their lead time; eight products against endoflife.date with 60 days' lead; proposed design records older than 14 days; archived or silent upstreams. & hooks \wPR; schedules \wSched\ weekly & hooks \gMerge; schedules \gRep &
 \stProven[2026-11-16] went red on the admission controller's old minor and green after the upgrade. & \stGap\ every red run reaching a person.\\
 \textbf{Drift guard} & Reads the live cluster: live-only objects, Flux orphans, Helm releases off their pinned chart, stale allow-list entries; can raise an alert. & self-test \wPR; the live run \wHand & hooks \gMerge; the live run \gNone & \stBuilt\ one live run, no drift (2026-11-14). & \stGap\\
 \Group{6}{Keeping current: patching, upgrades and versions}
-\textbf{OS patching} & Old platform: security updates installed daily, the reboot flag written and patch age measured. The new host baseline requires the same, for every host. & \wHost & -- & \stGap\ keeping hosts current is being worked on.\ \stOld\ as a measured job. & --\\
-\textbf{kured} & Safe reboots after kernel updates: one node at a time, storage healthy first, an alert if it stops acting. & -- & -- & \stGap\ being worked on.\ \stOld & The settings that cost the old platform a month are written down.\\
+\textbf{OS patching} & V1.0: security updates installed daily, the reboot flag written and patch age measured. The new host baseline requires the same, for every host. & \wHost & -- & \stGap\ keeping hosts current is being worked on.\ \stOld\ as a measured job. & --\\
+\textbf{kured} & Safe reboots after kernel updates: one node at a time, storage healthy first, an alert if it stops acting. & -- & -- & \stGap\ being worked on.\ \stOld & The settings that cost V1.0 a month are written down.\\
 \textbf{K3s upgrades} & An Ansible play: one minor at a time, an etcd snapshot first, unforced drains, a health gate between nodes; the target is given by hand, so no merge starts one. The end-of-support check warns 60 days ahead. & \wHost\ \wHand\ from the operator seat; the guard hook \wPR & hook \gMerge; the play refuses on a failed gate &
 \stProven[2026-11-18] six nodes moved one minor in 11.5 min (then one gap no gate caught). & By Plan through Flux (proposed); the play's check mode times out.\\
 \textbf{Renovate} & Reads version markers in the repository (charts, digests, scanners); a 3-day cooldown, 14 days and no automerge for security tools; a hook checks every marker is read. & config in the repository; hook \wPR & hook \gMerge; Renovate only proposes &
-\stBuilt\ configured.\ \stGap\ update automation is being worked on. & Operators, Flux and automerge rules.\\
+\stBuilt\ configured.\ \stGap\ update automation is being worked on. & Operators, Flux and automerge rules. \emph{Update 2026-12-14:} live; patches and digests merge themselves on green since 2026-11-27 (first on 2026-12-08), the rest waits for the owner's tick.\\
 \Group{6}{Breaking it on purpose: drills, chaos, backups and restores}
 \textbf{Pod-kill and failover drills} & Pod deletes, drains and switchovers on the live site under probes: warn, Keycloak, Traefik, CoreDNS, Kyverno, poolers, primaries, standbys, the operator and the plugin. & \wHand\ on the live site & \gNone\ (evidence) & \stDrill[2026-11-16/17] 17 records, 15 pass; the warn primary kill failed (48.6 s) and passed again after the pooler fix;\ \stFailed\ both plugin pods, 35.2 s against 30 s. & The plugin's extra seconds; the 27.9 s margin.\\
 \textbf{Power-off drills} & The owner powers off a real node by a run sheet; a probe measures. & \wHand\ on the live site & \gNone; a live drill only after it passes in simulation & \stProven[2026-11-19] drill 1.\ \stFailed[2026-11-19] drill 2 (the old DNS design). & Restart from drill 1 after the DNS change; drills 4--7.\\
 \textbf{Simulations} & A home-shaped simulated cluster (k3d: 3 servers, 3 agents, on the operator seat) rehearses each power-off drill first; the drill-3 figures come from it. & \wSim\ on the operator seat; not in CI & \gNone & \stSim[2026-11-20] drills 1 and 2 pass.\ \stFailed[in simulation] drill 3. & Drills 4--7 and a nightly simulation are not built.\\
-\textbf{Chaos Mesh} & Fault injection, picked after a test-cluster spike: a script installs it and runs experiments. & \wKind\ \wHand; nothing on the live site & \gNone & \stSim\ the spike only.\ \stPlanned\ scheduled injection with a kill switch. The old platform ran two schedules. & The owner approves a schedule.\\
+\textbf{Chaos Mesh} & Fault injection, picked after a test-cluster spike: a script installs it and runs experiments. & \wKind\ \wHand; nothing on the live site & \gNone & \stSim\ the spike only.\ \stPlanned\ scheduled injection with a kill switch. V1.0 ran two schedules. & The owner approves a schedule.\\
 \textbf{Backups} & Nightly base backups (warn, Keycloak) and WAL to Garage, outside the cluster; alerts when a backup is too old or missing. Second copy: the NAS pulls with a read-only key; an off-site copy follows. & \wCl\ \wHost & \gRep &
 \stBuilt\ copies 1 and 2; no restore from the NAS yet.\ \stGap\ backup checks and the schedule of the extra copies. & The off-site copy; a restore from each copy.\\
 \textbf{Restore drills} & A backup, destroy and restore in every test-cluster gate, timed; live restores from Garage by hand. & \wKind\ in \wPR; live \wHand & test cluster \gMerge & \stProven[2026-11-10] warn.\ \stProven[2026-11-15] login, 13 MB in 81 s. & No scheduled restore drill; point-in-time, total-loss and off-site restores.\\
@@ -1193,7 +1321,7 @@ The order is this booklet's reading, not an owner decision. Security gaps are co
 1 & Key custody & A key that cannot be restored is an unproven recovery. & Key custody and a recovery test. & \stGap\\
 2 & etcd snapshots stay on the servers; no scheduled off-node copy & Two servers lost means a reset from the third's last snapshot. The reset was never run. & An off-node copy on a schedule, the schedule written in git (the owner's go); a timed restore on a scratch cluster. & \stOpen\\
 3 & Backup copies and checks & Backups go to stores outside the cluster, with more copies, including off-site, being built; backup checks and the schedule of the extra copies are known gaps being worked on. The window to stopped writes when archiving stops is unmeasured. & The extra copies on a schedule, a restore from each, backup checks; drill 7. & \stGap\\
-4 & No off-site, point-in-time or total-loss restore & Three restores passed: two from copy 1 into a scratch cluster (warn about 60 s, a few MB; login 13 MB in 81 s) and one on the old platform from its NAS copy (2026-11-08). None was off-site, point-in-time or a total loss. & Restore drills with recorded recovery times. & \stPlanned\\
+4 & No off-site, point-in-time or total-loss restore & Three restores passed: two from copy 1 into a scratch cluster (warn about 60 s, a few MB; login 13 MB in 81 s) and one on V1.0 from its NAS copy (2026-11-08). None was off-site, point-in-time or a total loss. & Restore drills with recorded recovery times. & \stPlanned\\
 5 & Logs and traces in more than one copy & Logs, including audit logs, are collected from every node; keeping them in more than one copy is planned. The rule and its fix are only proposed. & Agree the proposal; a design record for Garage across machines or Ceph. & \stProp\\
 \Group{5}{Can stop the apps}
 6 & Drill 3: a node with a Traefik and a pooler replica & In simulation about half of new connections failed for about 45 s, a few more up to 90 s, against targets of 30 s and 10 s. & The owner picks a fix (or new targets), it passes in simulation, then the live drill 3. & \stFailed[in simulation]\\
@@ -1213,5 +1341,35 @@ The order is this booklet's reading, not an owner decision. Security gaps are co
 \Group{5}{Can leave a known weakness in place or unseen (the safety net, section 7)}
 19 & Keeping current, and watching & Keeping hosts and images current, watching for threats at runtime, and making every failure reach a person are known gaps being worked on (patching, update automation, re-scans, benchmarks, runtime and outside testing, alert delivery). & The planned steps, each proven by a test that can fail. & \stGap\\
 \end{longtable}}
+
+% ================================================================== 9. SIDE PROJECTS (added 2026-12-14)
+\Part{9}{The side projects: mower, rover, embedded and printing}{They live in their own repositories. They are learning projects beside the platform; each says how far it uses the platform today, which is not far.}
+{\small
+\begin{longtable}{@{}L{5.2cm}L{20.2cm}L{11.8cm}@{}}
+\textbf{Project} & \textbf{What it is} & \textbf{State, 2026-12-13}\\\hline
+\endhead
+\textbf{The embedded image} & A custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots, with a rollback proven on hardware, a reproducible remote build and a bill of materials. Its tracker and fleet service went with V1.0. The build host is partly managed by playbook since 2026-11-26; the five released update bundles have a second, checksum-checked copy in the platform's object store (2026-12-02). & \stProven\ signed A/B and rollback on the board;\ \stBuilt\ the copy. No secure boot on this board.\\
+\textbf{A second board} & An i.MX8 layer. & Not an example of the platform yet.\\
+\textbf{The mower} & Replaces the brain of old robot mowers with an RTK-GPS pattern-mowing stack. A digital twin runs the real wire protocol and planner nightly on a hosted runner (the last five runs passed). A bench rig drives an 80 cm square on wheel ticks, every corner inside 2 cm (2026-10-26), and draws straight lanes; a gyro was fitted and calibrated on 2026-12-11. & \stLive\ the nightly simulation;\ \stProven\ the rig runs;\ \stPlanned\ turns steered by the gyro, RTK, the mower teardown. Phase 0.\\
+\textbf{The rover platform} & A shared platform for slow ground machines: a north contract for missions and telemetry as JSON messages, and a south serial contract with the microcontroller as the safety authority, implemented in C, Python and Go and pinned to the same reference frames. & \stProven[2026-10-26] boot safety and a persistent journal on the rig. No CI of its own.\\
+\textbf{The video rover} & A camera carrier meant to look like one more camera to the house camera recorder. A Go scaffold tested against an in-process simulator. & \stBuilt\ software only; no hardware.\\
+\textbf{3D printing} & Parts for the rig and the rovers in PLA, with hole sizes learned the hard way; a plate for the gyro is designed in source, not printed. & Much of it on side branches, not on main.\\
+\end{longtable}}
+\textbf{What the platform still lacks for them.} A place for telemetry to arrive and be alerted on, an off-site copy of the release store, a free-space alert for the build host, a tried restore of the signing keys, and a signing path that is the platform's own.
+
+% ================================================================== 10. HISTORY (added 2026-12-14)
+\Part{10}{History: V1.0, kept apart}{V1.0 ran from 2025-12-21 to 2026-11-10 on the same six machines, on Docker Swarm and then K3s, and was torn down in stages after a base backup of every database. V2.0 was built from what it measured and got wrong.}
+{\small
+\begin{longtable}{@{}L{9.0cm}L{28.2cm}@{}}
+\textbf{What V1.0 had} & \textbf{What became of it in V2.0}\\\hline
+\endhead
+257 alerts, 74 mechanisms, 16 power-off proofs & None carried over. Every claim on the new cluster is re-proven or marked not proven.\\
+A daily drift guard, red for eight days and unread & Seven daily live guards since 2026-12-12, each failing guard alerting the chat channel, and a missed-run alarm proven on 2026-12-14.\\
+An operations agent that could act through approved, allowlisted actions & A read-only agent since 2026-11-25; the approved actions were not carried over, because acting through chat approvals conflicts with ``git is the only way''.\\
+A vulnerability tracker that accepted SBOMs, and a host scanner & A tracker was tried in V2.0 and dropped; the scanner lost a spike to Syft and Grype. Findings are listed in a triage file and, for customers, on the Customers' corner.\\
+A nightly SBOM upload for the embedded image that failed for weeks unseen & Retired with the tracker; the lesson: a job whose exit code nobody reads is not a control.\\
+Self-grades (a 3.47 radar, a 2.72 portfolio, a 7-of-13 failure-domain score) & Not counted. The status register is the maturity claim: on 2026-11-26, 3 of 110 rules built and 20 partly built.\\
+\end{longtable}}
+The full V1.0 account (its delivery chain, security chain, reliability record, operations agent, apps, self-grades and embedded delivery) is on the public site's History page, whole and dated. None of it is a claim about the new cluster.
 
 \end{document}

@@ -8,7 +8,7 @@ body_read: 2026-12-14
 description: The apps on the new platform - hazard warnings, location sharing, messaging, a CI line view and a planned web page - what runs, what is built, what is only designed.
 summary:
   - "**Live at home (2026-12-13):** the Warn backend (its latest signed build pinned 2026-12-12) with its login service, and the pipe view, a read-only view of the CI line, since 2026-12-01: the first timed *app in a day*, 6 h 24 min to live."
-  - "**Built, not live:** Loc8 is merged and green on its own kind gate, which holds its merges and caught a real geofence bug on 2026-12-10. Since 2026-12-13 it opens on a map with you on it, from the phone alone; groups start from Share with someone. The owner uses it on a test cluster; it is not on the home site yet."
+  - "**Built, not live:** Loc8 is merged and green on its own kind gate, which holds its merges and caught a real geofence bug on 2026-12-10. Since 2026-12-13 it opens on a map with your own dot, drawn from the phone's GPS with no server in between; groups start from Share with someone, and only then are positions sent, to that group. The owner uses it on a test cluster; it is not on the home site yet."
   - "**Designed, not built:** Talk (groups, repeating events, end-to-end encryption; no code in V2.0), and a web page for Warn (decided 2026-12-06): a compiled web app inside Warn's own image, a server session so the browser holds no token, and a public 'nearby' view with rough positions only. Its code waits for Loc8's first slice."
   - "**What they are not:** a product. None is in an app store, the Android builds are debug-signed, registration is closed. V1.0's apps, screenshots and bugs are on [History](history.html#v10-apps-what-loc8-warn-and-talk-did)."
 ---
@@ -29,8 +29,9 @@ summary:
 
 The apps are the load the platform proves itself against. **Warn** maps road hazards that people report, **Loc8**
 shares location inside small invite-only groups, **Talk** is a messenger with groups and live events, and the **pipe
-view** shows the platform's own CI line. Each mobile app is a Flutter client for Android and iOS with a Spring Boot
-service on the platform; Warn is to get a web page as well. Together they push a slice through every layer: identity,
+view** shows the platform's own CI line. Warn, Loc8 and Talk are phone apps: a Flutter
+client for Android and iOS with a Spring Boot service on the platform (Talk only as a design). The pipe view is already
+a page in the browser, and Warn is to get one too, beside its Flutter apps. Together they push a slice through every layer: identity,
 ingress, database, metrics, a signed image, a client release.
 
 **They are not a product, and this page says so first.** None of them is in an app store, and the Android builds are
@@ -47,7 +48,7 @@ account. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on
 | **Warn client** (Flutter) | **built** | Moved into the new repository on 2026-11-12. The owner's first sign-in through the new login service worked on 2026-11-16 (the owner's word only), and deleting an account was shown live the same day. No CI, release path or store material for it yet |
 | **Pipe view** | **live** at home since 2026-12-01 | A read-only view of the CI line. It was the first timed *app in a day*: 6 h 24 min from start to live; the record is partial, because the owner's first use is recorded in words only. Updated through 2026-12-12: the train order on top, a section for what is not scheduled, a Now tab, cell times and failure reasons |
 | **Loc8 core** | **built**, not live | Merged on 2026-12-10 (five slices in one bundle), with three more slices after it: members, leaving and deleting a group, joining by code with the group owner's approval, trails and your own history (positions are kept 7 days). Its own kind gate is green and holds its merges; it caught a real bug before main (below). Its home files exist, but it is not listed on the home site, so it does not run there. Owed: the owner's walks with the phone, a storage key and bucket, and the go for the site |
-| **Loc8 phone apps** | **built**, debug only | The phone client and the streaming-trial app exist as debug builds, with no release path. The owner runs the client against a throwaway cluster on the operator workstation, over the private network. *Since 2026-12-13 (slice L1):* the app opens on a map, not on a list of groups. Your own dot comes from the phone's GPS while the app is open and is never sent; groups start from a "Share with someone" sheet (make a group, or join with a code). The trial's 30-minute walk on a mobile network is owed |
+| **Loc8 phone apps** | **built**, debug only | The phone client and the streaming-trial app exist as debug builds, with no release path. The owner runs the client against a throwaway cluster on the operator workstation, over the private network. *Since 2026-12-13 (slice L1):* the app opens on a map, not on a list of groups. Your own dot comes from the phone's GPS while the app is open and is not sent unless you share with a group; groups start from a "Share with someone" sheet (make a group, or join with a code). The trial's 30-minute walk on a mobile network is owed |
 | **Talk** | **designed**, no code in V2.0 | A model of groups, events and repeating occurrences; an end-to-end encryption design built on the open MLS standard (recommended, not built); event-flow slices written, none built. Its public page: [Talk](talk.html) |
 | **Warn web page** | **decided** 2026-12-06, **not built** | Below |
 
@@ -58,7 +59,8 @@ gate after the merge would have let it onto main ([How we work, section 11](how-
 **Map first, then groups (slice L1, merged 2026-12-13).** V1.0's Loc8 opened on a map with your own dot and trail before
 you were in any group. V2.0's first build opened on the list of groups and showed nothing until a group's sharing was
 on. A written comparison of the two led to the change: two tabs, the map first. Your dot is drawn from the phone's own
-GPS while the app is open; it goes through no server, no queue and no log. Sharing starts only when you make or join a
+GPS while the app is open; it goes through no server, no queue and no log. While you share with a group, the same fixes are sent to
+that group, and the map says who you share with. Sharing starts only when you make or join a
 group and turn it on, and the map says who you share with. The phone runs one location stream at a time, so the dot
 and the group sharing cannot fight over the GPS. What this does not prove: anything about value or use by another
 person. Only the owner has used it, on a test cluster.
@@ -66,7 +68,8 @@ person. Only the owner has used it, on a test cluster.
 ## The web page next to the Flutter apps (decided, not built)
 
 *Decided by the owner on 2026-12-06. Nothing is built. The design may start now; the code waits until Loc8's first slice
-is done and recorded, and on 2026-12-13 Loc8 is still at slice 0 by that measure (no person has used a slice).*
+has a written record of use. On 2026-12-13 that record does not exist: the owner has used Loc8 on a test cluster, but
+Loc8's design page still marks slice 0.*
 
 Warn is to get a web page in the browser, beside its Flutter apps:
 
@@ -89,7 +92,7 @@ The mobile apps work the same way, and none has a password field. The planned we
 - **Hosted login.** The app opens the identity provider's own page in the system browser
   and receives a code back (OAuth 2.0 authorisation code with PKCE). **The app never sees
   your password.** "Create account" is the same call with a registration hint.
-- **Tokens (V1.0's settings, 2026-10-09).** Held in the platform keychain (iOS Keychain, Android Keystore-backed
+- **Tokens (V1.0's settings, 2026-10-09; the new realm's token lifespans are not recorded yet).** Held in the platform keychain (iOS Keychain, Android Keystore-backed
   storage). The access token lasts an hour. The offline refresh token lasts 30 days from
   last use, so a phone that is opened at least once a month stays signed in.
 - **One refresh at a time.** A burst of failing requests triggers a single refresh, and a
@@ -104,7 +107,7 @@ How these apps sit beside the other workloads (the embedded image, the mower and
 
 The apps are the workload, and [the platform](platform.md) is the point. They are why the
 database failover mattered, why [the incident](incident.md) had somewhere to land, and why
-a synthetic traffic generator (V1.0; [the estate page](index.md#none-of-this-is-a-demo) describes it)
+a synthetic traffic generator (V1.0; [History](history.html#v10-on-the-home-page-what-it-ran-measured-and-corrected) describes it)
 had real endpoints to hit. That
 generator is gone, and no standing load runs on the new cluster (read 2026-12-13). Warn, Loc8 and the pipe view live
 in the new private repository; V1.0's Talk code stays in the old one, as inspiration for the new design.

@@ -9,7 +9,7 @@ summary:
   - "**What it is:** a platform to make an app and sustain it, the killer app; it began with wanting to build one app. It is also a training system on retired hardware, built from the current state of the art, with DevSecOps as one layer. Reliability is the aim, not yet a claim."
   - "**Proven, with limits (dated):** admission refused an off-list image (2026-11-10); restore drills of two databases passed (2026-11-10 and 2026-11-15, megabytes), and one on 2026-11-24 was partial (an older backup stopped at a segment the store could not serve). 17 software failure drills (2026-11-16 and 17): 15 passed, none lost an acknowledged write. The default-deny probe failed (a 1-3 s gap at pod start)."
   - "**Power-off drills:** on 2026-11-19 the second found cluster DNS stalling for about 51 s; the fix, DNS on every node, went live on 2026-11-20, and in the power-off of 2026-11-25 no lookup on another node failed. Cluster DNS is the first single point proven fixed, 1 of 30 ([Progress](progress.html)). Every failure scenario is now rehearsed in a simulated cluster shaped like home before it runs live."
-  - "**Not live (2026-11-26):** alerts that page a person (they reach a chat channel), replicated storage, an off-site backup copy (a second copy sits on the house NAS), a public name, two of the three reference apps."
+  - "**Not live (2026-12-14):** alerts that page a person (they reach a chat channel), replicated storage, an off-site backup copy (a second copy sits on the house NAS), a public name, node patching and reboots, the location app at home (it runs on a test cluster), Talk (a design), and the no-login rule on the nodes (decided, not built)."
   - "**History:** the cluster is new; the platform is not. V1.0 ran from 2025-12-21 to 2026-11-10 (Docker Swarm first, k3s from 2026-04, Swarm retired 2026-06-09): 2,051 commits and 226 merged pull requests, written up here in public since 2026-04-18. V2.0 is its next step on the same six machines: [History](history.html)."
   - "**V1.0 against V2.0:** [a dated diff list](versions.html), including where V1.0 did better. V2.0 is declarative and pull in the cluster, scripted and push at the edges, so not fully GitOps yet ([two axes](how-we-work.html#two-axes-what-you-write-and-who-applies-it)). V1.0's own figures moved to [History](history.html#v10-in-detail) on 2026-12-14; none is a claim about the new cluster."
 ---
@@ -115,7 +115,7 @@ admission refuses anything off the list; the cluster pulls a merged change withi
 **4. Watch it and keep it: telemetry and maintenance.** {{ s.observability.scrape_targets }} scrape targets,
 {{ s.observability.alert_rules }} alert rules and {{ s.observability.dashboards }} dashboards, about
 {{ s.observability.metric_history_days }} days of history. Upgrades run as reviewed plays (K3s, 2026-11-18; the database
-operator, 2026-11-25), and dependency updates wait on a click. Alerts reach a chat channel, not yet a person.
+operator, 2026-11-25); patches and digests merge themselves on green, and other dependency updates wait for the owner's click. Alerts reach a chat channel, not yet a person.
 [Status](status.html), [Progress](progress.html)
 
 **5. AI agents, in building and in running.** In development a frontier cloud model writes the changes, and every one
@@ -189,7 +189,7 @@ Seven findings, each with a number, **what was done about it**, whether that is 
   no committed write could be lost. An audit found it, not an alert. **Done:** the same morning (2026-10-09) synchronous
   commit and the other lost settings were restored and read back on every primary, and a guard now fails a new cluster
   that lacks a setting its predecessor had. On the new platform it was seen working once, in a power-off (2026-11-19).
-  [The account](reliability.html#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee)
+  [The account](history.html#the-upgrade-that-kept-the-uptime-and-lost-the-guarantee)
 - **Seven controls that were deployed, green and doing nothing.** One of them: a reboot daemon checked a path inside its
   own container and reported hourly, for weeks, that no reboot was needed, while 16,002 patched-but-not-running findings
   piled up. **Done:** each was fixed on V1.0. The lasting fix, every control reporting when it last acted and an alert
@@ -209,7 +209,7 @@ Seven findings, each with a number, **what was done about it**, whether that is 
   in 79 of 96 summaries, with no critical alert firing in 69. **Done:** the agent's commands got argument validation, an
   approver list and an audit trail, and on the new platform it is read-only. This site stopped claiming a review that did
   not run; an independent reviewer is still owed.
-  [AI in development](ai-dev.html#who-reviews-honestly), [the agent](aiops.html#the-agent-since-2026-10-26)
+  [AI in development](ai-dev.html#who-reviews-honestly), [the agent](history.html#the-agent-since-2026-10-26)
 
 ## What you can use it for
 
@@ -274,9 +274,10 @@ Monitoring runs and has been read: merged on 2026-11-11 (its first live run fail
 node exporter manifests, fixed the same day), two metrics replicas since 2026-11-19, and at the last reading
 {{ s.observability.scrape_targets }} scrape targets up, {{ s.observability.alert_rules }} alert rules and
 {{ s.observability.dashboards }} dashboards. Alerts reach a chat channel since 2026-11-16 (about six and a half minutes
-after the machine went dark in the first power-off drill); nothing pages a person. **Not measured yet (2026-11-26):** SBOM
-projects in a tracker, alerts reaching a person, and electricity cost. A figure below that cannot be measured yet says *not measured
-yet*. What V1.0 measured and corrected is kept further down under dated headings and is not a claim about this cluster.
+after the machine went dark in the first power-off drill); nothing pages a person. **Not measured yet (2026-12-14):** alerts
+reaching a person, and electricity cost. A figure below that cannot be measured yet says *not measured yet*. What V1.0
+measured and corrected is on [History](history.html#v10-on-the-home-page-what-it-ran-measured-and-corrected), dated; none
+of it is a claim about this cluster.
 
 {% include in-short.html %}
 
@@ -291,7 +292,8 @@ yet*. What V1.0 measured and corrected is kept further down under dated headings
 | **5 minutes** | Add [the measurement traps](devsecops.html#6-measurement-traps-found-by-checking), seven controls that were configured, green, and inert (found on V1.0, retired 2026-11-10; the habit carries over) |
 | **20 minutes** | Add [reliability](reliability.html), which describes the new platform's failure scenarios and the drills run against them (no uptime; the first machines were switched off on 2026-11-19), and [what outside reviews found](lessons.html#13-what-outside-reviews-found), which is about V1.0 (retired 2026-11-10) |
 | **One story** | [One incident, in full](incident.html), from 2026-08-20 on V1.0 (retired 2026-11-10): a SEV1 quorum loss nothing detected, published because omitting it would be more impressive and less true |
-| **An hour** | Add [the delivery chain](platform.html), which describes the new platform (its V1.0 parts are labelled), and [the operations agent](aiops.html), which is V1.0 (retired 2026-11-10); [AI in development](ai-dev.html) is the cloud half of the AI story |
+| **An hour** | Add [the delivery chain](platform.html), the new platform and every machine around it (V1.0's chain is on [History](history.html#v10-delivery-the-satellite-and-the-old-chain)), and [the operations agent](aiops.html), read-only since 2026-11-25, with its alerts and daily live guards; [AI in development](ai-dev.html) is the cloud half of the AI story |
+| **Security, end to end** | [The supply chain, link by link](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13), and [every machine and who may log in](platform.html#every-machine-in-the-estate-and-how-it-is-managed) |
 | **A customer, or about to be one** | [Customers' corner](customers.html): dated security notices, known issues with their fix plans, how updates arrive, and how to report a problem. There are no customers yet |
 | **Code** | [`examples/`](https://github.com/schultzzznet/schultzzznet/tree/main/examples), four extracted, runnable, commented artifacts, one with a self-test that demonstrates its own bug |
 | **Tooling arguments** | [Why these tools, and what got rejected](choices.html) |
@@ -348,8 +350,6 @@ database clusters. The latest restore drill (recorded {{ ev.restore_drill_home_l
 uptime probes graded V1.0 from outside it. Their monitors were paused when V1.0 was torn down on 2026-11-10, and there is no public endpoint for a probe to watch. Since 2026-11-16 one outside referee is back: an
 off-site dead-man's switch on the alert heartbeat, which noticed a planted silence in about ten minutes in its test. It tells the owner, not this page, so the figures above are still the cluster describing itself, and the page says so.
 
-{% comment %}V1.0 material follows after the new-platform sections.{% endcomment %}
-
 ## None of this is a demo
 
 The repository for the platform is {{ rp.age_days }} days old, with {{ rp.commits }} commits, and it is a **new,
@@ -372,13 +372,9 @@ power-off drills, two passed, two were partial and one failed. I have **not** se
 real load, or an off-site backup copy. Device heartbeats were retired for now on 2026-11-22. The satellite application is not running. It is a home-built platform
 with {{ c.nodes }} bare-metal nodes from retired laptops and small desktops, run with production habits and with no production duties.
 
-**V1.0 (retired 2026-11-10).** V1.0 was torn down in stages after a base backup of every database; the
-machines were kept and now run the new cluster. Eight restore drills that were due were waived by the owner, because V1.0
-was by then being treated as a test. Of V1.0's 257 alerts, 74 mechanisms and 16 power-off proofs (as of 2026-10), **none is carried
-over**, and the cutover gate (the checklist that must pass before this cluster is treated as the platform) has **not** been passed.
-The status register generated on 2026-11-10 counts 12 steps (2 done, 2 done only on a local test cluster, 5 partly done,
-2 not started, 1 gated) and 109 rules (3 built, 19 partly built, 87 not built). Those numbers, not the old self-grades, are the
-current maturity claim.
+The cutover gate (the checklist that must pass before this cluster is treated as the platform) has **not** been passed.
+The status register is the current maturity claim, not V1.0's self-grades: on 2026-11-26 it counts 12 steps and 110 rules
+(3 built, 20 partly built, 87 not built); [Progress](progress.html) has today's count.
 
 ## A testing ground, not yet load-bearing
 
@@ -390,22 +386,22 @@ be getting stuck: settling into caution before there is a reason to, so that not
 
 ## The whole thing, on one screen
 
-Status as of 2026-11-26. Solid boxes exist and are running.
+Status as of 2026-11-26, with the CI builders of 2026-12-10 and the signature check of 2026-12-13. Every box exists and runs.
 
 ```mermaid
 flowchart TB
   subgraph DEV["Development, off-cluster"]
     WS["workstation<br/>+ cloud model as reviewed peer"]
     GH["GitHub<br/>pull request, checks"]
-    CI["CI<br/>a fresh home VM per job<br/>hosted only where a secret forces it"]
+    CI["CI<br/>a fresh VM per job on four home builders<br/>hosted only where a key is needed"]
     REG["image registry<br/>+ CI-built artifact"]
   end
 
   subgraph K3S["Six nodes: 3 servers with etcd (also run workloads) + 3 laptop agents"]
-    FLUX["Flux<br/>pulls the artifact"]
+    FLUX["Flux<br/>pulls the signed artifact<br/>checks its signature"]
     ADM["admission engine<br/>refuses unsigned or unlisted images"]
     TEN["tenant namespaces<br/>default-deny"]
-    APP["reference app<br/>+ 3-instance PostgreSQL"]
+    APP["Warn + the pipe view<br/>+ 3-instance PostgreSQL"]
   end
 
   subgraph OFF["Outside the cluster"]
@@ -427,14 +423,14 @@ Left out to keep the picture to the delivery and data chains: the monitoring sta
 public edge (configured from git since 2026-11-25, and it publishes nothing), the outside referees (a dead-man's switch on
 the alert heartbeat since 2026-11-16, and a probe board that runs the public attack cases from outside since 2026-11-25) and
 the operations agent (back since 2026-11-25, read-only). The embedded devices update themselves and no longer report to the
-cluster (heartbeats retired for now on 2026-11-22). No vulnerability tracker and no scheduled fault injector exist. V1.0's
-picture is described in words on [History](history.html#v10-on-the-landing-page-what-it-ran-measured-and-corrected).
+cluster (heartbeats retired for now on 2026-11-22). No vulnerability tracker (by choice) and no scheduled fault injector exist. V1.0's
+picture is described in words on [History](history.html#v10-on-the-home-page-what-it-ran-measured-and-corrected).
 
 ## What it costs
 
 | | |
 |---|---|
-| **Hardware** | The same {{ c.nodes }} machines, all retired or second-hand: laptops and small desktops. Old on purpose: the handicap is the point, because if it runs here it runs on anything better. It also cost next to nothing. |
+| **Hardware** | The {{ c.nodes }} cluster machines, the four CI builders and the small computers around them, all retired or second-hand: laptops, small desktops, two 2013 all-in-ones and single-board computers. Old on purpose: the handicap is the point, because if it runs here it runs on anything better. It also cost next to nothing. |
 | **Software licences** | **Zero.** Every tool is open source, a community edition, or a free tier. That is a standing constraint, and a filter: a tool that cannot be self-hosted for nothing does not get evaluated on features. |
 | **Power** | One measurement exists. V1.0 (retired 2026-11-10), 2026-10: fixing the frequency governor on the two busiest nodes cut about 13.1 W continuously (about 115 kWh/year). It was measured with the CPUs' own energy counters, **not re-measured** on the new cluster, so no power figure is claimed for it. |
 | **Time** | Evenings and weekends, over months. The up-front cost is real: {{ rp.adrs }} decision records so far in the new repository, refusing shortcuts that would have worked in the short run. |
@@ -450,11 +446,10 @@ rolling state note exist.
 
 The load the platform is meant to prove itself against: **Loc8** shares location inside invite-only groups, **Warn** maps
 road hazards people report, **Talk** is a messenger with live events, and the **pipe view** shows the platform's own CI
-line. **As of 2026-11-26 only Warn was deployed on the new cluster**, with the login service it signs in through.
-*Update 2026-12-14:* the pipe view runs there too since 2026-12-01; Loc8 is built and green on its own gate, opens on a
-map with you on it since 2026-12-13, and runs on a test cluster for the owner, not yet at home; Talk is a design; a web
-page for Warn, beside its Flutter apps, is decided and not built. The Warn pods restarted ten times each during the bring-up on 2026-11-10 (cause not verified) and had not restarted in the seven hours before the read on 2026-11-11. They are not a product: not in any app store, built to talk to a
-private homelab, with the unfinished parts listed. [The apps page](apps.html) has what runs and how they sign in; V1.0's
+line. **Live at home (2026-12-14):** Warn, with the login service it signs in through, and the pipe view since
+2026-12-01. **Built, not live:** Loc8; since 2026-12-13 it opens on a map with your own dot, and the owner uses it on a
+test cluster. **Designed, not built:** Talk, and a web page for Warn beside its Flutter apps. None is a product: none is
+in an app store, and the clients talk to a private home cluster. [The apps page](apps.html) has what runs and how they sign in; V1.0's
 screenshots and the bug that signed people out for the wrong reason are on
 [History](history.html#v10-apps-what-loc8-warn-and-talk-did).
 
@@ -468,7 +463,8 @@ counts, as of {{ gen_date }}: embedded Linux {{ hw.yocto_commits }},
 mechanical {{ hw.printing_commits }}, mower {{ hw.mower_commits }}, rover platform
 {{ hw.rover_platform_commits }}, video rover {{ hw.video_rover_commits }}, i.MX8 {{ hw.imx8_commits }}.
 They shared a registry, signing keys and a vulnerability tracker on V1.0; on the new
-one the registry and signing exist and the tracker does not (planned).
+one the registry and signing exist; there is no vulnerability tracker, by choice (a trial was dropped), and an SBOM store
+is planned.
 
 The satellite was the proof, on V1.0, that **an application does not have to live in the
 platform's repository to run on it.** It brought two files, a Dockerfile and a conformant
@@ -497,25 +493,26 @@ All of this was read from the cluster or its records on 2026-11-11 and checked a
 - **A supply chain with teeth, and the qualification.** The admission engine, in refuse mode and with three replicas since 2026-11-25, rejects unsigned CI-built images and
   vendor images that are not on a list or not pinned by digest; since 2026-11-21 it also refuses pods that break the baseline pod rules. Unsigned CI-built images were refused on a local test cluster on 2026-11-07, and one
   off-list refusal on the real cluster is recorded in the history of 2026-11-10 (proven 2026-11-10, one case). On 2026-11-11 two policies read as Ready on the cluster: that is a state read, not a new refusal. **Vendor images are not
-  signature-checked** (open): the list and the digest pin are the control, not a signature. **The Flux artifact was unsigned**
-  (open, read 2026-11-26; *update 2026-12-14:* signed since 2026-12-08, and Flux checks the signature since 2026-12-13). CI scans each first-party image and attaches a bill of materials (SBOM) to it before signing (merged 2026-11-13). A weekly scan of every running image is merged (2026-11-24) and not yet running on the cluster, and **there is no vulnerability tracker** (planned). The dependency bot opens pull requests; its updates are held for the owner's approval. *Update 2026-12-14:* the weekly scan runs since 2026-11-28 and alerts a chat channel when it fails, our pinned images are rescanned daily, there is still no tracker (by choice), and patches and digests merge themselves on green since 2026-11-27 ([the whole chain](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13)). The regulatory picture (CRA, GDPR,
+  signature-checked** (open): the list and the digest pin are the control; a keyless check of the four vendors that sign
+  runs in report-only mode. **The delivery artifact is signed** since 2026-12-08, and Flux checks the signature before it
+  applies anything since 2026-12-13. CI scans each image of ours and attaches a bill of materials (SBOM) and a provenance
+  record before signing. Our pinned images are rescanned daily, every running image weekly since 2026-11-28, and a failed
+  weekly scan alerts a chat channel. There is no vulnerability tracker, by choice. Renovate merges patches and digests on
+  green; every other update waits for the owner ([the whole chain](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13)). The regulatory picture (CRA, GDPR,
   app-store labels) is on [the compliance page](compliance.html).
-- **Not live on 2026-11-26:** any alert that pages a person (alerts reach a chat channel), any public name or HTTPS (the edge
+- **Not live on 2026-12-14:** any alert that pages a person (alerts reach a chat channel), any public name or HTTPS (the edge
   publishes nothing), replicated storage, an off-site backup copy, scheduled host patching, a second Linux distribution in the
   host rehearsal, the host pull timer, any action by the operations agent (it reads only), scheduled fault injection, a
-  vulnerability tracker, and two of the three reference apps.
-- **Retired from the present tense:** the chaos schedules, the reboot daemon and the 49-assertion audit were features of V1.0.
-  Their history is on [History](history.html#v10-in-detail). The operations agent is back since 2026-11-25, read-only (see below).
-
-**Failure domains and maturity:** the 7-of-13 self-grade of 2026-09-09 is V1.0 (retired 2026-11-10) material and is not a claim about
-this one. For the new platform, use the status register: on 2026-11-26 it counts 12 steps and 110 rules (3 built, 20 partly built, 87 not built).
+  vulnerability tracker (by choice), the location app at home, Talk, and the no-login rule on the nodes (decided, not
+  built). *Update 2026-12-14:* the pipe view runs at home since 2026-12-01; Loc8 is built, not live.
+**Maturity:** use the status register: on 2026-11-26 it counts 12 steps and 110 rules (3 built, 20 partly built, 87 not
+built). V1.0's figures are on [History](history.html#v10-in-detail).
 
 **Security is structural, not a layer at the end,** and on the new repository some of it is now enforced. As of 2026-11-11 `main` is
 protected: a pull request and the checks run are required, history stays linear, force pushes are blocked, and the rules bind
 administrators (proven 2026-11-11, setting read back; read again on 2026-11-26, unchanged). Required checks on `main` were two on 2026-11-26: the main check and the objectives line. The aggregate gate was deliberately not required: a red result from a cancelled run beat a green re-run in a test. *Update 2026-12-14:* it is the third required check since 2026-12-10, and four risk tiers with the owner's go on the higher two are decided, not built ([How we work](how-we-work.html#the-four-risk-tiers-decided-2026-12-08-not-built)). **Review is not enforced.** Required approvals are 0. A scheme of an owner's approval on
 important changes and a reviewer agent's on the rest was accepted on 2026-11-23, and the reviewer account it needs was never
-created, so it is not in use. A single person authors and merges. 76 of the first 77 commits, over the first six days, came through a pull request. On the
-V1.0 the repository was private on the free plan and nothing could be enforced.
+created, so it is not in use. A single person authors and merges. 76 of the first 77 commits, over the first six days, came through a pull request.
 Details are in [DevSecOps](devsecops.html) and [how we work](how-we-work.html).
 
 Concrete addresses, machines and topology stay in the private repository. What is here is
@@ -545,8 +542,8 @@ hosted model for a second answer, after a filter in code and under hard caps ([t
 *Update 2026-12-14:* on 2026-12-12 an update of the agent's language runtime silently took away its network permission on
 the Mac, and for 14 hours every read of the cluster failed while the agent still looked healthy. Since 2026-12-14 an alert
 fires when its last good read of the cluster is more than two hours old. Its V1.0 form, with a local model, a narrow write
-path and a cloud reader that graded its posts, is described, dated, on [History](history.html#v10-in-detail) and in
-[the agent's page](aiops.html).
+path and a cloud reader that graded its posts, is described, dated, on
+[History](history.html#v10-operations-agent-a-narrow-audited-write-path).
 
 ---
 
@@ -554,16 +551,19 @@ path and a cloud reader that graded its posts, is described, dated, on [History]
 
 Standard, open-source tooling, so each choice maps onto what you would reach for in a
 datacentre. Deliberately a table, not a badge wall: badges overclaim, and several that used
-to be here did. Status as of 2026-11-26.
+to be here did. Status as of 2026-11-26; the CI, entrance, change, secrets, supply-chain and applications rows read
+2026-12-13.
 
 | Layer | What runs | Qualification |
 |---|---|---|
 | Platform | K3s, the current minor (containerd, embedded etcd, flannel with the WireGuard backend, CoreDNS on every node, Traefik, kube-vip), Ansible for the hosts, local VMs for rehearsal | The "retired laptops" part is literal. Upgraded live by a play on 2026-11-18 (partial: a network policy gap showed after). Rehearsal covers one distribution; a second is not live |
+| CI | A home runner controller that starts one throwaway VM per job on four old home machines, with an allow-list proxy and DNS as the only way out, an image mirror and a package cache; hosted runners for the jobs that hold a key | Every pull request job at home since 2026-11-12; four builders since 2026-12-10; the caches applied 2026-12-11, records owed |
+| Public entrance | The VPN service's public tunnel (Funnel) to a proxy on a small edge computer, then the ingress | Configured from git since 2026-11-25; publishes nothing. Private names first, then public (decided, not built) |
 | Data and identity | Node-local storage (no Ceph), CloudNativePG with the barman-cloud plugin and PgBouncer, an S3-compatible store (Garage) on a small Mac outside the cluster with a second copy on the house NAS, Keycloak (two replicas, own database, since 2026-11-15) | No off-site copy; failovers drilled 2026-11-16 and 17; two power-offs of a machine holding a database standby on 2026-11-25 lost no row (both partial, for other reasons) |
 | Change and secrets | Flux from a CI-built artifact, SOPS with age | The artifact is signed since 2026-12-08, and Flux checks the signature since 2026-12-13. The recovery key went into a password manager on 2026-11-26; a decrypt with the workstation off has not been tried (open) |
 | Supply chain | cosign, Kyverno admission (Deny, three replicas), Syft and Grype in CI, gitleaks, Renovate, pre-commit | Renovate: patches and digests merge themselves on green after a 3-day cooldown (first on 2026-12-08), the rest wait for the owner. Six images signed with SBOM and provenance attestations. Vendor signatures checked in report-only mode. Our pinned images rescanned daily, every running image weekly. No tracker, by choice (read 2026-12-13) |
 | Observability | Prometheus (two replicas since 2026-11-19), Alertmanager, Grafana, Loki with a log agent, Tempo, an off-site dead-man's switch | Built: merged 2026-11-11, first live run failed on a manifest defect, fixed the same day; alerts reach a chat channel, nothing pages a person |
-| Applications | Java 25, Spring Boot 4 for the reference app | No load |
+| Applications | Java 25 and Spring Boot 4 for the app services, Flutter for the phone clients, the pipe view as a page in the browser; a web page for Warn decided | Warn and the pipe view live at home, Loc8 on a test cluster; no load |
 | Embedded | Yocto, RAUC signed A/B OTA, Raspberry Pi | Unchanged; the heartbeat to the cluster was retired for now on 2026-11-22 |
 
 Workflow-status badges are deliberately absent: the project repositories are private, so
@@ -573,31 +573,22 @@ their badges return 404 to anyone but me, and a badge nobody else can verify is 
 
 ## V1.0 (retired 2026-11-10)
 
-*Moved on 2026-12-14.* This page used to carry V1.0's figures, its corrections of 2026-10-09 and 2026-10-27, what it ran,
-why it was built this way, its AI, and what happens to it now. They are kept whole and dated on
-[History: V1.0 on the landing page](history.html#v10-on-the-landing-page-what-it-ran-measured-and-corrected), so this
-page can be about the platform as it is. None of it was a claim about the new cluster.
-
-On the new platform the answer to *can it* (carry something that matters to someone else) is lower than it was, on
-purpose and in the open: the status register of 2026-11-10 counted 3 of 109 rules built, and on 2026-11-26 it counted
-3 of 110 built and 20 partly built. The cutover decision is gated and not made.
+*Moved on 2026-12-14.* V1.0's figures, its corrections of 2026-10-09 and 2026-10-27, what it ran, its AI and what became
+of it are kept whole and dated on
+[History](history.html#v10-on-the-home-page-what-it-ran-measured-and-corrected). V1.0 was torn down in stages after a
+base backup of every database, and the machines now run the new cluster. None of its 257 alerts, 74 mechanisms or 16
+power-off proofs was carried over, and the cutover gate is not passed. The current maturity claim is the status
+register: 3 of 109 rules built on 2026-11-10, 3 of 110 built and 20 partly built on 2026-11-26 ([Progress](progress.html)
+has today's count).
 
 ---
 
-## Open owner items (2026-11-26)
+## Open owner items
 
-- A decrypt of the secrets with the workstation switched off, the last step of key custody (the recovery key went into a
-  password manager on 2026-11-26).
-- Approve the removal of the old cluster's remains from the six machines, and two database primary moves with it.
-- The second power-off drill again, at the machines, after that removal.
-- Next step, rejection or another option for the separate CI cluster trial.
-- Two-factor sign-in on the code host and the reviewer account the merge-approval scheme needs.
-- Whether held dependency updates flow on their own. *Decided 2026-11-27:* patches and digests merge themselves on green;
-  the rest wait for the owner's tick.
-- The cutover decision (gated).
-
-Closed since the list of 2026-11-11: the monitoring webhook (alerts reach a chat channel since 2026-11-16) and a second backup
-copy (on the house NAS since 2026-11-24).
+The current list, kept up to date on every change of state, is on [Now](now.html) under *Waiting for the owner*. On
+2026-12-14: whether the build-speed focus is over and which order of work holds after it; the go for the location app
+on the home site, after the owner's walks with the phone; the second power-off drill again, once both new apps run at
+home; and a decrypt of the secrets with the workstation switched off, the last step of key custody.
 
 ---
 

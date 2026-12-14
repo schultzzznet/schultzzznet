@@ -192,7 +192,7 @@ not the only way in. The list, read from the bootstrap runbook and the delivery 
 | The host layer (playbooks run from the workstation) | The machines, K3s and its config, and K3s's own manifests folder | Every host change | **open:** a pull timer on each host is decided, not built |
 | The bootstrap script | Flux itself (until 2026-11-30 also four Helm releases: admission engine, certificate manager, Postgres operator, ingress controller; Flux's helm-controller holds them since 2026-11-30 and 2026-12-01); and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every Flux upgrade | **built** for the charts: a chart bump merged in git is applied by Flux (all 4 Ready, read 2026-12-04); **open** for Flux's own version |
 | Hand-made objects at bootstrap | The age key Secret, the registry pull Secret, the site-values ConfigMap, the load-balancer range, and the `site` source and root Kustomization | Bring-up; a change to them in git does nothing until re-applied | **built**; recorded in a decision record that is still proposed, not accepted; nothing compares them with git |
-| K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open:** two writers by design (below) |
+| K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open** on 2026-11-20: two writers. *Update 2026-12-14:* Flux is the one writer of the cloud provider; the host layer writes only the address range (held over a K3s restart) |
 | Drills by hand | Scratch databases and temporary network policies during a restore drill | Per drill, deleted after | **built**, by procedure |
 
 The publish workflow is not on this list: it pushes to the registry, never to the cluster.
@@ -212,10 +212,12 @@ every writer, but it does not stop it. The cases met here:
   server-side apply; remove K3s's ownership label from the Service, because K3s deletes an add-on's objects by that label; disable
   the add-on in K3s's config and restart the servers one at a time, the one holding K3s's own lease last; restart once more to see it
   stay gone. It stayed gone across four server restarts. It has not yet been through a K3s upgrade.
-- **The load balancer's cloud provider (open).** The host layer drops it into K3s's manifests folder, because the cluster needs it
+- **The load balancer's cloud provider (open on 2026-11-20; closed 2026-12-14).** The host layer drops it into K3s's manifests folder, because the cluster needs it
   before Flux exists. Flux then applies a hardened copy. On 2026-11-11 the live Deployment had two field managers, `k3s` and
   `kustomize-controller`. On the first bring-up the two copies carried conflicting rollout strategies; the fix made both valid,
-  rather than removing a writer. One owner is still to be chosen.
+  rather than removing a writer. One owner is still to be chosen. *Update 2026-12-14:* chosen and applied. Flux alone
+  writes the cloud provider; the host layer's file holds only the address range. It was rehearsed on K3s in a throwaway
+  cluster first and held over a K3s server restart on the home site.
 - **An autoscaler and `replicas` (built).** If git sets `replicas` and an autoscaler owns the count, every re-apply resets the
   count. A check in the required CI job fails the app template, or the reference app's deploy folder, if a workload sets both.
   Platform services and site folders are not checked by it.

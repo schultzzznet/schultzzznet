@@ -1,5 +1,8 @@
 % The home site as one stack of layers, with GitHub above it all and, on the right, how each layer is changed.
-% The public version: roles instead of machine names, no versions. Drawn 2026-11-21 from a pencil sketch, facts read live that day.
+% The public version: roles instead of machine names, no versions, no plan or decision ids, and open security weaknesses
+% named only as known gaps. Drawn 2026-11-21 from a pencil sketch, facts read live that day; brought up to date 2026-12-14
+% from the private platform repository (no live read): the apps, the signed and checked site artifact, Renovate, four CI
+% hosts, and two panels on the right: every machine beside the cluster, and the security and supply-chain chain.
 % Build: make -C docs/assets/diagrams   (Tectonic or any TeX with TikZ; Poppler's pdftocairo for the PNG)
 \documentclass[tikz,border=8mm]{standalone}
 \usepackage[T1]{fontenc}
@@ -20,6 +23,9 @@
 \definecolor{pull}{HTML}{2B6CB0}
 \definecolor{push}{HTML}{6B46C1}
 \definecolor{hand}{HTML}{9B2C2C}
+% state colours, as in ../booklet/design.tex (used by the two panels on the right)
+\definecolor{builtc}{HTML}{975A16}     % built, not proven
+\definecolor{simc}{HTML}{2C7A7B}       % proven on kind or k3d only
 
 \tikzset{
   every node/.style={font=\small, text=ink},
@@ -29,24 +35,44 @@
   single/.style={box, draw=single, fill=singlefill, line width=0.9pt},
   plan/.style={box, draw=plan, dashed, fill=white, text=plan},
   want/.style={box, draw=plan, dotted, line width=1.2pt, fill=white, text=plan},
+  kindonly/.style={box, draw=simc, fill=white, line width=0.9pt},
+  builtbox/.style={box, draw=builtc, fill=builtc!10, line width=0.9pt},
   ghbox/.style={box, draw=gh, fill=ghfill, line width=0.8pt},
   flow/.style={-{Stealth[length=2.5mm]}, line width=0.7pt, draw=ink!70},
   how/.style={font=\footnotesize, align=left, anchor=west},
   tag/.style={font=\scriptsize, text=ink!70},
   bracket/.style={line width=2pt, rounded corners=2pt},
+  % chips for the state of an item (estate and supply-chain panels)
+  chip/.style={rounded corners=1.5pt, inner xsep=2.5pt, inner ysep=1.6pt, font=\scriptsize, line width=0.7pt, align=left, text=ink},
+  cP/.style={chip, draw=multi, fill=multifill},              % live, proven or runs every time
+  cB/.style={chip, draw=builtc, fill=builtc!10},             % built, not proven
+  cS/.style={chip, draw=simc, fill=simc!7},                  % kind or k3d only
+  cPl/.style={chip, draw=plan, dashed, fill=white},          % planned or decided, not built
+  cL/.style={chip, draw=plan, dotted, line width=1.1pt, fill=white},  % later
+  cX/.style={chip, draw=hand, fill=hand!6},                  % open
+  cO/.style={chip, draw=ink!35, fill=band, text=ink!60},     % V1 only, or dropped
+  mach/.style={draw=single, fill=singlefill, line width=0.9pt, rounded corners=2pt, align=left, inner sep=4pt,
+    text width=6.6cm, minimum height=3.55cm, anchor=north west, font=\scriptsize},
+  machp/.style={mach, draw=plan, dashed, fill=white},
+  stage/.style={draw=bandline, fill=white, rounded corners=3pt, anchor=north west, minimum width=5.25cm, minimum height=4.3cm},
 }
-% Installed by the bootstrap script with Helm (a push by a person), not by Flux.
-\newcommand{\script}{\\[-2pt]{\scriptsize\color{push}\textbf{script (Helm)}}}
-% Flux itself: the same script, with `flux install` (no Helm).
+% Flux itself: installed by the bootstrap script, with `flux install` (no Helm).
 \newcommand{\scriptflux}{\\[-2pt]{\scriptsize\color{push}\textbf{script (flux install)}}}
+\newcommand{\scriptdns}{\\[-2pt]{\scriptsize\color{push}\textbf{script}}}
+% How a machine beside the cluster is managed: pull, push from git, by hand.
+\newcommand{\mPush}[1]{{\color{push}\bfseries push: #1}}
+\newcommand{\mHand}[1]{{\color{hand}\bfseries by hand: #1}}
+\newcommand{\mNone}[1]{{\color{ink!60}\bfseries #1}}
+\newcommand{\Lc}[3]{\tikz[baseline=(k.base)]\node(k)[#1, text width=#2]{#3};}
+\newcommand{\Ch}[2]{\tikz[baseline=(c.base)]\node(c)[#1, text width=4.85cm]{#2};\\[1.4pt]}
 
 \begin{document}
 \begin{tikzpicture}[x=1cm, y=1cm]
 
 % ---------------------------------------------------------------- title
-\node[anchor=west, font=\bfseries\LARGE] at (0, 27.4) {The home site as one stack};
+\node[anchor=west, font=\bfseries\LARGE] at (0, 27.4) {The home site as one stack, and the estate around it};
 \node[anchor=west, font=\small, text=ink!70] at (0, 26.7)
-  {Drawn 2026-11-21 from a pencil sketch, with the facts read live that day. GitHub is the king: every layer is declared in git, and nothing changes any other way.};
+  {Drawn 2026-11-21 from a pencil sketch, with the facts read live that day; brought up to date 2026-12-14 (no live read). GitHub is the king: every layer of the cluster is declared in git and changes only through a pull request. The few hand steps (the OS install, cables, the router) and the hand-managed machines on the right are marked \textcolor{hand}{by hand}.};
 
 % ---------------------------------------------------------------- layer bands (x 0..22)
 \newcommand{\band}[4]{% y-bottom, y-top, name, what
@@ -62,14 +88,16 @@
 \band{0.3}{1.3}{Hardware}{}
 
 % ---------------------------------------------------------------- clients
-\node[box, minimum width=5.4cm] (owner) at (6.0,24.55) {My devices on the home LAN\\[-1pt]\scriptsize house names};
-\node[single, minimum width=3.8cm] (housedns) at (11.6,24.55) {House DNS\\[-1pt]\scriptsize answers the house names};
-\node[plan, minimum width=5.4cm] (internet) at (17.9,24.55) {Internet users\\[-1pt]\scriptsize no public entrance yet (planned)};
-\draw[flow] (owner.east) -- node[above, tag] {names} (housedns.west);
+\node[box, minimum width=4.6cm] (owner) at (3.0,24.55) {My devices on the home LAN\\[-1pt]\scriptsize house names};
+\node[single, minimum width=3.4cm] (housedns) at (7.35,24.55) {House DNS\\[-1pt]\scriptsize answers the house names};
+\node[builtbox, text width=3.3cm] (phones) at (11.3,24.55) {Flutter apps on a phone\\[-1pt]\scriptsize Warn (home site), Loc8 (test cluster):\\[-2pt]\scriptsize debug builds, no release path};
+\node[plan, text width=3.3cm] (webpage) at (15.35,24.55) {Warn web page\\[-1pt]\scriptsize React in Warn's own image;\\[-2pt]\scriptsize decided, not built};
+\node[plan, text width=3.3cm] (internet) at (19.45,24.55) {Internet users\\[-1pt]\scriptsize the public tunnel to the edge:\\[-2pt]\scriptsize nothing published (404)};
+\draw[flow] (owner.east) -- node[above, tag] {} (housedns.west);
 
 % ---------------------------------------------------------------- entry
 \node[multi, minimum width=6.0cm] (apivip) at (4.2,21.65) {API address (VIP)\\[-1pt]\scriptsize kube-vip on the 3 servers (set by Ansible)};
-\node[multi, minimum width=7.0cm] (webip) at (13.0,21.65) {Web address (LAN only) $\to$ Traefik $\times$2\\[-1pt]\scriptsize kube-vip load balancer\script};
+\node[multi, minimum width=7.0cm] (webip) at (13.0,21.65) {Web address (LAN only) $\to$ Traefik $\times$2\\[-1pt]\scriptsize kube-vip load balancer, its cloud provider from Flux alone (12-14)};
 \node[tag, align=left, anchor=west] at (16.75,21.65) {kubectl uses the API address;\\browsers use the web address};
 \draw[flow] ($(owner.south)+(-1.8,0)$) -- node[left, tag] {kubectl} ($(apivip.north)+(0,0)$ -| {$(owner.south)+(-1.8,0)$});
 \draw[flow] ($(owner.south)+(1.6,0)$) |- ($(webip.north)+(-1.5,0.5)$) -- ($(webip.north)+(-1.5,0)$);
@@ -85,21 +113,19 @@
 \node[font=\bfseries\small, anchor=west] at (6.9,19.25) {warn (the reference app)};
 \node[multi, minimum width=3.8cm] (warn) at (8.9,18.3) {warn $\times$2 (scales 2--4)\\[-1pt]\scriptsize Java API, signed image};
 \node[multi, minimum width=3.8cm] (warnpool) at (8.9,16.65) {pooler $\times$2\\[-1pt]\scriptsize PgBouncer};
-\node[multi, minimum width=3.8cm] (warndb) at (8.9,14.9) {warn-db $\times$3\\[-1pt]\scriptsize Postgres: 1 primary, 2 replicas};
+\node[multi, minimum width=3.8cm] (warndb) at (8.9,14.9) {warn-db $\times$3\\[-1pt]\scriptsize Postgres, quorum failover};
 \draw[flow] (warn) -- (warnpool);
 \draw[flow] (warnpool) -- (warndb);
 \draw[flow, draw=multi] (warn.west) -- node[above, tag] {checks the token} (kc.east);
 
-\node[font=\bfseries\small, anchor=west, text=plan] at (15.0,19.25) {the next app};
-\node[plan, minimum width=3.2cm] (xapp) at (14.8,18.3) {app $\times$2+};
-\node[plan, minimum width=3.2cm] (xpool) at (14.8,16.65) {pooler $\times$2};
-\node[plan, minimum width=3.2cm] (xdb) at (14.8,14.9) {database $\times$3};
-\draw[flow, draw=plan, dashed] (xapp) -- (xpool);
-\draw[flow, draw=plan, dashed] (xpool) -- (xdb);
+\node[font=\bfseries\small, anchor=west] at (12.9,19.25) {more apps};
+\node[multi, minimum width=4.0cm] (pipeview) at (15.0,18.3) {Pipe view $\times$2 (hard spread)\\[-1pt]\scriptsize the CI line, read only; live since 12-01};
+\node[kindonly, minimum width=4.0cm] (loc8) at (15.0,16.65) {Loc8: core + map first merged\\[-1pt]\scriptsize green on its test-cluster gate; not at home};
+\node[plan, minimum width=4.0cm] (talk) at (15.0,14.9) {Talk: design only\\[-1pt]\scriptsize no code in V2.0};
 
 \node[single, minimum width=2.6cm] (portal) at (19.9,18.3) {portal $\times$1};
 \node[tag, align=left, anchor=north west, text width=4.4cm] at (17.4,17.2)
-  {Every tenant gets a default-deny network policy, a quota and Pod Security \emph{restricted} (a few node agents need host access, under named exceptions). Admission: the app's own images must be signed by CI; any other image must come from a listed vendor, pinned by digest. The databases are run by CNPG and backed up outside the cluster.};
+  {Every tenant gets a default-deny network policy, a quota and Pod Security \emph{restricted} (a few node agents need host access, under named exceptions). Admission: our own images must be signed by CI; any other image must come from a listed vendor, pinned by digest. The databases are run by CNPG and backed up outside the cluster.};
 
 % traffic from the web address to the apps
 \coordinate (fan) at ($(webip.south)+(0,-0.45)$);
@@ -107,22 +133,22 @@
 \draw[flow] (fan) -| (kc.north);
 \draw[flow] (fan) -| (warn.north);
 \draw[flow] (fan) -| (portal.north);
-\draw[flow, dashed, draw=plan] (fan) -| (xapp.north);
+\draw[flow] (fan) -| (pipeview.north);
 
 % ---------------------------------------------------------------- platform services
 \newcommand{\svc}[5]{\node[#1, minimum width=#2, minimum height=1.3cm] (#3) at #4 {#5};}
-\svc{multi}{3.4cm}{kyverno}{(1.95,11.85)}{Kyverno $\times$2\\[-1pt]\scriptsize admission: signatures,\\[-2pt]\scriptsize baseline pod rules (Deny)\script}
-\svc{single}{3.2cm}{flux}{(5.55,11.85)}{Flux\\[-1pt]\scriptsize source + kustomize,\\[-2pt]\scriptsize 1 controller each\scriptflux}
-\svc{multi}{3.2cm}{cnpg}{(8.95,11.85)}{CNPG operator $\times$2\script\\[-1pt]\scriptsize + backup plugin $\times$2 (Flux)}
-\svc{single}{3.0cm}{certm}{(12.25,11.85)}{cert-manager $\times$1\\[-1pt]\scriptsize internal certificates\script}
-\svc{multi}{3.3cm}{dns}{(15.65,11.85)}{Cluster DNS\\[-1pt]\scriptsize CoreDNS on every node}
+\svc{multi}{3.4cm}{kyverno}{(1.95,11.85)}{Kyverno $\times$3\\[-1pt]\scriptsize Deny: signatures, pinned\\[-2pt]\scriptsize vendors, baseline; 3 Audit}
+\svc{single}{3.2cm}{flux}{(5.55,11.85)}{Flux\\[-1pt]\scriptsize source, kustomize, helm;\\[-2pt]\scriptsize 1 controller each\scriptflux}
+\svc{multi}{3.2cm}{cnpg}{(8.95,11.85)}{CNPG operator $\times$2\\[-1pt]\scriptsize + backup plugin $\times$2}
+\svc{single}{3.0cm}{certm}{(12.25,11.85)}{cert-manager $\times$1\\[-1pt]\scriptsize internal certificates}
+\svc{multi}{3.3cm}{dns}{(15.65,11.85)}{Cluster DNS\\[-1pt]\scriptsize CoreDNS on every node\scriptdns}
 \svc{multi}{3.5cm}{logagent}{(19.6,11.85)}{Log agent\\[-1pt]\scriptsize OpenTelemetry, every node}
 \svc{multi}{3.4cm}{prom}{(1.95,9.3)}{Prometheus $\times$2\\[-1pt]\scriptsize Alertmanager $\times$3}
 \svc{single}{3.2cm}{graf}{(5.55,9.3)}{Grafana $\times$1\\[-1pt]\scriptsize dashboards}
 \svc{single}{3.2cm}{loki}{(8.95,9.3)}{Loki $\times$1\\[-1pt]\scriptsize logs}
 \svc{single}{3.0cm}{tempo}{(12.25,9.3)}{Tempo $\times$1\\[-1pt]\scriptsize traces}
 \svc{box}{3.3cm}{storage}{(15.65,9.3)}{Storage: local-path\\[-1pt]\scriptsize each disk on its own node}
-\svc{want}{3.5cm}{ceph}{(19.6,9.3)}{Rook-Ceph\\[-1pt]\scriptsize wanted, not designed yet}
+\node[builtbox, minimum width=3.5cm, minimum height=1.3cm] (iscan) at (19.6,9.3) {Image scan, weekly\\[-1pt]\scriptsize every running image + a canary;\\[-2pt]\scriptsize alerts the chat channel};
 
 % ---------------------------------------------------------------- kubernetes core
 \node[multi, minimum width=10.2cm, minimum height=1.2cm] (cp) at (5.45,6.45)
@@ -138,60 +164,157 @@
 \nodebox{s2}{(5.55,3.95)}{\textbf{server 2}\\[-1pt]\scriptsize etcd + workloads}
 \nodebox{s3}{(9.15,3.95)}{\textbf{server 3}\\[-1pt]\scriptsize etcd + workloads}
 \nodebox{a1}{(12.85,3.95)}{\textbf{agent 1}\\[-1pt]\scriptsize workloads}
-\nodebox{a2}{(16.45,3.95)}{\textbf{agent 2}\\[-1pt]\scriptsize workloads}
+\nodebox{a2}{(16.45,3.95)}{\textbf{agent 2}\\[-1pt]\scriptsize workloads; fault-injection target}
 \nodebox{a3}{(20.05,3.95)}{\textbf{agent 3}\\[-1pt]\scriptsize workloads}
 
 \node[tag, text=multi] at (5.55,3.05) {the etcd quorum: 3 servers};
 
 % ---------------------------------------------------------------- host OS and hardware
 \node[box, minimum width=19.0cm, minimum height=0.65cm] (os) at (12.3,2.05)
-  {Ubuntu Server LTS on every node, one baseline: hardening, firewall, time, the K3s config files};
+  {\scriptsize Ubuntu Server LTS on every node (the newest LTS decided 2026-12-11, not started); one baseline; no OS patching or reboots yet};
 \node[box, minimum width=19.0cm, minimum height=0.65cm] (hw) at (12.3,0.8)
-  {three small desktops (the servers) and three laptops (the agents); one core switch and the house router};
+  {\scriptsize six retired laptops: three business laptops (the servers) and three older ones (the agents); one switch; the house router; one mains feed, no UPS};
 
-% ================================================================ right side (x 24..34)
+% ================================================================ middle column (x 24..34)
 \node[ghbox, minimum width=10cm, minimum height=4.9cm, anchor=north west] (gh) at (24.0,26.0) {};
 \node[font=\bfseries\Large, anchor=north west] at (24.25,25.8) {GitHub: the king of it all};
 \node[anchor=north west, align=left, font=\small, text width=9.4cm] at (24.25,25.05) {%
-  \textbf{git (main)}: the only way a change reaches the site; every change is a pull request that must pass its checks.\\[3pt]
-  \textbf{Actions}: pull request checks run at home (below); on main, GitHub's own runners build, push and sign the image and push the site artifact (they hold the key and the write token).\\[3pt]
-  \textbf{GHCR}: the images (the app's own are signed) and the site's artifact.\\[3pt]
-  \textbf{Renovate}: configured; update automation is a known gap being worked on.};
+  \textbf{git (main)}: the only way a change reaches the site; every change is a pull request that must pass three required checks.\\[3pt]
+  \textbf{Actions}: pull request checks run at home (below); on main, GitHub's own runners build, scan, sign and push the images and the site artifact (only they hold the key and the write token).\\[3pt]
+  \textbf{GHCR}: six images of ours, signed, and the site artifact, signed since 2026-12-08.\\[3pt]
+  \textbf{Renovate}: live; patches and digests merge themselves on green (first: 2026-12-08), the rest waits for a tick.};
 
-\node[box, minimum width=10cm, minimum height=2.6cm, anchor=north west, align=left, text width=9.6cm] (ci) at (24.0,20.4) {%
-  \textbf{CI on home runners}\\[2pt]
-  \scriptsize Three CI hosts (one takes small jobs only), for the private repository's own pull requests. Every job gets a fresh VM, thrown away after.
-  They run the pull request checks, test builds and scans, and the kind gate: the whole site on a test cluster. They push nothing.};
+\node[box, minimum width=10cm, minimum height=3.3cm, anchor=north west, align=left, text width=9.6cm] (ci) at (24.0,20.4) {%
+  \textbf{CI on home runners}: four hosts\\[2pt]
+  \scriptsize Two 2013 all-in-ones (gates and small jobs), a 2014 laptop and a 2014 desktop (small jobs only; the desktop sleeps when idle and the always-on Mac wakes it, built 12-10, not proven).
+  Every job gets a fresh VM, thrown away after. Its only ways out: an allow-list proxy and an allow-list DNS (break test 11-09, on the earlier host OS only).
+  On the two gate hosts since 12-11: an image mirror and a Java package cache (applied, no record yet). They run the PR checks, scans and the kind gates. They push nothing.};
 \draw[flow, line width=1pt] ($(gh.south)+(-2.5,0)$) -- node[right, tag] {jobs} ($(ci.north)+(-2.5,0)$);
 \draw[flow, line width=1pt] ($(ci.north)+(1.5,0)$) -- node[right, tag] {results of the checks} ($(gh.south)+(1.5,0)$);
 
-\node[font=\bfseries\normalsize, anchor=west] at (24.0,16.9) {How each layer changes};
+\node[font=\bfseries\normalsize, anchor=west] at (24.0,16.75) {How each layer changes};
 
 % PULL: Entry, Apps, Platform services
 \draw[bracket, draw=pull] (22.25,23.0) -- (22.55,23.0) -- (22.55,8.1) -- (22.25,8.1);
 \draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=pull] (24.0,15.3) -- (22.6,15.3);
-\node[how, text width=9.8cm] at (24.1,15.3) {\textcolor{pull}{\textbf{PULL}}: Flux, inside the cluster, fetches the site artifact from GHCR and makes the rest of Entry, Apps and Platform services match it. Kyverno refuses an app image that CI did not sign, and any other image not pinned by digest to a listed vendor.};
+\node[how, text width=9.8cm] at (24.1,15.3) {\textcolor{pull}{\textbf{PULL}}: Flux, inside the cluster, fetches the site artifact from GHCR and makes Entry, Apps and Platform services match it, the four operators included (helm controller, since 2026-11-30). The artifact is signed by CI; since 2026-12-13 Flux checks that signature before it applies anything.};
 
-% PUSH by script: the four Helm releases
-\draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=push] (24.0,12.4) -- (22.6,12.4);
-\node[how, text width=9.8cm] at (24.1,12.4) {\textcolor{push}{\textbf{PUSH, by a person}}: the bootstrap script installs Flux (with flux install) and four Helm releases (Kyverno, cert-manager, CNPG, Traefik), marked \textcolor{push}{\textbf{script}}. A bump of those is a script change plus someone running it.};
+% PUSH by script: Flux itself and cluster DNS
+\draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=push] (24.0,12.6) -- (22.6,12.6);
+\node[how, text width=9.8cm] at (24.1,12.6) {\textcolor{push}{\textbf{PUSH, by a person}}: the bootstrap script installs cluster DNS and Flux itself (marked \textcolor{push}{\textbf{script}}). A bump of Flux is a script change plus someone running it.};
+
+% backups, beside the cluster
+\node[single, minimum width=10cm, minimum height=1.5cm, anchor=north west, align=left, text width=9.6cm] (bk) at (24.0,10.9) {%
+  \textbf{Backups}: WAL and a nightly base backup to Garage on the always-on Mac (copy 1); the house NAS pulls copy 2 hourly with a read-only key; copy 3 off-site is planned. Both copies are in the house.};
+\draw[flow, draw=single] (cnpg.south) -- ++(0,-0.55) -- (23.4,10.65) |- (bk.west);
+\node[tag, text=single, anchor=south] at (19.2,10.72) {database backups};
 
 % PUSH by Ansible: core, nodes, host OS
 \draw[bracket, draw=push] (22.25,7.6) -- (22.55,7.6) -- (22.55,1.7) -- (22.25,1.7);
-\draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=push] (24.0,4.6) -- (22.6,4.6);
-\node[how, text width=9.8cm] at (24.1,4.6) {\textcolor{push}{\textbf{PUSH}}: Ansible, run by a person with the inventory and plays in git, sets each host's baseline and installs and upgrades K3s, one node at a time.};
+\draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=push] (24.0,5.6) -- (22.6,5.6);
+\node[how, text width=9.8cm] at (24.1,5.6) {\textcolor{push}{\textbf{PUSH}}: Ansible, run by a person with the inventory and plays in git, sets each host's baseline and installs and upgrades K3s, one node at a time. Every push path is on a closed list in git, checked; host pushes are allowed until 2027-03-31. Hosts pulling their own config is decided, not built. The owner's rule: never replace a pull; push only trivial things.};
+
+% SSH and logins today, and the decision
+\node[box, draw=hand, minimum width=10cm, anchor=north west, align=left, text width=9.6cm] (ssh) at (24.0,3.5) {%
+  \scriptsize\textbf{Logins on the nodes.} Today node access rests on a single owner key and logins raise no alert: a known gap being worked on.
+  \textbf{Decided 2026-12-12} (a decision record, accepted 2026-12-13): no interactive login; an Ansible key and one offline emergency key only; every login reported to the chat channel. Not built.};
 
 % BY HAND: hardware and the OS install
 \draw[bracket, draw=hand, dashed] (22.25,1.2) -- (22.55,1.2) -- (22.55,0.4) -- (22.25,0.4);
 \draw[-{Stealth[length=3.5mm]}, line width=1.6pt, draw=hand, dashed] (24.0,0.8) -- (22.6,0.8);
 \node[how, text width=9.8cm] at (24.1,0.8) {\textcolor{hand}{\textbf{BY HAND}}: install Ubuntu Server from an installer built from git; cables, power, the router.};
 
-% beside the cluster
-\node[single, minimum width=4.8cm, minimum height=1.2cm, anchor=north west] (mini) at (24.0,10.2) {Backup and AI host\\[-1pt]\scriptsize backup store (Garage), local AI, alerts};
-\node[single, minimum width=4.8cm, minimum height=1.2cm, anchor=north west] (studio) at (29.2,10.2) {Operator seat\\[-1pt]\scriptsize where administration is done};
-\node[tag, anchor=west] at (24.0,10.55) {Beside the cluster};
-\draw[flow, draw=single] (cnpg.south) -- ++(0,-0.55) -- (23.4,10.7) |- (mini.west) node[pos=0.25, above, tag, sloped] {};
-\node[tag, text=single, anchor=south] at (19.2,10.72) {database backups, outside the cluster};
+% ================================================================ right panel 1 (x 35..57): the estate beside the cluster
+\draw[layer] (35.0,10.3) rectangle (57.6,26.0);
+\node[anchor=north west, inner sep=2pt] at (35.15,25.92) {\textbf{The estate beside the cluster}\enspace{\scriptsize\color{ink!65}every machine, by role; from the private registers (since 12-12)}};
+\newcommand{\Mach}[4]{\node[#1] at #2 {{\small\bfseries #3}\\[1pt]#4};}
+% row 1
+\Mach{mach}{(35.25,25.3)}{The edge: the only public way in}{A small single-board computer. The public tunnel $\to$ a proxy $\to$ the web address. Applied 2026-11-25: backend up, the name pinned, nothing published, 404 for every name.\\[1pt]
+  \mPush{the proxy's file only} (review 2027-01-31). The rest is as V1.0 left it. Key-only SSH owed.}
+\Mach{mach}{(42.65,25.3)}{The referee}{A small single-board computer, kept off the private network. Runs the public attack cases through the tunnel every night. Its result alerts nobody yet.\\[1pt]
+  \mPush{the attack cases} (review 2027-01-31). Its old prober is as V1.0 left it. Key-only SSH owed.}
+\Mach{mach}{(50.05,25.3)}{The VPN account: private route and public tunnel}{Public tunnel (Funnel): to the edge, nothing published. Private route: used once, for the location app's first trial (12-07); none on the home site. Plan: private names first, the public tunnel once anyone else uses an app.\\[1pt]
+  \mNone{declared by nothing}: a known gap.}
+% row 2
+\node[mach, text width=14.0cm] at (35.25,21.5) {{\small\bfseries The always-on Mac}\\[1pt]
+  \textbf{Garage}: backup copy 1 and the second copy of the rover release files; restores proven 11-10 and 11-15.\quad \textbf{Local model} for the agent.
+  \textbf{Model router}: the local model plus one small hosted model; a second answer on the owner's click since 12-07.
+  \textbf{Ops agent}: posts to the chat channel, read only since 11-25; alerts when it cannot read the cluster (12-14). \textbf{Live guards}: daily, seven checks; a missed run raises an alarm (proven 12-14).
+  \textbf{Runner alert} and the wake-up for the sleeping CI host. \textbf{Camera recorder}: out of scope.\\[1pt]
+  \mPush{the model, agent, guards and alert scripts} (until 2027-03-31).\enspace \mHand{Garage, its container VM, the recorder}. Key-only SSH owed.};
+\Mach{mach}{(50.05,21.5)}{The operator workstation}{Every play and every cluster command runs from here. A single seat, a known single point.\\[1pt]
+  \mHand{all of it} (a written exception); only its VPN watchdog comes from git.}
+% row 3
+\Mach{mach}{(35.25,17.7)}{The house NAS}{Pulls copy 2 of the database backups from Garage hourly with a read-only key. Also holds an older V1.0 share: a known gap being worked on.\\[1pt]
+  \mPush{the pull script only}.\enspace \mHand{shares, the schedule}.}
+\Mach{machp}{(42.65,17.7)}{Second NAS, and copy 3}{Away from the house, unmanaged. A cloud copy 3 through it, encrypted: planned.\\[1pt]
+  \mNone{not managed}.}
+\Mach{mach}{(50.05,17.7)}{The embedded build host}{A single-board computer. Builds and signs the rover images (a restore of the keys never tried). Its disk filled twice (11-26, 11-29); not scraped.\\[1pt]
+  \mPush{DNS, cache unit, reboot gate, scan timer} (since 11-26).\enspace \mHand{build folders, hash server, layers}.}
+% row 4
+\Mach{mach}{(35.25,13.9)}{The DNS box: house DNS}{A home-automation single-board computer; the only house DNS, with the wildcard for the house names. No backup or restore record. An accepted single point until the first launch gate.\\[1pt]
+  \mHand{all of it}, in its own web console.}
+\Mach{mach}{(42.65,13.9)}{The owner's laptop and the devices}{The mobile operator seat. The embedded devices (the rover rig, a small board) take signed A/B updates from the build host and no longer report to the platform.\\[1pt]
+  \mHand{the laptop}; only its VPN watchdog from git.}
+\Mach{mach}{(50.05,13.9)}{Router, switches, line, power}{One feed, no UPS: accepted single points. Dated captures count as declared while under six months old.\\[1pt]
+  \mHand{all of it}.}
+
+% ================================================================ right panel 2 (x 35..57): security and the supply chain
+\draw[layer] (35.0,-0.35) rectangle (57.6,9.9);
+\node[anchor=north west, inner sep=2pt] at (35.15,9.82) {\textbf{Security and the supply chain}\enspace{\scriptsize\color{ink!65}from the commit to the running pod and the public listing; each chip in the colour of its state}};
+\newcommand{\Stage}[5]{% id, name, x, y, chips
+  \node[stage] (st#1) at (#3,#4) {};
+  \node[anchor=north west, font=\bfseries\small, text=pull] at ($(st#1.north west)+(0.15,-0.1)$) {#1\enspace #2};
+  \node[anchor=north west, align=left, inner sep=0pt] at ($(st#1.north west)+(0.15,-0.65)$) {#5};}
+\Stage{1}{Source}{35.2}{9.2}{%
+  \Ch{cP}{\textbf{gitleaks}: whole history, every PR}
+  \Ch{cPl}{A second secret scanner beside it}
+  \Ch{cP}{Lint; IaC scans with expiring triage}
+  \Ch{cP}{SOPS: no plaintext secret in git}
+  \Ch{cP}{\textbf{Renovate}; known-vuln list on its dashboard}
+  \Ch{cX}{Recovery-key decrypt not tried}}
+\Stage{2}{Build and scan}{40.85}{9.2}{%
+  \Ch{cP}{Built only on main, GitHub-hosted}
+  \Ch{cP}{\textbf{Syft} lists packages; \textbf{Grype}, the CVE engine, matches them; before the push}
+  \Ch{cP}{Fails: fixed High/Critical, any KEV}
+  \Ch{cP}{Triage file: 3 loans, each expires}
+  \Ch{cPl}{PR scan of vendor bumps}}
+\Stage{3}{SBOM}{46.5}{9.2}{%
+  \Ch{cP}{CycloneDX SBOM, \textbf{six images}}
+  \Ch{cP}{Bound to the pushed digest}
+  \Ch{cP}{Attested; kept 14 days}
+  \Ch{cPl}{SBOM store, nightly re-match}
+  \Ch{cO}{A tracker: tried, dropped}}
+\Stage{4}{Sign}{52.15}{9.2}{%
+  \Ch{cP}{\textbf{cosign} by digest, main-only key}
+  \Ch{cP}{SLSA provenance + SBOM attest}
+  \Ch{cP}{Site artifact signed (12-08)}
+  \Ch{cX}{App-repo signing model}
+  \Ch{cPl}{Post-quantum keys}}
+\Stage{5}{Registry and delivery}{35.2}{4.25}{%
+  \Ch{cP}{GHCR: the one source (accepted)}
+  \Ch{cP}{Flux verifies the artifact's signature (12-13)}
+  \Ch{cB}{Image mirror at CI only (12-11)}}
+\Stage{6}{Admission}{40.85}{4.25}{%
+  \Ch{cP}{\textbf{Signed app images} (Deny)}
+  \Ch{cP}{Pinned vendors; baseline (Deny)}
+  \Ch{cB}{Vendor signatures (Audit)}
+  \Ch{cB}{Registry list, limits (Audit)}
+  \Ch{cO}{Attestations: not checked here}}
+\Stage{7}{Runtime scan}{46.5}{4.25}{%
+  \Ch{cB}{Weekly in-cluster scan, canary}
+  \Ch{cP}{\textbf{Daily rescan} of pinned images}
+  \Ch{cPl}{Host and kernel CVEs}
+  \Ch{cPl}{CIS benchmark, never run}
+  \Ch{cL}{Falco: at the first public path}}
+\Stage{8}{Listing and alert}{52.15}{4.25}{%
+  \Ch{cP}{Weekly scan failed $\to$ chat}
+  \Ch{cX}{Daily rescan red: e-mail only}
+  \Ch{cP}{A record line per scan; step summaries}
+  \Ch{cP}{Customers' corner: SN-, KI-}
+  \Ch{cPl}{Customer portal}}
+\foreach \a/\b in {1/2,2/3,3/4,5/6,6/7,7/8}{\draw[flow, draw=pull, line width=1pt] (st\a.east) -- (st\b.west);}
+\draw[flow, draw=pull, line width=1pt] (st4.south) -- ++(0,-0.3) -| (st5.north);
 
 % ================================================================ legend and note
 \node[font=\bfseries\small, anchor=west] at (24.0,-0.5) {Legend};
@@ -200,13 +323,19 @@
 \node[single, minimum width=1.1cm, minimum height=0.42cm] at (24.65,-1.8) {};
 \node[how] at (25.35,-1.8) {one copy: a single point};
 \node[plan, minimum width=1.1cm, minimum height=0.42cm] at (24.65,-2.45) {};
-\node[how] at (25.35,-2.45) {planned, not built};
-\node[want, minimum width=1.1cm, minimum height=0.42cm] at (24.65,-3.1) {};
-\node[how] at (25.35,-3.1) {wanted, not designed yet};
+\node[how] at (25.35,-2.45) {planned or decided, not built};
+\node[kindonly, minimum width=1.1cm, minimum height=0.42cm] at (24.65,-3.1) {};
+\node[builtbox, minimum width=1.1cm, minimum height=0.42cm] at (31.15,-1.8) {};
+\node[how] at (31.85,-1.8) {built, not proven};
+\node[how] at (25.35,-3.1) {proven on kind or k3d only};
+\node[anchor=north west, font=\scriptsize, align=left, text width=11cm] at (24.0,-3.6) {%
+  Chips:\enspace \Lc{cP}{1.0cm}{live}\ \Lc{cB}{2.2cm}{built, not proven}\ \Lc{cS}{1.4cm}{kind only}\\[3pt]
+  \phantom{Chips:}\enspace \Lc{cPl}{1.4cm}{planned}\ \Lc{cL}{1.0cm}{later}\ \Lc{cX}{1.0cm}{open}\ \Lc{cO}{4.2cm}{V1.0 only, dropped after a trial, or not done}\\[3pt]
+  Machines: \textcolor{push}{\textbf{push}} from git by a person, \textcolor{hand}{\textbf{by hand}}, or not managed.};
 \node[how, text width=21.6cm, text=ink!75] at (0,-1.35) {%
   \textbf{Green means more than one copy runs, not that a power-off drill proved it.} What a power-off drill has proved is
   written down per part. In a simulation of the third power-off drill (a node lost with Traefik or a pooler on it), about half of the requests
-  failed for about 45 seconds and a few more up to about 90 seconds; the fix is open and the live drill not yet run. The house DNS, the router, the switch, the operator seat and the backup and AI host are single points outside the cluster.};
+  failed for about 45 seconds and a few more up to about 90 seconds; the fix is open and the live drill not yet run. The house DNS, the router, the switch, the operator workstation and the always-on Mac are single points outside the cluster.};
 
 \end{tikzpicture}
 \end{document}

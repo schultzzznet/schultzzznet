@@ -296,16 +296,16 @@ exist yet). [How we work, section 10](how-we-work.html#10-failure-scenarios-simu
 - **The artifact is not signed, and Flux verifies nothing on it.** It is read through a moving tag. Whoever can write that
   package, or merge to main, decides what the cluster runs. Admission checks images, not the artifact. Signing it and verifying
   it in Flux, or pinning a digest, is the stated next step (open). *Update 2026-12-14:* signed by digest since 2026-12-08, and Flux on the home site checks the signature before it applies anything since 2026-12-13. The tag still moves; whoever can merge to main still decides what is signed.
-- **ci-gate is not a required check** (open; *update 2026-12-13:* required on main since 2026-12-10). On 2026-11-10 a test on a throwaway ruleset showed that after the CI fallback, a
+- **ci-gate was not a required check until 2026-12-10** (required since). On 2026-11-10 a test on a throwaway ruleset showed that after the CI fallback, a
   cancelled run's red result won over a green re-run, and the pull request stayed blocked 28 minutes after the green result
   existed. So two other checks are required, and a red job outside them does not block a merge by itself. The fallback itself
-  was removed on 2026-11-12. The check is still not required, and whether that changes is the owner's decision; the test has
+  was removed on 2026-11-12. It stayed not required until the owner made it the third required check on 2026-12-10; the test has
   not been re-run against the new setup (open).
 - **Merges need 0 approvals.** The owner reads important changes, and a reviewer identity for an agent is planned. Branch
   protection on main itself has never been tested by a refused merge; a throwaway ruleset was.
-- **The drift guard is not scheduled.** Two live reads by hand, no daily job with an alert yet (built, not proven as a daily guard). *Update 2026-12-14:* it runs every morning since 2026-12-12 among seven live guards, each failing guard raises an alert, and a missed run raised its alarm on time on 2026-12-14; a clean daily drift result is still owed.
+- **The drift guard runs daily since 2026-12-12**, among seven live guards; each failing guard raises an alert, and a missed run raised its alarm on time on 2026-12-14. A clean daily drift result is still owed. *On 2026-11-20: two live reads by hand, no daily job.*
   V1.0's daily guard ran red from 2026-11-02 to 2026-11-09 and nobody read it, so a guard without delivery is worth little.
-- **Renovate is configured and has not been seen acting** (built). Until it opens pull requests, version bumps are a person. *Update 2026-12-13:* it acts now: patches and digests merge themselves on green (first on 2026-12-08), and everything else waits for the owner's tick.
+- **Renovate acts since 2026-12-08** (live): patches and digests merge themselves on green, and everything else waits for the owner's tick. *On 2026-11-20 it was configured and not yet seen acting.*
 - **The edges are pushed** (hosts, bootstrap, operators, K3s upgrades): the table above.
 - **The kind gate fails for its own reasons too.** On 2026-11-09 five gate runs in 83 minutes, on two branches, gave one green
   and four reds in four different places (the backup drill, a latency check, the fuzz test, the site build). The backup drill's

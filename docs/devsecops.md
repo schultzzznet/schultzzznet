@@ -31,19 +31,14 @@ rather than what it is marketed to prove.
 describe was torn down, and a new cluster was brought up that night and on 2026-11-11 (three
 control-plane servers and three laptop agents). Sections 1 to 5 and 7 describe the new
 platform. Every claim there carries a date and one of four words: **proven** (seen working on a live run, with a date), **built** (in place, not yet seen working),
-**planned**, or **open** (defined once on [how we work](how-we-work.html)). The cluster was about a day old when this page was rewritten;
-on 2026-11-26 it has run for about two weeks, and each part below says when it was read. Figures that are not measured yet say so; none is carried over from
+**planned**, or **open** (defined once on [how we work](how-we-work.html)). Each part below says when it was read. Figures that are not measured yet say so; none is carried over from
 V1.0. V1.0's gates, scanning, exposure and host material moved to
 [History](history.html#v10-security-the-old-chain) on 2026-12-13, in full and dated. Section 6, the measurement traps, is kept in place
 because its lessons did not depend on the platform.
 
-> **Monitoring runs; nothing pages a person (2026-11-26).** The monitoring tenant was merged into the main
-> branch on 2026-11-11 once its two secret files were added. Its first live run failed on a
-> missing-namespace defect in the node exporter manifests, and a one-line fix landed the same day.
-> At 07:00 UTC all 18 Kustomizations were Ready and the monitoring pods were Running. It was read the same day (18 of 18 scrape targets up, 12 alert rules, no dashboards).
-> Since 2026-11-16 alerts reach a chat channel, and one outside dead-man's switch watches the alert
-> heartbeat. Since 2026-11-19 the metrics store runs two replicas. Nothing pages a person
-> (2026-11-26). Anything with nothing to count says "not measured yet".
+> **Monitoring runs; nothing pages a person.** Alerts reach a chat channel since 2026-11-16, an outside dead-man's
+> switch watches the alert heartbeat, and nothing pages, waits for an acknowledgement or escalates (read 2026-12-14).
+> How monitoring came up: [the delivery chain](platform.html). Anything with nothing to count says "not measured yet".
 
 ---
 
@@ -60,14 +55,17 @@ flowchart LR
   DEP["Dependencies<br/>Renovate: patches merge<br/>on green, rest on a tick<br/>(live)"]
   SCAN{"Scan before push<br/>SBOM + vulnerability gate<br/>(live)"}
   SIGN["Sign by digest<br/>+ SBOM and provenance<br/>attestations (live)"]
-  REG[("Registry<br/>one source<br/>of our images")]
+  REG[("Registry<br/>one source<br/>of our images<br/>(live)")]
   ADM{"Admission<br/>signature: Deny (live)<br/>vendor signatures:<br/>report only"}
   RUN["Running pods"]
   RES["Rescans<br/>daily: our pinned images<br/>weekly: every running image<br/>(live)"]
-  LIST["Listings and alerts<br/>triage file, chat alert,<br/>Customers' corner"]
+  LIST["Listings and alerts<br/>triage file, chat alert,<br/>Customers' corner<br/>(live)"]
+  ART["Delivery artifact<br/>manifests signed by digest<br/>(live since 2026-12-08)"]
+  FLUX{"Flux on the home site<br/>checks the artifact's<br/>signature before apply<br/>(live since 2026-12-13)"}
   SRC --> SCAN
   DEP --> SCAN
   SCAN -->|pass| SIGN --> REG --> ADM --> RUN
+  SRC -->|merge to main| ART --> FLUX --> ADM
   RUN --> RES --> LIST
 ```
 
@@ -75,7 +73,7 @@ flowchart LR
 |---|---|---|
 | **Source: secrets** | A secret scanner reads the whole git history on every pull request; it is a required part of the checks job. A guard refuses plaintext in an encrypted-secrets folder | **live**. The scanner is kept until 2027-03-31 although its makers call it feature-complete; a planted-secret test of the history scan and a clean scan of its own image are the conditions, **decided, not built**. A second scanner beside it, that cannot fail the job, is **decided, not built** |
 | **Source: code and config** | Workflow, shell and Dockerfile linters, each from an image pinned by digest and each with a self-test that shows it can fail; an infrastructure-as-code scan of workflows and manifests on every pull request | **live**. A finding is accepted only by a triage entry that expires |
-| **Dependencies** | Renovate keeps digests and versions moving: a 3-day cooldown, patches and digests merge themselves once green, everything else waits for the owner's tick on its dashboard, and security tools wait 14 days | **live**; the first update merged by Renovate itself on 2026-12-08. Only app patches have merged on their own so far; no platform pin has. The dashboard lists unresolved known vulnerabilities |
+| **Dependencies** | Renovate keeps digests and versions moving: a 3-day cooldown (14 days for a major), patches and digests merge themselves once green, everything else waits for the owner's tick on its dashboard, and security tools wait 14 days | **live**; the first update merged by Renovate itself on 2026-12-08. Only app patches have merged on their own so far; no platform pin has. The dashboard lists unresolved known vulnerabilities |
 | **Scan before push** | Every publish builds the exact image it will push, makes an SBOM (Syft) and matches it (Grype). It fails on a fixed High or Critical finding not accepted in the triage file, and on a fixed finding of any severity that is on the public list of vulnerabilities known to be exploited | **live**. Its self-tests plant an old base image and an old logging library with a famous flaw, and both must be refused. A scan of vendor image bumps in pull requests is **planned** |
 | **Build** | Images of ours are built and pushed only on main, on hosted runners. Pull-request CI runs at home, one throwaway VM per job, and pushes nothing. A check enforces the routing | **live** |
 | **SBOM** | A CycloneDX SBOM for each of six images of ours; a check shows its packages sit in the pushed image's layers | **live**; kept 14 days as a run artifact. No SBOM store and no nightly re-match of stored SBOMs: **planned**. A vulnerability tracker was tried for V2.0 and dropped |
@@ -104,7 +102,7 @@ proves is stated per row; "proven" means seen to fail on purpose.
 |---|---|---|---|
 | **Pre-commit** (62 hook ids, 2026-11-11) | on the author's machine | a secret in the working tree, and a **secret scan over the whole history**, plus the check scripts below | built; each hook's self-test is proven below |
 | **Check scripts** (30 scripts in the scripts folder define a `--self-test`, 2026-11-11; 20 of them are named `check-*`, the rest are build, lint and gate helpers) | pre-commit and the pull-request workflow | each one a rule of the repository (an objective is cited, a pin has a marker, a manifest has the right shape) | proven: each self-test plants the failure and must see it caught |
-| **The kind gate** | pull request | the warn gate on a throwaway local cluster: the site applied there, then the checks against it | built, passed once: green on 2026-11-10 after two red attempts, each a flake of the gate itself and fixed since; not shown to pass every time |
+| **The kind gate** | pull request | the warn and location app gates on a throwaway local cluster (the location app's since 2026-12-10, holding its merges): the site applied there, then the checks against it | built, passed once: green on 2026-11-10 after two red attempts, each a flake of the gate itself and fixed since; not shown to pass every time |
 | **The aggregate ci-gate** | pull request | one check that is green only when the others are | **required on main since 2026-12-10**, beside the main check and the objectives line (three required checks). Strict up-to-date is off since 2026-12-09 |
 | **The objectives line** | pull request, by a workflow that runs from the base commit | a pull request that does not say which objectives it touches | proven: the workflow reads the base commit, so a pull request cannot change the script that judges it |
 | **Contract fuzzing against the OpenAPI** | against the reference app | responses that break the published schema | proven: when the fuzz was added (around 2026-11-07 and 11-08) it found eight faults, since fixed. A ninth, a repeated `radius` parameter accepted, was still open on 2026-11-11 |
@@ -126,8 +124,9 @@ two asserted properties of a public edge, and the new platform has no public ent
 ([V1.0's version](history.html#v10-security-the-old-chain)). On 2026-12-13 there is still no public name: an edge
 in front of the ingress is configured from git since 2026-11-25 and publishes nothing, and a referee machine off the
 private network runs the public attack cases against it every night. *Update 2026-12-13:* the SBOM and vulnerability
-gate now runs on the app pull requests and before every image push (the table above); a scan of vendor image bumps in
-pull requests is still **planned**.
+gate runs before every image push on main, and on pull requests for Warn and the pipe view (the table above). The
+location app's pull requests are not scanned yet; its scan runs at publish. A scan of vendor image bumps in pull
+requests is still **planned**.
 
 None of these gates check who, or what, authored the commit. **A change proposed by
 [the cloud model used as a development peer](index.md) walks through the identical gates**,
@@ -255,15 +254,12 @@ runs in report-only mode (**built**, not enforcing); most vendors do not sign, a
 The Flux artifact that carries the manifests to the cluster is **signed since 2026-12-08**, and Flux on the home site
 checks that signature before applying it since 2026-12-13 (**live**).
 
-**Dependency updates.** Renovate is configured: a cooldown of 3 days after release, and patch updates merge
-themselves once every check is green; majors wait 14 days; the security tools and the
-admission and signing engines also wait 14 days and carry `needs-owner`, so they never merge
-themselves; risky areas (workflows, check scripts, hooks, the
-contract) carry a `needs-owner` label and never merge themselves; Kubernetes moves one minor
-at a time; at most 3 pull requests are open and 2 an hour. On 2026-11-11 it was configured but not yet
-seen acting. On 2026-11-27 the owner let patches and digests merge themselves on green; everything else waits for a
-tick on the dependency dashboard, which also lists unresolved known vulnerabilities. Status on 2026-12-13: **live.**
-The first update merged by Renovate itself on 2026-12-08; only app patches have merged on their own so far.
+**Dependency updates** (read 2026-12-13): **live.** Renovate waits 3 days after a release, and 14 days for a major.
+Patches and digests merge themselves once every check is green (the owner's choice of 2026-11-27); everything else
+waits for the owner's tick on its dashboard, which also lists unresolved known vulnerabilities. Security tools and the
+admission and signing engines wait 14 days and always need the owner, as do risky areas (workflows, check scripts,
+hooks, the contract). Kubernetes moves one minor at a time. The first self-merge was on 2026-12-08, an app patch. The
+full description is on [the delivery chain](platform.html#dependency-updates).
 
 **Where CI runs** (2026-11-26). Every pull-request job runs at home since 2026-11-12, on one
 throwaway virtual machine per job, with no secret in that machine. Jobs that hold a key, such as
@@ -335,15 +331,17 @@ application dependencies only, without weakening what it guards against.
 Stated plainly, because a control you misunderstand is worse than one you lack. Written
 2026-11-11, re-read and updated 2026-11-26 and 2026-12-13.
 
-- **A scanner match is a hypothesis, not a vulnerability.** *Update 2026-12-13:* the image gate runs on the app pull
-  requests and before every push; vendor image bumps are not scanned in pull requests (planned).
+- **A scanner match is a hypothesis, not a vulnerability.** A finding says a package name and version match a known
+  flaw; whether the flaw can be reached in this image is not checked. The image gate runs before every push, and on
+  the pull requests of Warn and the pipe view (2026-12-13); the location app's pull requests and vendor image bumps
+  are not scanned in pull requests (planned).
 - **The pull-request gate is narrower than a green check suggests.** It checks the repository's
   rules, the site on a local cluster, the app images for known vulnerabilities, and who is accountable for a change.
   It has no static code analysis, and a vulnerable dependency outside an image of ours (a vendor image bump, a tool)
   merges clean. That is a gap, not coverage.
 - **No host scan and no reboot coordination exist on the new platform. Open (2026-12-13).** The host layer
-  applies, by playbook, a firewall profile and a timer for disk wear, and *asserts* key-only SSH; it does not write the
-  SSH configuration. One owner key is root on all six nodes, has no backup and raises no alert when used. No login
+  applies, by playbook, a firewall profile and a timer for disk wear. Node access rests on a single owner key with
+  more reach than the decision allows, and logins raise no alert: a known gap being worked on. No login
   on the nodes, two keys only and an alert on every login were **decided on 2026-12-12 and are not built**
   ([Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login)). The nodes are not patched,
   scanned or rebooted by anything yet; a reboot coordinator is picked and not installed.
@@ -371,7 +369,7 @@ traps in section 6 stay here, because their lessons did not depend on V1.0.
 ## Read next
 
 - **[High availability, audited](reliability.md)**: the single-fault inventory and the patching incident in full.
-- **[The operations agent](aiops.md)**: the additive-versus-disruptive split behind an automated write path.
+- **[The operations agent](aiops.md)**: why today's agent reads only; the write-path lessons of V1.0 are on [History](history.html).
 - **[Testing, quality gates, and grading our own maturity](quality.md)**: the quality half of the gate table.
 
 ---
