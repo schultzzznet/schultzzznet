@@ -8,7 +8,7 @@ body_read: 2026-12-14
 summary:
   - "**What it is:** the chain from commit to running pod, and for each control what it actually *proves*. Rewritten for the new platform (built 2026-11-10); V1.0's material moved to [History](history.html#v10-security-the-old-chain) on 2026-12-13."
   - "**The supply chain, read 2026-12-13:** a secret scan of all history on every pull request; an SBOM and a vulnerability gate before every image push (a fixed High or Critical, or any known-exploited finding, fails it); six images signed with SBOM and provenance attestations; admission refuses an unsigned image of ours (proven live 2026-11-20); the cluster checks the delivery artifact's signature (since 2026-12-13)."
-  - "**After it runs:** a daily rescan of our pinned images (red on 2026-12-06, green on 2026-12-07 after a fix) and a weekly in-cluster scan of every running image that alerts a chat channel. Vulnerabilities are listed in a triage file with expiring loans and, for customers, as numbered notices on the [Customers' corner](customers.html)."
+  - "**After it runs:** a daily rescan of our pinned images (red on 2026-12-06, green on 2026-12-07 after a fix) and an in-cluster scan of every running image (daily since 2026-12-15, weekly before) that alerts a chat channel. Vulnerabilities are listed in a triage file with expiring loans and, for customers, as numbered notices on the [Customers' corner](customers.html)."
   - "**Not proven or not built:** vendor signatures are checked in report-only mode; no host or kernel scan; no vulnerability tracker (by choice) and no SBOM store yet (planned); the default-deny gap at pod start (2026-11-10) not re-run."
 ---
 
@@ -58,7 +58,7 @@ flowchart LR
   REG[("Registry<br/>one source<br/>of our images<br/>(live)")]
   ADM{"Admission<br/>signature: Deny (live)<br/>vendor signatures:<br/>report only"}
   RUN["Running pods"]
-  RES["Rescans<br/>daily: our pinned images<br/>weekly: every running image<br/>(live)"]
+  RES["Rescans<br/>daily: our pinned images<br/>and every running image<br/>(live)"]
   LIST["Listings and alerts<br/>triage file, chat alert,<br/>Customers' corner<br/>(live)"]
   ART["Delivery artifact<br/>manifests signed by digest<br/>(live since 2026-12-08)"]
   FLUX{"Flux on the home site<br/>checks the artifact's<br/>signature before apply<br/>(live since 2026-12-13)"}
@@ -82,7 +82,7 @@ flowchart LR
 | **Admission** | Our app images must carry the CI signature (Deny, fail closed); vendor images must be on a pinned list (Deny); a baseline pod policy (Deny since 2026-11-21) | **live**. Signed admitted and unsigned refused, proven on the real site 2026-11-20 over 72 rounds. An image signed with *another* key refused is proven only on a throwaway cluster and in CI. Attestations are not checked at admission, because the registry has no referrers API; they are checked in CI and in the daily rescan |
 | **Admission, report only** | Vendor signatures (a keyless check for four vendor components), a registry list and required limits | **built, report only**. Vendor signatures move to Deny after a green gate at home and a week with no fail and no error; no record of that week. Many vendors do not sign, and stay digest-only |
 | **Rescan, daily** | For every image of ours the home site pins: check the signature, provenance and SBOM attestation, then rescan with that day's database | **live**: red on 2026-12-06 (TLS library Highs in two internal tools), green on 2026-12-07 after the fix. It does not scan vendor images, and its red reaches a person only by e-mail, because the workflow holds no chat secret by choice |
-| **Rescan, weekly, in the cluster** | Every Sunday a job lists every running pod's images and scans them, with a canary image that must be found and a minimum list length. It fails on a blind scanner, an untriaged fixed High or Critical in an image of ours, or a known-exploited finding in any image; other vendor findings go into a digest ranked by exploit likelihood (EPSS), which never fails the run | **live** since 2026-11-28; its first findings were fixed. A failed run alerts the chat channel. A record of a first live run is not written yet |
+| **Rescan, daily, in the cluster** | Every morning (Sundays only until 2026-12-15) a job lists every running pod's images and scans them, with a canary image that must be found and a minimum list length. It fails on a blind scanner, an untriaged fixed High or Critical in an image of ours, or a known-exploited finding in any image; other vendor findings go into a digest ranked by exploit likelihood (EPSS), which never fails the run | **live** since 2026-11-28; its first findings were fixed. A failed run alerts the chat channel. A record of a first live run is not written yet |
 | **Hosts and runtime** | Host and kernel scanning, OS patching and reboots, a CIS benchmark run, runtime threat detection | **not built.** The benchmark tool is built and has never run; runtime detection is held until the first public path |
 | **Listings** | Accepted findings in a triage file in git (each loan: id, image, reason, an expiry of at most 90 days; a check fails on an expired one; three on 2026-12-13); one record line per weekly scan kept in the log store; step summaries of each publish and rescan; Renovate's dashboard | **live**. No portal page lists vulnerabilities and no tracker exists in V2.0, by choice |
 | **Listings for customers** | Numbered security notices and known issues, each with a locked public issue | **live** since 2026-12-07 on the [Customers' corner](customers.html). A portal for following items without a GitHub account is **planned** |
@@ -260,6 +260,7 @@ waits for the owner's tick on its dashboard, which also lists unresolved known v
 admission and signing engines wait 14 days and always need the owner, as do risky areas (workflows, check scripts,
 hooks, the contract). Kubernetes moves one minor at a time. The first self-merge was on 2026-12-08, an app patch. The
 full description is on [the delivery chain](platform.html#dependency-updates).
+*Update 2026-12-15:* Renovate works every night instead of on Mondays, and minor updates of the apps' Java libraries and patches of the dashboard, log and trace services now merge themselves too ([how an update gets in](update.html)).
 
 **Where CI runs** (2026-11-26). Every pull-request job runs at home since 2026-11-12, on one
 throwaway virtual machine per job, with no secret in that machine. Jobs that hold a key, such as

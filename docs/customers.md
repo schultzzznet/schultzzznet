@@ -10,7 +10,7 @@ summary:
   - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released or reachable from the internet yet. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
   - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **in progress**: fixed in two of our images, running since 2026-12-06, not yet confirmed by a scan; one more internal component waits for its base image."
   - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
-  - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and every running image every week; a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
+  - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and so is every running image since 2026-12-15 (weekly before); a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
   - "**Following and reporting:** each item has a public issue titled with its number, comments locked so only the owner posts (since 2026-12-07). Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
 
@@ -158,14 +158,15 @@ Each line says how far it goes and when it was read.
   finding with a fix that is known to be exploited fails at any severity, unless a dated loan accepts it.
 - **Every image of ours that runs is scanned again every day,** with that day's vulnerability database, and its
   signature is checked again, so a flaw published after an image was built shows up the next day. **Every image that
-  runs,** vendor images included, is scanned once a week in the cluster. Both scans found real problems on their first
+  runs,** vendor images included, is scanned in the cluster every day since 2026-12-15 (once a week before). Both scans found real problems on their first
   runs, on 2026-11-29; the fixable ones were fixed the same day ([Now](now.html)). A vendor image's High or Critical
-  finding without a known exploit does not fail the weekly scan; it goes into a ranked list that drives the next update.
+  finding without a known exploit does not fail that scan; it goes into a ranked list that drives the next update.
 - **Dependency updates** arrive as pull requests from Renovate, an update bot, and pass the same checks as any change.
   Since 2026-11-28 patch and digest updates of ordinary dependencies are set to merge themselves, after a three-day wait
   and only once every check is green. Security tools, platform infrastructure such as the database and the login
   service, monitoring, the machines' own pins and anything the owner approves never merge themselves; they wait for
-  the owner. Security updates are not held back by the weekly schedule. The platform's own images are rebuilt and
+  the owner. Security updates are not held back by the schedule, which is every night since 2026-12-15
+  (weekly before). The platform's own images are rebuilt and
   re-pinned by the signed delivery pipeline, not by Renovate. The first Renovate update was merged on 2026-12-07, by
   hand; none had yet been seen merging on its own (read 2026-12-07). The rule is to go up a version: a pin needs a
   stated reason and an expiry ([How we work](how-we-work.html)).

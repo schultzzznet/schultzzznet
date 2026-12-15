@@ -101,7 +101,7 @@ nothing is exempt, not that nothing is red.
   secrets. Review by an agent would be a second identity, not independent judgement.
 - **Dependency updates:** Renovate runs. Since the owner's decision of 2026-11-27, patches and digests merge themselves
   once every check is green, after a 3-day cooldown; everything else waits for the owner's tick. The first such merge
-  was on 2026-12-08 (read 2026-12-13).
+  was on 2026-12-08 (read 2026-12-13). *Update 2026-12-15:* more kinds merge themselves now ([how an update gets in](update.html)).
 
 *V1.0 repository (retired 2026-11-10), kept as history.* This was a one-person repository, so the gate was CI, not a second human. One person read and
 pushed every change and was accountable for it. **That changed on 2026-10-18, in form but not in

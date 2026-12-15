@@ -343,6 +343,8 @@ only on a conflict since 2026-12-11. A hook checks the markers that tell it wher
 it merged by itself was on 2026-12-08, an app patch; no platform pin has merged by itself yet. Security tools and the
 admission and signing engines wait 14 days and always need the owner. Details: [DevSecOps](devsecops.html#5-secrets-and-the-supply-chain-honestly).
 
+*Update 2026-12-15:* Renovate works every night instead of on Mondays, and minor updates of the apps' Java libraries and patches of the dashboard, log and trace services now merge themselves too ([how an update gets in](update.html)).
+
 ---
 
 ## Supply chain
@@ -355,8 +357,8 @@ admission and signing engines wait 14 days and always need the owner. Details: [
   2026-11-20.
 - **Vendor images** are admitted by a closed list plus a digest pin (Deny). A keyless check of the vendors' own
   signatures runs in report-only mode for the four that sign; for the rest the digest is the only trust. Open.
-- **What runs is rescanned**: our pinned images daily, every running image weekly, and a failed weekly scan alerts the
-  chat channel. No vulnerability tracker runs, by choice; an SBOM store is planned.
+- **What runs is rescanned**: our pinned images daily, and every running image daily too since 2026-12-15 (weekly before). A
+  failed scan of the running images alerts the chat channel. No vulnerability tracker runs, by choice; an SBOM store is planned.
 - **The delivery artifact** is signed since 2026-12-08, and Flux checks that signature before applying it since 2026-12-13.
 
 One lesson holds regardless of the cluster: **a vulnerability scanner only matches what it can
