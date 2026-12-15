@@ -18,6 +18,7 @@
     - { title: High availability, url: /reliability.html }
     - { title: Quality & maturity, url: /quality.html }
     - { title: How we work, url: /how-we-work.html }
+    - { title: How an update gets in, url: /update.html }
 - section: Academy
   pages:
     - { title: Academy, url: /academy.html }
@@ -48,4 +49,5 @@
     - { title: Lessons, url: /lessons.html }
     - { title: Tool choices, url: /choices.html }
     - { title: An incident, url: /incident.html }
+    - { title: A near miss, url: /near-miss.html }
     - { title: Compliance, url: /compliance.html }

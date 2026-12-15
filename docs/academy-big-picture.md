@@ -305,7 +305,7 @@ exist yet). [How we work, section 10](how-we-work.html#10-failure-scenarios-simu
   protection on main itself has never been tested by a refused merge; a throwaway ruleset was.
 - **The drift guard runs daily since 2026-12-12**, among seven live guards; each failing guard raises an alert, and a missed run raised its alarm on time on 2026-12-14. A clean daily drift result is still owed. *On 2026-11-20: two live reads by hand, no daily job.*
   V1.0's daily guard ran red from 2026-11-02 to 2026-11-09 and nobody read it, so a guard without delivery is worth little.
-- **Renovate acts since 2026-12-08** (live): patches and digests merge themselves on green, and everything else waits for the owner's tick. *On 2026-11-20 it was configured and not yet seen acting.*
+- **Renovate acts since 2026-12-08** (live): patches and digests merge themselves on green, and everything else waits for the owner's tick. *Update 2026-12-15:* every night instead of on Mondays, and minor updates of the apps' Java libraries and patches of the dashboard, log and trace services now merge themselves too ([how an update gets in](update.html)). *On 2026-11-20 it was configured and not yet seen acting.*
 - **The edges are pushed** (hosts, bootstrap, operators, K3s upgrades): the table above.
 - **The kind gate fails for its own reasons too.** On 2026-11-09 five gate runs in 83 minutes, on two branches, gave one green
   and four reds in four different places (the backup drill, a latency check, the fuzz test, the site build). The backup drill's
