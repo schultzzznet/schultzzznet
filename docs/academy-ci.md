@@ -1,16 +1,16 @@
 ---
 title: "Academy: CI at home"
-tldr_what: "Module 1 of the Academy: how every pull request job runs on two old desktop machines at home, one fresh virtual machine per job that takes exactly one job and is then deleted."
-tldr_why: "It exists because the hosted minutes and a $20 limit ran out and every hosted job failed within a second. Each job VM holds no secret and has no route out except an allow-list proxy and DNS. 470 jobs in five days, median wait 1.2 minutes."
+tldr_what: "Module 1 of the Academy: how every pull request job runs on four old machines at home, one fresh virtual machine per job that takes exactly one job and is then deleted."
+tldr_why: "It exists because the hosted minutes and a $20 limit ran out and every hosted job failed within a second. Each job VM holds no secret and has no route out except an allow-list proxy and DNS. 13 days of jobs in December would have cost about $120 hosted."
 tldr_use: "A design for cheap, isolated self-hosted CI you can copy, the race it failed once and how that was guarded, and an exercise that builds an allow-list CI job with k3d on a laptop in about ten minutes."
-reread: 2026-11-20
+reread: 2026-12-16
 body_read: 2026-11-20
 summary:
   - "**What it is:** every pull request job runs on the estate's own hardware since 2026-11-12. One fresh virtual machine per job, registered as a runner that takes exactly one job, then deleted."
-  - "**Why:** this account's included hosted minutes were used up by about day 10 of November. On 2026-11-12 the $20 spending limit was spent too, and every hosted job began to fail within a second. Home CI costs electricity, not minutes. It is slower than hosted, not faster."
+  - "**Why:** this account's included hosted minutes were used up by about day 10 of November. On 2026-11-12 the $20 spending limit was spent too, and every hosted job began to fail within a second. Home CI costs electricity, not minutes. From 2026-12-03 to 2026-12-15 it ran 2,232 jobs, about 20,000 minutes: about $120 at the hosted price. The electricity is not measured."
   - "**Isolation:** the job VM has no route out except an allow-list proxy and an allow-list DNS, and holds no secret. Broken on purpose on 2026-11-09 on the predecessor host, it went red only when both firewall layers were opened in both directions. The same break test on today's two hosts is open."
-  - "**Read 2026-11-20, for 2026-11-16 to 2026-11-20:** 470 home jobs, each iMac busy 30 to 32% of the time. For jobs that wait on no other job, the median wait was 1.2 minutes. 41 jobs waited over 5 minutes, 18 of them while a host was free: a pickup fault, open, nothing built yet."
-  - "**Not proven:** the claim rule failed once under a real race (2026-11-11), and the guard written for it is proven against fakes only. Also not proven: host priority in the journals, a kind gate on the spare laptop, a host failing mid-job being picked up by another, and an alert that reaches a person today."
+  - "**Speed, read 2026-12-16:** with an image mirror and a package cache beside the job, the kind gate's median fell from 35.8 to 21.0 minutes, inside the 10 to 27 minutes it took hosted. The median wait for a runner was 3.1 minutes for that gate and 1.2 for the checks."
+  - "**Not proven:** the claim rule failed once under a real race (2026-11-11), and the guard written for it is proven against fakes only. Also not proven: host priority in the journals, a kind gate on the spare laptop, a host failing mid-job being picked up by another, and that the alert for a dead host ever reached a person."
 ---
 
 # Academy 1: CI at home
@@ -21,7 +21,7 @@ summary:
 
 [Academy](academy.html) · module 1 of 13
 
-This module explains how pull request CI runs on two old desktop machines in a house, and what it took to make that safe and boring. It goes deeper than the short accounts in [How we work, section 6](how-we-work.html#6-home-ci) and [Where CI runs](platform.html#where-ci-runs). Those two pages describe the state of 2026-11-10 and 2026-11-11: until 2026-11-12 a route job sent work home only when a host was idle, and a watchdog fell back to hosted runners. Both were removed on 2026-11-12, when every pull request job moved home. Every claim here carries a date and one of the site's four words: **proven**, **built**, **planned**, **open**.
+This module explains how pull request CI runs on four old machines in a house (two desktops that take every job, and a laptop and a small desktop that take the small ones), and what it took to make that safe and boring. It goes deeper than the short accounts in [How we work, section 6](how-we-work.html#6-home-ci) and [Where CI runs](platform.html#where-ci-runs). Those two pages describe the state of 2026-11-10 and 2026-11-11: until 2026-11-12 a route job sent work home only when a host was idle, and a watchdog fell back to hosted runners. Both were removed on 2026-11-12, when every pull request job moved home. Every claim here carries a date and one of the site's four words: **proven**, **built**, **planned**, **open**.
 
 ## The problem it solves
 
@@ -35,7 +35,31 @@ So the problem has three parts:
 2. **Safety.** A CI job runs whatever the pull request says. Running it on a machine in the house must not give it the house network, the router, or any credential.
 3. **Availability.** The old platform once lost 11 days of CI when hosted jobs were refused. The new path must keep working, and say clearly when it does not.
 
-Speed is not one of the goals. The kind gate takes 26 to 40 minutes at home (median 36.8) against roughly 10 to 27 minutes hosted, depending on the month and the size of the gate. The case for home CI is saved minutes, not time.
+Speed was not one of the goals, and at first home was clearly slower: in November the kind gate took 26 to 40 minutes at home (median 36.8) against roughly 10 to 27 minutes hosted, depending on the month and the size of the gate. Most of that was downloading. Since 2026-12-11 an image mirror and a package cache stand beside the job VMs and outlive them, and the median is 21.0 minutes (23 passed runs, 2026-12-11 to 2026-12-16, against 35.8 in the week before). The case for home CI is still the saved minutes.
+
+## Hosted, rented or at home
+
+There are three places to run these jobs. The same design, one throwaway environment per job and a cache that outlives it, works on the last two.
+
+| | Hosted by GitHub | A rented server | At home (ours) |
+| --- | --- | --- | --- |
+| What you pay | $0.006 a minute above the included ones, for a small Linux machine | A fixed sum a month, whatever runs | Electricity, on machines we already had. **Not measured** |
+| Our jobs, 2026-12-03 to 2026-12-15 | 2,232 jobs, about 20,000 minutes: about $120, if they took as long there | Two weeks of rent | No bill for minutes |
+| Upkeep | None | Yours: patches, disk, access | Yours, and the hardware, the power and the network too |
+| Isolation between jobs | A fresh virtual machine each | What you build | A fresh virtual machine each, with an allow-list as its only way out |
+| If a job breaks out | GitHub's machine, not yours | The rented server and what it holds. It is not in your house | A machine in your house, and the token it holds |
+| Cache | Fetched again into each job, or GitHub's own cache | On the disk, at once | On the disk, at once |
+| When it is down | Wait for GitHub | Jobs queue | Jobs queue. Four machines, two of which can run the big gate |
+
+What decides it:
+
+- **Few minutes:** stay hosted. Nothing to look after is worth more than the bill.
+- **Many minutes, no spare machine:** a rented server is the simple answer.
+- **Many minutes, spare machines, and you want to learn how it works:** at home. That is us.
+
+Two things we do not claim. **That home is cheaper in total:** nobody has measured the electricity, and the upkeep is real work. **That home is safer in every way:** a job is boxed in harder than in a plain container, but the machine stands on a house network, so the box has to hold. That is why there are two firewall layers and no secret inside a job.
+
+Two rules hold for both rented and home machines. **Private repositories only:** on a public one, anyone who opens a pull request runs code on your machine. **No key in a pull request job:** ours that need one run hosted, on the main branch.
 
 ## How it works
 
@@ -51,7 +75,7 @@ Speed is not one of the goals. The kind gate takes 26 to 40 minutes at home (med
 | The allow-list proxy | Squid, on the bridge address | Lets the VM reach a named list of hosts over HTTPS, refuses the rest, logs every refusal |
 | The allow-list DNS | On the bridge address | Answers for the allowed names and anything under them, and for the whole parent domains of the blob-store patterns. The proxy, not the DNS, decides what is reached |
 | The heartbeat | A repository variable per host | `<UTC time> <state>`, written once a minute |
-| The liveness alert | A probe on an always-on machine outside the hosts | Meant to raise an alert when a controller is dead, hung or silent. Its target was retired on 2026-11-10, so today it reaches nobody (**open**, see below) |
+| The liveness alert | A probe on an always-on machine outside the hosts | Meant to raise an alert when a controller is dead, hung or silent. Since 2026-12-02 it posts to the cluster's alert manager again; that a message reached a person was never seen (**open**) |
 
 ### One job, start to finish
 
@@ -141,7 +165,7 @@ At the end of every pull request run, an aggregate job named `ci-gate` needs eve
 
 - **Two iMac CI hosts** from 2013, each with 8 threads, about 15 GB of RAM and a SATA SSD, running Ubuntu with a ZFS root and Incus. Both serve both pools, both have priority 0. One job VM at a time each.
 - **An old laptop as a small-only spare**, with 4 threads and a smaller VM (3 vCPU, 8 GiB). Priority 1, so it waits up to 90 seconds for a free iMac. It has never completed a kind gate, so it does not serve the gate pool.
-- *Added 2026-12-13:* **a 2014 desktop with 8 GB as a second small-only host**, back since 2026-12-10, also priority 1. It sleeps when idle and the always-on machine wakes it when a job waits (applied, not yet proven). An image mirror on the two iMacs and a Java package cache on their job bridge were applied on 2026-12-11; their records are owed.
+- *Added 2026-12-13:* **a 2014 desktop with 8 GB as a second small-only host**, back since 2026-12-10, also priority 1. It sleeps when idle and the always-on machine wakes it when a job waits (applied, not yet proven). **An image mirror and a Java package cache** run on the two iMacs since 2026-12-11. They took the kind gate's median from 35.8 to 21.0 minutes (recorded 2026-12-16; other changes landed the same day, so the split between them is not known), and no Java download failed in 71,571 requests from 2026-12-12 to 2026-12-15.
 - **Hosted runners** for the few jobs that hold a key or a write token: building and signing the reference app's image and publishing the site on a push to main, and a weekly scheduled upstream check.
 - **The liveness probe** on an always-on machine that is not a CI host. It reaches each host through an SSH key forced to one read-only probe command.
 - **Main's protection**, read on 2026-11-20: two required checks (the checks bundle and the objectives line), linear history, and branches must be up to date before merge. The protection binds admins, so a merge without green required checks is refused for everyone. The repository allows only squash merges. Because a branch must be up to date, a push to main runs no check: the merged tree is the tree the pull request proved. If that setting were turned off, a check after merge would be needed. *Update 2026-12-13:* it was turned off on 2026-12-09 for speed, and `ci-gate` became the third required check on 2026-12-10. The check after the merge, a promotion gate before the live site moves, is decided and not built ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
@@ -176,7 +200,7 @@ To stop a host, touch its disable file. No new VM starts; a running job finishes
 | `disabled` | the disable file exists | wait |
 | `withheld` | a gate it cannot clear or read (a unit down, the disk, the load, an expired token) | wait |
 
-A time that stops moving means dead or hung, whatever the last word was. When a pull request waits, compare the queue with the heartbeats. A queued run older than 15 minutes while a host reads a fresh `free` is a bug in the claim rule, the cap or a label. With a stale or non-free heartbeat it is a host problem, and the controller's journal on that host says why. Until the alert reaches someone again, this reading by hand is the only watch.
+A time that stops moving means dead or hung, whatever the last word was. When a pull request waits, compare the queue with the heartbeats. A queued run older than 15 minutes while a host reads a fresh `free` is a bug in the claim rule, the cap or a label. With a stale or non-free heartbeat it is a host problem, and the controller's journal on that host says why. Until the alert is seen to reach someone, this reading by hand is the watch to trust.
 
 ### What breaks, and how we recover
 
@@ -202,8 +226,8 @@ A time that stops moving means dead or hung, whatever the last word was. When a 
 | --- | --- |
 | A job VM cannot reach the LAN, the router or the internet directly | **proven** 2026-11-09 on the predecessor spike host, by breaking it on purpose: the probe went red only when both firewall layers were opened, in both directions, with a hand-made masquerade. Either layer alone held. There the second layer was a container engine's default forward drop. IPv6 paths in a broken state were not tested. The current two hosts carry the same host table (**built**); their second layer is not documented and no break test has run on them (**open**) |
 | The real kind gate passes at home through the controller | **proven** 2026-11-10 on a throwaway pull request, on the third attempt. The two reds were flakes in the gate itself, each fixed. 32 min 20 s, 1.2 to 1.35 times a hosted run that month |
-| The liveness alert fires on a stopped controller and clears | **proven** once, 2026-11-10: active about 3 minutes after the stop, cleared after the start, against the old cluster's alert manager. That alert manager was retired the same day. A new delivery path is **built**, but the installed copy of the probe has not been updated to use it, so today a dead host raises nothing that reaches anyone (**open**). That a message ever reached a person was not seen, and the hung and unreachable paths are self-tests only |
-| Which aggregate gate result a merge reads after a cancelled run | **proven** 2026-11-10 on a throwaway ruleset: after a run was cancelled and its job re-run as a separate dispatched run, the cancelled run's red `ci-gate` blocked the merge. The dispatched run's green never reached the pull request, which stayed blocked 28 minutes after it existed. A full re-run of the original run cleared it. The fallback that caused this was removed on 2026-11-12. `ci-gate` is still not a required check (**open**) |
+| The liveness alert fires on a stopped controller and clears | **proven** once, 2026-11-10: active about 3 minutes after the stop, cleared after the start, against the old cluster's alert manager. That alert manager was retired the same day. The probe has posted to the new cluster's alert manager since 2026-12-02 (**built**). That a message ever reached a person was not seen (**open**), and the hung and unreachable paths are self-tests only |
+| Which aggregate gate result a merge reads after a cancelled run | **proven** 2026-11-10 on a throwaway ruleset: after a run was cancelled and its job re-run as a separate dispatched run, the cancelled run's red `ci-gate` blocked the merge. The dispatched run's green never reached the pull request, which stayed blocked 28 minutes after it existed. A full re-run of the original run cleared it. The fallback that caused this was removed on 2026-11-12. `ci-gate` is a required check since 2026-12-10 |
 | Two hosts take jobs at once | **proven** 2026-11-11: two VMs ran in parallel, one per host |
 | The claim rule prevents a double start | **open**: failed in live use on 2026-11-11. Two hosts started a VM for one job 7 seconds apart, because the runner list had not yet shown the first host's fresh runner. Cost: one host's capacity for a job's length, no wrong result. The surplus guard was written for it and is **built**, proven against fakes only. How long the list really lags is not measured |
 | The controller's logic | **built**: a self-test against fakes, and a mutation test that breaks the controller 221 ways; all 221 are caught |
@@ -218,7 +242,7 @@ A time that stops moving means dead or hung, whatever the last word was. When a 
 
 **Read 2026-11-20, from GitHub's job times for 2026-11-16 to 2026-11-20.** This is a reading in a plan entry, not yet a dated record of its own. 470 jobs ran at home. The iMacs were busy 32% and 30% of the time, the laptop 13%. For the jobs that wait on no other job (the checks bundle, the objectives check, the kind gate), the median wait from queued to started was 1.2 minutes, mostly the fresh VM starting. The 90th percentile was 5.5 minutes for the checks bundle and 8.4 for the gate. 41 jobs waited more than 5 minutes, the worst 115. 18 of those 41 waited while a host was free: a pickup fault, not a lack of capacity (**open**: found 2026-11-20, nothing built yet). Two full-size job VMs (6 vCPU, 10 GiB each) do not fit on one 8-thread, 15 GB iMac, so a second, smaller slot per host for small jobs is **planned**, after the small VM size is measured. The checks job needs about 2 CPU and 4 GiB.
 
-What none of this proves: that home CI is as fast as hosted (it is not), or that it survives every host being down (jobs queue for up to 24 hours, by design).
+What none of this proves: that home CI is as fast as hosted (the two were never run side by side with today's caches), or that it survives every host being down (jobs queue for up to 24 hours, by design).
 
 ## Try it yourself
 
