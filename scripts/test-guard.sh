@@ -704,7 +704,7 @@ scratch
 sed -i.bak 's/<!-- now:start -->//' "$tmp/site/README.md"
 must_fail "a README without the now block" "$now_rule"
 scratch
-sed -i.bak 's/^  - text: "A key custody proof/  - text: "On delli7c1, a key custody proof/' "$tmp/site/docs/_data/now.yml"
+sed -i.bak '1,/^  - text: "/s/^  - text: "/  - text: "On delli7c1, /' "$tmp/site/docs/_data/now.yml"  # the first plain item, whatever it says
 grep -q delli7c1 "$tmp/site/docs/_data/now.yml" || { echo "FAIL: the planted machine name did not land in now.yml"; exit 1; }
 must_fail "a machine name in a Now item" "fleet hostnames"
 (cd "$root" && python3 scripts/build-now.py --self-test)

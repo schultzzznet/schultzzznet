@@ -1,14 +1,14 @@
 ---
 title: "Talk: groups that move together"
 description: "Talk, a planned private messenger for groups that meet in the real world: a bike club, a running group, a family. Four examples, how it works, what it keeps private, and what exists today (nothing of the new version yet)."
-tldr_what: "Talk is a planned private messenger for groups that do things together, such as a Monday cycling training or a Saturday long run. The group gets a chat, a live map while the event runs, and a result page afterwards. Nothing of the new version is built yet."
+tldr_what: "Talk is a private messenger in the making for groups that do things together, such as a Monday cycling training or a Saturday long run. The group gets a chat, a live map while the event runs, and a result page afterwards. Only the first slice (join by invite, chat) is built, on a test cluster, and it is not encrypted yet."
 tldr_why: "Every message and every position is meant to be end-to-end encrypted, so only the people in the group can read them, not even the people who run the server. It is designed for people in several groups at once, with recurring events."
 tldr_use: "Read the four examples to see what the app is for, the privacy page for what it will keep, and the dated status lines for what exists. A pre-page for the app store listing: the support and privacy pages are linked below."
 reread: 2026-12-09
 body_read: 2026-12-09
 summary:
   - "**What it is (planned):** a private messenger for groups that meet in the real world. A group has events; an event can repeat every week; each time it happens, the group sees each other on a live map, and afterwards gets the results."
-  - "**Status, 2026-12-09:** nothing of the new version is built. An earlier version was built and ran on the previous cluster; it never had users and is gone. This page describes the design, not an app you can install."
+  - "**Status, 2026-12-19:** only the first slice is built (join by invite, chat), and it runs on a test cluster for its owner. It is not end-to-end encrypted yet. An earlier version was built and ran on the previous cluster; it never had users and is gone. This page describes the design, not an app you can install."
   - "**Privacy, as designed:** messages and positions are end-to-end encrypted; only members can read them; the track of a finished event is kept encrypted and each person can delete their own; sign-up is by invite only; there is a way to report a message and to download your data."
   - "**First slice (planned):** group, event, occurrence, everyone included by default, tracking that starts by itself, and the live map. The test is simple: a second phone joins by QR or tap and the two see each other on the map, with no help."
   - "**Second slice (planned):** results and history for finished events. Three questions about it are still the owner's to settle, listed at the end."
@@ -124,7 +124,7 @@ Questions, deletion and getting help: the [support page](talk-support.html).
 | Date | What | State |
 | --- | --- | --- |
 | 2026-12-09 | The design: groups, events, occurrences, live tracking, results, end-to-end encryption | Written, in the private design pages. Not built. |
-| 2026-12-09 | The app and its server | Not built. No screenshots, no store listing, no way to try it. |
+| 2026-12-18 | The first slice of the app and its server: join by invite, chat | Built, on a test cluster only, for its owner. Not end-to-end encrypted yet. No store listing, no way to try it. |
 | After the location-sharing app's work has merged (no date) | **Slice 1:** group, event (repeating if wanted), occurrence, everyone included, tracking that starts by itself, the live map | Planned |
 | After slice 1 has been used by people (no date) | **Slice 2:** results and history of finished events | Planned |
 | After both, and the owner's go | First release, invite-only, in the phone app stores | Planned. Not a date. |
