@@ -1,15 +1,16 @@
 ---
 title: The apps
-tldr_what: "The apps the platform proves itself against: Warn (road hazards) runs at home, the pipe view (a read-only view of the CI line) runs since 2026-12-01, Loc8 (location in invite-only groups) is built and tested but not live, Talk is a design, and a web page for Warn is decided."
-tldr_why: "Each app pushes a slice through every layer, and each state is written as it is: a location core merged and tested on a throwaway cluster is still not live, and an app that does not exist yet is called a design, not a feature."
+tldr_what: "The apps the platform proves itself against: Warn (road hazards) runs at home, the pipe view (a read-only view of the CI line) runs since 2026-12-01, Loc8 (location in invite-only groups) runs at home since 2026-12-15 for the owner only, Talk's first slice runs on a test cluster, and a web page for Warn is decided."
+tldr_why: "Each app pushes a slice through every layer, and each state is written as it is: an app that only its owner uses is not called released, and a slice that runs on a test cluster is not called live."
 tldr_use: "A realistic small app set to test a platform with, a sign-in pattern where the app never sees the password, and a web page design that keeps tokens out of the browser and shows strangers only rough positions."
-reread: 2026-12-14
-body_read: 2026-12-14
+reread: 2026-12-19
+body_read: 2026-12-19
 description: The apps on the new platform - hazard warnings, location sharing, messaging, a CI line view and a planned web page - what runs, what is built, what is only designed.
 summary:
   - "**Live at home (2026-12-13):** the Warn backend (its latest signed build pinned 2026-12-12) with its login service, and the pipe view, a read-only view of the CI line, since 2026-12-01: the first timed *app in a day*, 6 h 24 min to live."
-  - "**Built, not live:** Loc8 is merged and green on its own kind gate, which holds its merges and caught a real geofence bug on 2026-12-10. Since 2026-12-13 it opens on a map with your own dot, drawn from the phone's GPS with no server in between; groups start from Share with someone, and only then are positions sent, to that group. The owner uses it on a test cluster; it is not on the home site yet."
-  - "**Designed, not built:** Talk (groups, repeating events, end-to-end encryption; no code in V2.0), and a web page for Warn (decided 2026-12-06): a compiled web app inside Warn's own image, a server session so the browser holds no token, and a public 'nearby' view with rough positions only. Its code waits for Loc8's first slice."
+  - "**Live at home for its owner only:** Loc8, since 2026-12-15, and since 2026-12-17 also away from home on the owner's own devices, with a second step at sign-in. It opens on a map with your own dot; groups start from Share with someone, and only then are positions sent, to that group. Nobody else has an account, and a power-off drill and more safety checks come before anyone gets one."
+  - "**On a test cluster:** Talk's first slice, join a group by invite and chat. Messages are **not** end-to-end encrypted yet; that comes before the first release to others."
+  - "**Decided, not built:** a web page for Warn (2026-12-06): a compiled web app inside Warn's own image, a server session so the browser holds no token, and a public 'nearby' view with rough positions only."
   - "**What they are not:** a product. None is in an app store, the Android builds are debug-signed, registration is closed. V1.0's apps, screenshots and bugs are on [History](history.html#v10-apps-what-loc8-warn-and-talk-did)."
 ---
 {% assign s = site.data.stats %}
@@ -23,14 +24,14 @@ summary:
 ![Flutter](https://img.shields.io/badge/client-Flutter-02569B?logo=flutter&logoColor=white)
 ![Warn](https://img.shields.io/badge/Warn-backend%20live%20at%20home-2EA44F)
 ![Pipe view](https://img.shields.io/badge/pipe%20view-live%20since%202026--12--01-2EA44F)
-![Loc8](https://img.shields.io/badge/Loc8-built%2C%20not%20live-B9770E)
-![Talk](https://img.shields.io/badge/Talk-design%20only-1F618D)
+![Loc8](https://img.shields.io/badge/Loc8-live%2C%20owner%20only-2EA44F)
+![Talk](https://img.shields.io/badge/Talk-on%20a%20test%20cluster-B9770E)
 ![Warn web](https://img.shields.io/badge/Warn%20web%20page-decided%2C%20not%20built-lightgrey)
 
 The apps are the load the platform proves itself against. **Warn** maps road hazards that people report, **Loc8**
 shares location inside small invite-only groups, **Talk** is a messenger with groups and live events, and the **pipe
 view** shows the platform's own CI line. Warn, Loc8 and Talk are phone apps: a Flutter
-client for Android and iOS with a Spring Boot service on the platform (Talk only as a design). The pipe view is already
+client for Android and iOS with a Spring Boot service on the platform (Talk on a test cluster only). The pipe view is already
 a page in the browser, and Warn is to get one too, beside its Flutter apps. Together they push a slice through every layer: identity,
 ingress, database, metrics, a signed image, a client release.
 
@@ -40,16 +41,16 @@ Registration is off in the login service's realm file in git (the live setting w
 account. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on
 [History](history.html#v10-apps-what-loc8-warn-and-talk-did); this page is about V2.0.
 
-## What runs, what is built, what is designed (read 2026-12-13)
+## What runs, what is built, what is designed (read 2026-12-19)
 
-| App | State | What that means, 2026-12-13 |
+| App | State | What that means, 2026-12-19 |
 |---|---|---|
 | **Warn backend** | **live** at home | Runs on plain HTTP on the home network, 2 to 4 replicas, on a three-instance database with a quorum rule for failover since 2026-12-03. Its latest signed build was pinned on 2026-12-12. It answered every request during the power-off drill of 2026-11-25. Its contract is fuzzed in CI |
 | **Warn client** (Flutter) | **built** | Moved into the new repository on 2026-11-12. The owner's first sign-in through the new login service worked on 2026-11-16 (the owner's word only), and deleting an account was shown live the same day. No CI, release path or store material for it yet |
 | **Pipe view** | **live** at home since 2026-12-01 | A read-only view of the CI line. It was the first timed *app in a day*: 6 h 24 min from start to live; the record is partial, because the owner's first use is recorded in words only. Updated through 2026-12-12: the train order on top, a section for what is not scheduled, a Now tab, cell times and failure reasons |
-| **Loc8 core** | **built**, not live | Merged on 2026-12-10 (five slices in one bundle), with three more slices after it: members, leaving and deleting a group, joining by code with the group owner's approval, trails and your own history (positions are kept 7 days). Its own kind gate is green and holds its merges; it caught a real bug before main (below). Its home files exist, but it is not listed on the home site, so it does not run there. Owed: the owner's walks with the phone, a storage key and bucket, and the go for the site |
-| **Loc8 phone apps** | **built**, debug only | The phone client and the streaming-trial app exist as debug builds, with no release path. The owner runs the client against a throwaway cluster on the operator workstation, over the private network. *Since 2026-12-13 (slice L1):* the app opens on a map, not on a list of groups. Your own dot comes from the phone's GPS while the app is open and is not sent unless you share with a group; groups start from a "Share with someone" sheet (make a group, or join with a code). The trial's 30-minute walk on a mobile network is owed |
-| **Talk** | **designed**, no code in V2.0 | A model of groups, events and repeating occurrences; an end-to-end encryption design built on the open MLS standard (recommended, not built); event-flow slices written, none built. Its public page: [Talk](talk.html) |
+| **Loc8 core** | **live** at home since 2026-12-15, for its owner only | Merged on 2026-12-10 (five slices in one bundle), with three more slices after it: members, leaving and deleting a group, joining by code with the group owner's approval, trails and your own history (positions are kept 7 days). Its own kind gate is green and holds its merges; it caught a real bug before main (below). At home it runs as two copies on two machines: one was stopped while messages were flowing, and none was lost. Its database is in the weekly restore test. Since 2026-12-18 a group's owner can make others admins. Owed: the owner's outdoor walks on record |
+| **Loc8 phone apps** | **built**, debug only | The phone client and the streaming-trial app exist as debug builds, with no release path. The owner uses the client against the home site. *Since 2026-12-13 (slice L1):* the app opens on a map, not on a list of groups. Your own dot comes from the phone's GPS while the app is open and is not sent unless you share with a group; groups start from a "Share with someone" sheet (make a group, or join with a code). The trial's 30-minute walk on a mobile network is owed |
+| **Talk** | **first slice built**, on a test cluster only | Since 2026-12-18: join a group by invite, chat, see the members. Messages are not end-to-end encrypted yet: that design, on the open MLS standard, is recommended and not built, and it comes before the first release to others. Events with live positions are designed, not built. Its signed build exists, and its move to the home site has started. Its public page: [Talk](talk.html) |
 | **Warn web page** | **decided** 2026-12-06, **not built** | Below |
 
 **The bug the location gate caught (2026-12-10).** A position stored before sharing was turned on hid the later ones
@@ -63,7 +64,7 @@ GPS while the app is open; it goes through no server, no queue and no log. While
 that group, and the map says who you share with. Sharing starts only when you make or join a
 group and turn it on, and the map says who you share with. The phone runs one location stream at a time, so the dot
 and the group sharing cannot fight over the GPS. What this does not prove: anything about value or use by another
-person. Only the owner has used it, on a test cluster.
+person. Only the owner has used it.
 
 ## The web page next to the Flutter apps (decided, not built)
 

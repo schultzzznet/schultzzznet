@@ -109,30 +109,33 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-14 19:30 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-19 06:08 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- The new package cache is being watched for three working days of builds before the build-speed work is called finished.
+- The chat app is moving from the test cluster to the home cluster, for the owner's own accounts first.
+- The location app is in daily use by its owner, to find what breaks in real life.
+- The read-only view of the build line is getting a page that shows the delivery gates of each change: docs, review, build, tests, security and the rest.
+- A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([Applications](https://schultzzznet.github.io/schultzzznet/applications.html#the-mower)).
 - The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on.
-- The weekly restore test of both databases runs at home; its results are read and recorded next.
 
 **Waiting on the owner:**
 
-- Whether the build-speed focus is over, and which order of work holds after it.
-- The go for the location app on the home site, after the owner's walks with the phone.
-- A key custody proof, about ten minutes, with the workstation off.
+- The go for two waiting updates.
+- The owner's part of the chat app's move home.
+- A sensor test on the robot mower's motors, before their controllers are bought.
+- A few outside readers for this site, before the quarter ends.
 - The second power-off drill again, once both new apps run at home.
 
 **Next, in order:**
 
-1. A web server library in two apps moves to its fixed release, so two dated security exceptions can be removed before they lapse.
-2. The location app gets a proper way to share a group's invite, by the phone's share sheet or a QR code, then its move to the home site.
-3. The chat app's first slice (groups, events and live positions) is built after the location app's core.
+1. The chat app gets events, with live positions while one is on.
+2. The waiting software updates are taken one at a time, the low-risk ones first.
+3. The quarter's goals are scored honestly at its end, and published in January.
 4. The full trial runs start on the main line in report-only mode, before a promotion gate guards the live site.
-5. Every change that must be applied to a machine after it merges will be tracked until it is applied, with a daily list of what is owed.
+5. Every change that must be applied after it merges will be tracked until it is applied, with a daily list of what is owed.
 
 <!-- now:end -->
 
