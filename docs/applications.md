@@ -73,7 +73,7 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 
 ## The mower
 
-**What it is.** A project to replace the brain of old robotic lawn mowers with an RTK-GPS pattern-mowing stack, keeping the drive motors, blade and battery. It is a learning application, **not the killer app**. The north star ("drop it into any garden") is an aspiration, not a result. Everything is at the bench stage: no mower has been opened or driven, no RTK fix has ever been obtained, and nothing has cut grass. The repository has 268 commits, counted from the repository on 2026-11-12.
+**What it is.** A project to replace the brain of old robotic lawn mowers with an RTK-GPS pattern-mowing stack, keeping the drive motors, blade and battery. It is a learning application, **not the killer app**. The north star ("drop it into any garden") is an aspiration, not a result. Everything is at the bench stage: a real mower was opened on 2026-12-18 but has not been driven by our software, no RTK fix has ever been obtained, and nothing has cut grass. **The mower in depth, with pictures, the teardown, the parts list and the twelve steps to first mowing, is on [its own page](mower.html).** The repository has 268 commits, counted from the repository on 2026-11-12.
 
 The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a microcontroller, motor drivers, wheel tachometers (712 ticks per turn), a camera, a gyro and a hobby GNSS receiver, on a printed LEGO Technic frame from the [printing](#3d-printing) work. The microcontroller is the safety authority: it stops the motors when the Pi's heartbeat is missing for 500 ms, and on a stalled payload motor. The rig on the floor is the *bench-v8* profile (weight moved back, 2026-11-07); *bench-v9*, for a new fisheye camera, is a draft whose camera numbers are not measured.
 
@@ -100,7 +100,8 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | Turns steered by the gyro | planned | 2026-12-13 | Not done. The rig last ran a build without the measured scale |
 | A fisheye camera for the rig | planned | 2026-12-13 | Its daylight test is not done, and the rig profile for it is a draft |
 | Turn scatter of about 5 degrees on lane runs | open | 2026-12-13 | The ticks cannot see wheel slip; the gyro, fitted on 2026-12-11, is the intended fix once turns are steered by it |
-| RTK base and fix, mower teardown, cutting safety, docking | planned | 2026-11-12 | The roadmap says Phase 0 |
+| Mower teardown | proven | 2026-12-18 | Opened: an 18 V tool battery, three brushless motors with hall sensors, a 2G-only modem, a magnetic stop button. A second build on its body is decided (2026-12-19); none of its twelve steps is done. [The mower page](mower.html#the-real-mower-opened-2026-12-18) |
+| RTK base and fix, cutting safety, docking | planned | 2026-12-21 | RTK is parked until spring; nothing is bought. The roadmap says Phase 0 |
 | Cloud app and phone client on the new cluster | frozen | 2026-12-13 | Never deployed; kept in the old repository until the mower needs a backend |
 
 **What the platform still lacks for it.** A place for telemetry to arrive and be alerted on, the rig work merged to its main branch, and a signing path for the image that is not the embedded project's own. The most useful thing the rig has produced is not a platform feature: ticks flattered curves, and ink and tape told the truth. An independent referee is the same habit the rest of this site argues for.

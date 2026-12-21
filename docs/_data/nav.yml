@@ -44,6 +44,7 @@
 - section: Hardware
   pages:
     - { title: Embedded (Yocto), url: /yocto.html }
+    - { title: The robot mower, url: /mower.html }
     - { title: 3D printing, url: /printing.html }
 - section: Judgement
   pages:
