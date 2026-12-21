@@ -7,7 +7,7 @@
 # when a headline figure disagrees with a newer progress.yml or stats.yml, or when the README block is out of step.
 # Each item is one plain sentence; a link names a site page. Nothing here may name a machine, an address, an exact
 # software version, a place where a secret is kept, or how a weakness could be used.
-as_of: "2026-12-21 20:09 UTC"
+as_of: "2026-12-21 20:56 UTC"
 headline:
   - label: "Build-order steps done"
     figure: "steps_done"
@@ -29,6 +29,8 @@ headline:
     also: "14 open"
 done_recently:
   - date: "2026-12-21"
+    text: "The robot mower has its own page, with pictures: the bench rig that draws on the floor, the real mower opened, the parts list and the twelve steps to first mowing. The embedded page grew too ([The robot mower](mower.html), [Embedded](yocto.html))."
+  - date: "2026-12-21"
     text: "Local AI models were tested on our own kind of code next to cloud models. The best local one solved every task of the hard test, at about nine times the time ([Local models, measured](local-models.html))."
   - date: "2026-12-19"
     text: "The test of local models found two weak spots in code both apps share; both were fixed the same day, with tests."
@@ -42,12 +44,10 @@ done_recently:
     text: "The chat app's first slice runs on the test cluster, tried on two devices: join a group by invite and chat. It is not end-to-end encrypted yet ([The apps](apps.html))."
   - date: "2026-12-17"
     text: "The location app can be used away from home, by the owner's own devices only, with a second step at sign-in ([The apps](apps.html))."
-  - date: "2026-12-17"
-    text: "Several of the platform's own images moved to builds with security fixes; what runs is now checked for known flaws every morning."
 running:
   - text: "The chat app is moving from the test cluster to the home cluster, for the owner's own accounts first."
   - text: "The location app is in daily use by its owner, to find what breaks in real life."
-  - text: "A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([Applications](applications.html#the-mower))."
+  - text: "A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([The robot mower](mower.html))."
   - text: "The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on."
 waiting_on_owner:
   - text: "The go for the waiting updates."
