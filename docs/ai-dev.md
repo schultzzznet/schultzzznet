@@ -224,6 +224,8 @@ What it does not show:
 - One of the 35B model's two misses is partly the test's fault: the task only implied the rule its hidden test checks.
 - No local model has yet run the operations agent's own checks, so [the daily model](aiops.md) does not change.
 
+Every run, every miss and how the tests work: [Local models, measured](local-models.html).
+
 ---
 
 ## Where the line still sits
