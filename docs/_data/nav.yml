@@ -40,6 +40,7 @@
   pages:
     - { title: Alerting & ops agent, url: /aiops.html }
     - { title: AI in development, url: /ai-dev.html }
+    - { title: "Local models, measured", url: /local-models.html }
 - section: Hardware
   pages:
     - { title: Embedded (Yocto), url: /yocto.html }
