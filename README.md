@@ -109,7 +109,7 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-21 20:09 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-21 20:56 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
@@ -117,7 +117,7 @@ What is moving this week, from the same data file as [the Now page](https://schu
 
 - The chat app is moving from the test cluster to the home cluster, for the owner's own accounts first.
 - The location app is in daily use by its owner, to find what breaks in real life.
-- A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([Applications](https://schultzzznet.github.io/schultzzznet/applications.html#the-mower)).
+- A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
 - The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on.
 
 **Waiting on the owner:**
