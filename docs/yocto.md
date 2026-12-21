@@ -3,13 +3,14 @@ title: Embedded — a custom Linux image with a real supply chain
 tldr_what: "The embedded side: a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots with RAUC, with a rollback proven on hardware, a reproducible remote build and a bill of materials."
 tldr_why: "The best story is making a vulnerability scanner tell the truth: the obvious setup reports zero findings on an image with known vulnerabilities. The page also retracts two false claims and records a real automatic fall-back to the other slot after power cuts."
 tldr_use: "A worked signed-OTA setup for a small board, the steps that turn a scanner's zero into a short list a person can act on, and the limits that remain without secure boot."
-reread: 2026-12-14
+reread: 2026-12-21
 body_read: 2026-11-26
 summary:
   - "**What it is:** a custom Yocto Linux image for a Raspberry Pi, updated over the air in signed A/B slots (RAUC), with a rollback proven on hardware, built remotely and reproducibly, and producing a bill of materials. The tracker it fed was inside V1.0 and is gone since 2026-11-10; a new one is not built (2026-11-26)."
   - "**The best story:** making a scanner tell the truth. The obvious implementation reports zero findings on an image that demonstrably has known vulnerabilities; getting from zero, to about a hundred raw matches, to a short list a person can act on is the engineering."
   - "**Two claims were false on 27 October** (nightly upload refused since at least 24 September; no device reporting since 1 September). The fix was never shown to have run, and the tracker is now gone (2026-11-10), which supersedes the device-reporting claim as well: see [below](#two-claims-on-this-page-were-false-on-27-october)."
   - "**Since 2026-11-26:** the build host is partly managed by a playbook from the platform repository (its disk filled twice, a free-space alert is owed); the five released update bundles have a second, checksum-verified copy in the platform's object store (2026-12-02); a board split, a Pi 4 profile and a secure-boot specification sit on an unmerged branch. [Below](#update-2026-12-13)."
+  - "**New on 2026-12-21:** [Yocto explained for a newcomer](#yocto-in-ten-minutes-for-a-newcomer), an update [step by step](#an-update-step-by-step), the [secure-boot chain](#secure-boot-designed-not-built) (designed, not built), the [i.MX 8M Nano work](#the-second-board-an-imx-8m-nano), the build [in numbers](#the-build-in-numbers) and the [robot platform](#the-robot-platform-on-top) on top."
   - "**Still true, and used lately:** the A/B path carries an image for a small wheeled test rig, where power cuts during boot caused an unplanned, automatic fall-back to the other slot. Limits as before: no secure boot, and the bootloader and kernel are shared between slots. The board does not report to the new cluster: the owner retired the fleet heartbeats for now on 2026-11-22."
 ---
 
@@ -106,8 +107,58 @@ cluster and stands as written. The delivery side did, and it is gone.*
   set back to the Pi 3 on 2026-11-25. A draft pull request would use the image as a VPN subnet router at a second site;
   nothing of it is built.
 - **The second board** (an i.MX 8M Nano dev unit) has survey and backup scripts, a board brief and a written secure-boot
-  chain on an unmerged branch. Nothing has been built, flashed or booted.
+  chain, merged on 2026-12-15 ([below](#the-second-board-an-imx-8m-nano)). Nothing has been built, flashed or booted.
 - **"The embedded build in the cluster" is parked** until the apps are done.
+
+---
+
+## Yocto in ten minutes, for a newcomer
+
+Most of this page assumes you know what Yocto is. This section is for those who do not.
+
+**Yocto is not a Linux distribution. It is a kit for building your own.** You describe what the
+device should contain, and the kit builds every piece from source: the compiler, the kernel, the
+libraries, the programs and the final disk image. The result is an image with exactly what you
+asked for and nothing else, built the same way every time. For a device that must run for years
+and be patched, that is the point: you know every package on it and where it came from.
+
+The parts:
+
+| Part | What it is | In one line |
+|---|---|---|
+| BitBake | The build engine | Reads recipes and runs their tasks in the right order, in parallel |
+| Recipe (`.bb`) | How to build one piece | Where the source is, how to configure, compile and package it |
+| Layer | A folder of recipes and settings | You stack layers: the base, a board's layer, your own on top |
+| Machine | The board | Which CPU, which bootloader, which kernel settings |
+| Distro | The policy | Which features are on, which init system, which hardening flags |
+| Image recipe | What goes on the device | A list of packages plus feature bundles; that is all an image is |
+| sstate | The shared build cache | Each task's output is kept under a hash of all its inputs |
+
+**Why the cache is not cheating.** Every task's output is stored under a fingerprint of everything
+that went into it: the source, the settings, the outputs of the tasks before it. If the fingerprint
+matches, the stored output is what a rebuild would make, so it is reused. Change one setting and only
+the tasks it reaches are built again. That is what makes a build of more than 5,000 tasks practical
+on a small machine.
+
+**Making your own distribution, in five steps:** pick the layers you need, write your own layer, pick
+a machine, write an image recipe, then build and change one thing at a time.
+
+**How ours is split.** A core layer holds what is the same on every board: the images, the update
+bundles, the update configuration, the place for data that must survive an update. A board layer
+holds what is not: the bootloader and kernel tweaks, the boot script, the kernel command line. A
+third layer, for the i.MX 8M Nano, is a skeleton. The robot platform stacks one more layer on top
+(a minimal image, then a robot base image, then a product image such as the
+[mower](mower.html)'s). Five board profiles exist (three Pi generations, a generic 64-bit Arm board
+and the i.MX 8M Nano), each saying whether it can do A/B boot, how far secure boot can go on it, and
+whether it is proven on hardware. Only one is proven: the Pi 3 B+, with a rollback on hardware on
+2026-08-30. (The split and the profiles are on an unmerged branch; see the update above.)
+
+**What the move to the 6.0 release taught us.** The old all-in-one download was retired; 6.0 comes
+as three separate parts. The vulnerability check was replaced by a new one, and our own bill of
+materials scripts needed no change. Two old habits became errors. The base image was a clean build
+of 5,080 tasks. Earlier, on 2026-08-29, two releases sharing the same folders broke the nightly build
+twice in one day: release paths were written out in about 13 places across 8 scripts. Now one setting
+picks the release, and going back is a one-line change.
 
 ---
 
@@ -141,6 +192,53 @@ the slot it picked; a successful start-up resets it. A kernel panic reboots the 
 automatically after a fixed delay rather than hanging, so a broken image spends its attempts
 quickly and the bootloader falls back on its own. **Nothing in userspace has to survive for
 the recovery to work**, which is the only design that helps when what you broke is userspace.
+
+### An update, step by step
+
+1. **The card has five parts:** a shared boot partition, root filesystem A, root filesystem B, a
+   data partition (which also holds the updater's state) and a home partition.
+2. **The update is one signed bundle.** It carries a "compatible" name tied to the board, so a bundle
+   built for one board refuses to install on another.
+3. **The slot is written as a raw block.** No filesystem is made on the device. The first attempt
+   copied files instead and failed at 99 percent, because the minimal image has no tool to make a
+   filesystem.
+4. **The bundle streams over the network** into the idle slot, read in ranges, so the device does
+   not need room for a second copy.
+5. **The updater flips the boot order.**
+6. **The bootloader's script picks the first slot with tries left** (three), takes one off and tells
+   the kernel which slot it is and to reboot ten seconds after a panic.
+7. **A healthy start marks the slot good**, which resets its tries. Three failed starts and the
+   bootloader falls back on its own.
+
+Releases are named by date (year, month, patch), tagged in git with a provenance file, and the
+device reports its release. Six were cut between July and September 2026, one of them withdrawn.
+A compressed read-only slot is 35 MB against 164 MB for a plain one.
+
+One trap worth knowing (2026-08-19): after marking a slot bad, marking the *other* slot good
+leaves the bad one out of the boot order, and the device runs on one slot with no fallback.
+Marking the other slot *active* is the command that keeps both.
+
+Not built: updating the kernel over the air (it sits on the shared boot partition today) and
+checking the running root filesystem block by block.
+
+### Small things that kept the image honest
+
+- **The bootloader stops only for a typed word** (2026-09-18). Before, any byte on the serial line
+  stopped it, and the satellite receiver on that line chatted all the time, so boots hung at the
+  bootloader prompt. The same change closes an easy way into the device for anyone at the serial
+  port.
+- **The root filesystem is read-only, and we checked who wrote to it** (2026-09-19). A board was
+  compared with its image and four programs were found writing to the root. Their data moved to the
+  data partition.
+- **The build fails if the SSH configuration it carries drifts** (2026-10-07), after a board locked
+  itself out. The image carries the public keys it trusts.
+- **Each image names itself**, after two boards claimed the same name on the network. Its file names
+  carry the board, the git revision and a mark if the tree had local changes. The stamp is kept out of
+  the build cache's fingerprints: the first try caused 164 cache errors.
+- **The release script refuses an image with a network password baked in.**
+- **A software kit for app developers works** and an example app ran on the board (2026-09-16). The
+  larger, extensible kit does not build yet.
+
 
 ---
 
@@ -347,6 +445,88 @@ Constraints like that are why the image contents get audited.
 
 ---
 
+## Secure boot: designed, not built
+
+Today nothing checks the bootloader or the kernel. The update bundles are signed, and that is the
+only link proven. The chain we designed, on paper:
+
+| Stage | What checks it | State (2026-12-21) |
+|---|---|---|
+| 0. Boot ROM in the chip | Nothing; it is the root | given |
+| 1 and 2. First loader and bootloader | Depends on the board (below) | designed |
+| 3. Kernel, in a signed package | A 2048-bit RSA key built into the bootloader, marked required | an opt-in setting, never built |
+| 4. Root filesystem, checked block by block | Its hash carried inside the signed kernel package | not started |
+| 5. Update bundles | Signature checked before install | **proven on the Pi 3 B+** |
+
+How far each board can go, honestly:
+
+- **Pi 3 B+:** only against an attacker over the network. Anyone with the card in hand wins.
+- **Newer Pi boards:** "soft". The key sits in a chip that can be re-flashed.
+- **i.MX 8M Nano:** the chain can be tested end to end while the chip is still open; it logs a failed
+  check but does not enforce it. Enforcing is one fuse decision, and it cannot be undone.
+
+The rules written for it: every step needs a negative test (change one byte, expect the boot to
+refuse; "a check that has never failed is not proven"); one key per trust decision; and no fuse is
+burned without a written decision covering where the key's fingerprint is recorded, the backup, the
+recovery path, and the answer to "what if the keys are lost". **No fuse is burned; nothing of this is
+booted on any board.**
+
+## The second board: an i.MX 8M Nano
+
+A small industrial-class board as the second target, to prove the pipeline is not tied to one maker
+of boards. The work so far, with four rules: back up first, prove without writing, nothing that cannot
+be undone without a written decision, and no device data in git.
+
+| Date | What |
+|---|---|
+| 2026-09-24 | Read-only survey scripts and a backup of the board's built-in storage, checked with a checksum on both ends |
+| 2026-10-05 | A brief for extracting the board support, with a checker |
+| 2026-11-07 | The secure-boot chain for this chip and a layer skeleton |
+| 2026-12-15 | Merged to the board repository's main branch |
+
+The plan has seven steps and writes nothing to the board's storage before step 5: first our kernel
+through the existing bootloader, then our boot image loaded into memory over USB. **The survey has not
+been run on the unit yet, so nothing is built, flashed or booted.** No board definition exists yet.
+
+## The build, in numbers
+
+| What | Number |
+|---|---|
+| Tasks in a build | about 3,524 for the first image (5.0 line); 5,080 for the 6.0 base; 5,411 for the A/B image; 5,282 for the bundle |
+| Source mirror | 18 to 22 GB; pushing 19 GB again takes about 3.5 minutes |
+| Build cache | 24.6 GB |
+| Git sources | 38 clones, 6.1 GB, the kernel alone 5.6 GB; they could not be mirrored until a setting told the build to pack them |
+| Saved by sharing caches | about 36 GB of duplicates (2026-08-30) |
+| Restore drill | 25 release files restored into an empty store, every checksum matching (2026-09-25) |
+| A full build | "a few hours" on a small Arm machine with 16 GB; the wall-clock time is not measured, so no figure is given |
+
+Lessons in the numbers: the mirror was never actually written to from 2026-07-03 to 2026-08-12 and
+nobody noticed; caches and mirrors together (42.6 GB) overflowed a 40.2 GB store; and the account that
+writes to the cache is a supply-chain key, so it is scoped (checked: allowed in its folder, refused
+outside it, refused for admin).
+
+## The robot platform on top
+
+The image carries the robots: the [mower](mower.html) and a small wheeled rover share one platform,
+which a machine joins only if it follows three rules. The computer is not in the hard real-time loop,
+the safe state is "stop", and its telemetry fits a shared shape.
+
+- **One wire protocol, three languages.** Frames are packed so a zero never appears inside one, carry
+  a checksum and a version byte, and use whole numbers only. The C, Python and Go versions are tested
+  against the same recorded frames.
+- **The microcontroller acts only when armed, fault-free and hearing a heartbeat** (500 ms timeout).
+  A hard fault stops it on the same tick; a softer fault must last three ticks (about 60 ms) before it
+  disarms.
+- **One update patches both chips.** The image carries the microcontroller's firmware and writes it at
+  every boot, so the two always match (proven 2026-10-07).
+- **Power cuts are expected.** The boot partition is written straight through, the log survives a
+  power cut, and the bootloader's settings are snapshotted (2026-10-26).
+- **A trap:** a stock kernel builds about 1,860 module packages, and the minimal image installs 3.
+
+A video rover (dispatch, drive, dock, charge) exists in simulation only; no hardware is built.
+
+---
+
 ## Traps that only real hardware finds
 
 All of which passed every check that was not a physical device.
@@ -360,7 +540,7 @@ marker or the panic-reboot setting, so userspace could not tell which slot it wa
 safety net. Only a serial console showed the truth. On the 5.0 line the bootloader is
 therefore pinned, with the reason recorded. On the 6.0 line the stock, newer bootloader works,
 proven on hardware by the same rollback test on 2026-08-30. So the fault was one specific
-release, narrowed to the 2025.04 one, and the mechanism is still unknown.
+release of the bootloader, and the mechanism is still unknown.
 
 **The read-only variant panicked on first boot after an update**, twice, for two different
 reasons. The boot partition is *shared* between both slots and is not part of an over-the-air
@@ -433,7 +613,7 @@ that the first device had not:
   it needs a later generation with fused keys. The update *bundles* are signed and verified
   before installation, but nothing verifies the bootloader itself, so an attacker with
   physical access to the storage card wins. Signed updates protect the delivery path, not the
-  device.
+  device. The chain for a later board is [designed, not built](#secure-boot-designed-not-built).
 - **The bootloader and kernel are shared between slots**, so anything that needs a new kernel
   needs a physical re-flash. The A/B guarantee covers the root filesystem only.
 - **The CVE database's own completeness is assumed.** Nothing here validates it.
@@ -450,6 +630,7 @@ that the first device had not:
 
 ## Read next
 
+- **[The robot mower](mower.html)**: the product image on top of this one, with the bench rig's results and the mower's teardown.
 - **[Applications of the platform](applications.html)**: where this image sits among the workloads the platform is meant to carry, with what the platform still lacks for it.
 - **[DevSecOps, end to end](devsecops.md)**: the same supply chain pointed at a cluster.
 - **[How the platform builds and ships things](platform.md)**: the delivery chain this page shares (V1.0, retired 2026-11-10; read it with that label).
