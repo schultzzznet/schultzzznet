@@ -10,6 +10,7 @@ summary:
   - "**Who reviews, honestly (2026-11-26):** one human login authors and merges in the new platform repository, and the AI co-author trailer is on its commits. Required approvals are 0. A proposal routes review by risk, the owner on rules, secrets and anything live and a reviewer agent with its own identity on the rest; it is Proposed, and the reviewer identity does not exist."
   - "**What the rules say:** agents merge only when the owner asks, never with the admin override, and never change protection, rulesets, environments or secrets. A second AI identity would not be independent judgement."
   - "**How much is AI-assisted:** the effect on quality is still not measured. Old repository history (before 2026-11-10) is kept, dated, further down."
+  - "**Local models (2026-12-21):** on one 32 GB desktop Mac, a 30B model solved every task of a hard repository test, as Claude Sonnet did, at about nine times the time. A faster 35B model missed 2 of 12. [The results](#local-models-against-a-cloud-model-on-our-kind-of-code-december-2026)."
   - "**The point of the page:** AI accelerates the work and verification is still the job."
 ---
 
@@ -186,6 +187,42 @@ expect and check for.
 > them: read the value back off the live system before you believe the report, including the
 > report the model just gave you. The page you are reading was itself corrected on
 > 2026-10-09, again on 2026-11-11, and again on 2026-11-26, by a fact audit against the live system and the repositories.
+
+---
+
+## Local models against a cloud model, on our kind of code (December 2026)
+
+*Added 2026-12-21; measured 18 to 21 December 2026.* Can a model that runs at home do real engineering work here? Three tests
+were written for this platform's kind of code and run on one desktop Mac (M2 Max, 32 GB) with nothing else running. The Claude
+models ran in the cloud, for scale.
+
+- **The code test:** one question at a time. 15 to write, 12 to fix, and 9 reviews with 27 planted faults.
+- **The hard repository test:** the model gets tools (read, search, edit, run the tests) in a small repository. The tasks are a
+  bug with two faults, a feature with a database upgrade, a refactor, a review with 12 planted faults, and a real bug from our own
+  Go code, three tries each. Hidden tests grade the work, and each task was first shown to fail on deliberately wrong solutions.
+
+| Model | Runs | Code test: write, fix, review | Hard test: code runs, review faults | Hard test time |
+| --- | --- | --- | --- | --- |
+| Claude Sonnet 5.5 | cloud | 13/15, 12/12, 26/27 | 12/12, 27/36 | 18 min |
+| Glimmer 1.5, 30B | at home | 11/15, 11/12, 27/27 | 12/12, 28/36 | 2 h 38 |
+| Qwen4 35B-A3B, 4-bit | at home | 12/15, 11/12, 22/27 | 10/12, 19/36 | 2 h 16 |
+| Qwen4 35B-A3B, 3-bit | at home | 9/15, 10/12, 21/27 | not run | – |
+| KAT-Coder V2.5 | at home | 2/15, 8/12, 11/27 | not run | – |
+| qwen3, 4B (the operations agent's model) | at home | 0/15, 0/12, 9/27 | not run | – |
+
+What it shows:
+
+- **A 30B model at home did the hard tasks as well as the cloud model**, about nine times slower. It writes about 16 tokens a second.
+- **The faster 35B model (about 51 tokens a second) is fine for single questions.** On the hard test it missed 2 of 12 code
+  runs and found clearly fewer review faults, and it used the machine's memory almost to the limit.
+- **Every model, the cloud one included, missed some planted faults.** Sonnet missed the same three in every try: a password on
+  the command line, a cookie without its safety flags, and reading a whole video into memory for each request.
+
+What it does not show:
+
+- It is one machine, three tries per task, and tests we wrote ourselves; an AI wrote the harness and the tasks, as with everything here.
+- One of the 35B model's two misses is partly the test's fault: the task only implied the rule its hidden test checks.
+- No local model has yet run the operations agent's own checks, so [the daily model](aiops.md) does not change.
 
 ---
 
