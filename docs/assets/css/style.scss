@@ -231,3 +231,15 @@ table.hist-months {
 @media (prefers-color-scheme: dark) {
   .hist-gantt .hist-track { background: rgba(255, 255, 255, 0.08); }
 }
+
+// Santa's grotto (docs/grotto.md): the replay of the rig's drive.
+.grotto {
+  max-width: 640px;
+  margin: 1.2rem auto;
+
+  canvas { display: block; width: 100%; border-radius: 10px; border: 6px solid #a51c27; box-sizing: border-box; }
+  .grotto-say { min-height: 1.6em; margin: 0.6rem 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .grotto-buttons { text-align: center; }
+  button { font: inherit; padding: 0.4rem 0.9rem; margin: 0.2rem; border: 0; border-radius: 6px; background: #a51c27; color: #fff; cursor: pointer; }
+  button:hover, button:focus-visible { background: #7d121b; }
+}
