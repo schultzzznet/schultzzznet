@@ -93,11 +93,8 @@ stand in for it. From the site you can take:
 > [*status*](https://schultzzznet.github.io/schultzzznet/status.html) or
 > [*Recently*](https://schultzzznet.github.io/schultzzznet/#recently).
 
-[![Scheduled jobs](https://img.shields.io/endpoint?url=https%3A%2F%2Fhealthchecks.io%2Fbadge%2F3f30fa97-f736-45eb-befc-7e77b7%2Fj_HAzc4M.shields&label=scheduled%20jobs&logo=prometheus&logoColor=white)](https://healthchecks.io)
-[![Public endpoint 7d](https://img.shields.io/uptimerobot/ratio/7/m803634462-26ba093afb66ea071e032353?label=public%20endpoint%207d&logo=uptimerobot&logoColor=white)](https://stats.uptimerobot.com/uA0nWd408c)
-[![Public endpoint 30d](https://img.shields.io/uptimerobot/ratio/30/m803634462-26ba093afb66ea071e032353?label=30d&logo=uptimerobot&logoColor=white)](https://stats.uptimerobot.com/uA0nWd408c)
 
-V1.0 (retired 2026-11-10): those three badges were live and are retired with it (the public entrance is gone); the paragraph is kept as history. They were graded from outside the system they grade: a heartbeat
+V1.0 (retired 2026-11-10) had three live badges here. They were retired with it and removed on 2026-12-22; the paragraph is kept as history. They were graded from outside the system they grade: a heartbeat
 for the scheduled jobs, and an off-site probe of the public entrance. They were depressed on purpose
 by reboots and fault injection, so they were not an availability promise. Everything else on this
 page is text, and I have stopped badging tool names: a badge that prints "Kubernetes" proves nothing.

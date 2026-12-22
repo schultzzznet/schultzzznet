@@ -223,11 +223,11 @@ since 2026-12-12 the private map is generated from three registers, and a hook f
 \textcolor{push}{\textbf{push}}: OS and K3s by playbook from the operator workstation; everything inside the cluster \textcolor{pull}{\textbf{pull}}ed by Flux. & \stLive & Nothing patches or reboots the nodes (a reboot coordinator is picked, not installed). The newest Ubuntu LTS everywhere: \dDecided\ 2026-12-11.\\
 \Group{5}{The way in}
 \textbf{The edge} (a single-board computer) & The only public entrance: the VPN service's public tunnel (Funnel) goes to a proxy, which goes to the ingress. On 2026-11-25 the backend was up, the name pinned, nothing published, 404 for every name. &
-\textcolor{push}{\textbf{push}}: only the proxy's file, an accepted push path, reviewed 2027-01-31; the rest is as V1.0 left it. & \stBuilt\ publishes nothing & Publishing Warn waits for the private names first. Key-only SSH owed.\\
+\textcolor{push}{\textbf{push}}: only the proxy's file, an accepted push path, reviewed 2027-01-31; the rest is as V1.0 left it. & \stBuilt\ publishes nothing & Publishing Warn waits for the private names first. Its hardening is a known gap.\\
 \textbf{The VPN account} & The private network between the machines, its private route (HTTPS names only the owner's devices reach) and its public tunnel. Decided: the core apps get a name from it, the private route first, the public tunnel once anyone else uses an app; no own domain, no own CA. The private route was used once, for the location app's first trial (2026-12-07). Loc8 stays private by design. &
 \textcolor{hand}{\textbf{declared by nothing}}: its access rules and the tunnel setting live only in the account. & \stBuilt & \stGap\ undeclared settings.\\
 \textbf{The referee} (a single-board computer) & Kept off the private network; runs the public attack cases through the tunnel every night. &
-\textcolor{push}{\textbf{push}}: its schedule, an accepted push path, reviewed 2027-01-31. & \stProven[2026-11-25] first four cases & Its result alerts nobody yet. Key-only SSH owed.\\
+\textcolor{push}{\textbf{push}}: its schedule, an accepted push path, reviewed 2027-01-31. & \stProven[2026-11-25] first four cases & Its result alerts nobody yet. Its hardening is a known gap.\\
 \textbf{The DNS box} & The only house DNS, with the wildcard for the house names. & \textcolor{hand}{\textbf{by hand}} in its own console; no backup or restore record. & \dAcc\ until the first launch gate & A second resolver.\\
 \textbf{Router, switches, line, mains} & One feed, no UPS. & \textcolor{hand}{\textbf{by hand}}; dated captures count as declared while under six months old. & \dAcc\ single points & --\\
 \Group{5}{CI: the builders and their job VMs}
@@ -237,7 +237,7 @@ since 2026-12-12 the private map is generated from three registers, and a hook f
 \textbf{Caches} & An image mirror and a Java package cache on the two gate hosts since 2026-12-11, after a public registry's pull limit stopped two gates. CI only, not the cluster. & \textcolor{push}{\textbf{push}}. & \stBuilt\ applied, records owed & Whether they end the build failures.\\
 \Group{5}{Beside the cluster}
 \textbf{The always-on Mac} & The backup store (copy 1 of the database backups; the second copy of the rover release files); the local model and the model router; the read-only operations agent; seven daily live guards; the runner alert and the wake-up; the camera recorder (out of scope). &
-\textcolor{push}{\textbf{push}}: the agent, the model, the guards and the alert scripts (allowed until 2027-03-31). \textcolor{hand}{\textbf{by hand}}: the backup store, its container VM, the recorder. & \stProven[2026-11-10/15] restores;\ \stLive\ agent (read only), guards;\ \stProven[2026-12-14] missed-run alarm & Key-only SSH owed.\\
+\textcolor{push}{\textbf{push}}: the agent, the model, the guards and the alert scripts (allowed until 2027-03-31). \textcolor{hand}{\textbf{by hand}}: the backup store, its container VM, the recorder. & \stProven[2026-11-10/15] restores;\ \stLive\ agent (read only), guards;\ \stProven[2026-12-14] missed-run alarm & Its hardening is a known gap.\\
 \textbf{The operator workstation} & Every play and every cluster command runs from here. & \textcolor{hand}{\textbf{by hand}} (a written exception); only its VPN watchdog from git. & \stBuilt & A single seat; a register row.\\
 \textbf{The owner's laptop} & The mobile operator seat. & \textcolor{hand}{\textbf{by hand}}; only its VPN watchdog from git. & \stBuilt & --\\
 \textbf{The house NAS} & Pulls copy 2 of the database backups every hour with a read-only key. Also holds an older V1.0 share. & \textcolor{push}{\textbf{push}}: only the pull script. \textcolor{hand}{\textbf{by hand}}: shares, schedule. & \stBuilt;\ \stProven[2026-11-24] Warn restored from it & \stGap\ the older share.\\
@@ -313,12 +313,12 @@ Measuring it & DORA's four keys, before and after. & \stPlanned; the speeds of 2
 \begin{longtable}{@{}L{7.0cm}L{19.0cm}L{11.2cm}@{}}
 \textbf{Part} & \textbf{What it means} & \textbf{State, 2026-12-14}\\\hline
 \endhead
-Today & Node access rests on a single owner key, with more reach than the decision allows, and logins raise no alert. & \stGap\ being worked on.\\
+Today & Node access does not follow the decision yet. & \stGap\ being worked on.\\
 No interactive login on the six nodes & Nobody gets a shell on a node in normal work; changes arrive by playbook or by Flux. & \dDecided,\ \stPlanned\\
 An Ansible key & No terminal, no forwarding, bound to the play machine. Still root-equivalent, and said so. & \dDecided,\ \stPlanned\\
 One emergency key & Kept offline. & \dDecided,\ \stPlanned\\
 Every login reaches the chat channel & Critical for the emergency key, an unknown key or a password login; one grouped warning per play run; a warning when the login counter goes silent. Its first step, the login alert, may come first. & \dDecided,\ \stPlanned\\
-Scope & The six cluster nodes. The CI builders may follow; the Macs are out of scope. The edge, the referee and the always-on Mac first get key-only SSH, and the edge is the first to follow the decision after that. & \stPlanned\\
+Scope & The six cluster nodes. The CI builders may follow; the Macs are out of scope. The machines outside the cluster are hardened first, and the edge is the first of them to follow the decision. & \stPlanned\\
 Rejected: an API-only node OS & No shell at all is attractive, but its configuration is pushed to the node (against the pull rule), it means leaving K3s and running two operating systems, and debugging goes only through its API. An image-based A/B OS that keeps K3s stays a later option. & \dDecided\\
 \Group{3}{Pull against push}
 The cluster & Flux pulls one signed artifact and checks its signature before it applies anything. & \stLive\\

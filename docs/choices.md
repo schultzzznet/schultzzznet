@@ -226,8 +226,7 @@ question comes back, it is a lookup instead of a fresh argument.
 **nothing is built**. The build is a planned item after the CI work and the app work; its first step, the login
 alert, may go earlier.*
 
-**Today (read 2026-12-13).** Node access rests on a single owner key with more reach than this decision allows, and
-logins raise no alert. A known gap being worked on.
+**Today (read 2026-12-13).** Node access does not follow this decision yet. A known gap being worked on.
 
 **The decision.**
 
@@ -239,9 +238,8 @@ logins raise no alert. A known gap being worked on.
 | Every login reaches the chat channel | Critical for the emergency key, an unknown key or a password login; one grouped warning per play run for the Ansible key; a warning when the login counter goes silent |
 | The rest | The console stays locked, agents get no SSH key, and the key type follows the post-quantum review ([SN-002](customers.html)) |
 
-**Scope.** The six cluster nodes only. The CI builders may follow later; the Macs are out of scope. The edge, the
-referee and the always-on Mac first get key-only SSH (still owed), and the edge is the first to follow this decision
-after that.
+**Scope.** The six cluster nodes only. The CI builders may follow later; the Macs are out of scope. The machines
+outside the cluster are hardened first, and the edge is the first of them to follow this decision.
 
 **Rejected: Talos Linux, an API-only node operating system.** It answers "no login" by having no shell at all, which is
 attractive. It was turned down for four reasons: its configuration is pushed to the node, against the rule that pull

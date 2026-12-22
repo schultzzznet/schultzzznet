@@ -121,6 +121,12 @@ report "token shapes" \
   '\bAKIA[0-9A-Z]{16}\b|\b(gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,}|\bglpat-[A-Za-z0-9_-]{16,}|\bxox[abprs]-[A-Za-z0-9-]{10,}|\bsk-[A-Za-z0-9_-]{20,}|\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY' \
   "Looks like a live credential."
 
+# A monitoring service's badge address carries a read-only key (a letter or two, the monitor's number, a dash, hex), and with
+# it anyone can ask the service which address it watches. Its status page and a heartbeat badge lead there as well.
+report "monitoring badge keys" \
+  '\b(ur|[um])[0-9]{5,}-[0-9a-f]{16,}\b|\bstats\.uptimerobot\.com/|\bhealthchecks\.io/badge/|healthchecks\.io%2Fbadge|\bhc-ping\.com/' \
+  "A monitor's key or status page gives away the address it watches; use a plain text badge."
+
 # IPv6: full eight-group form, link-local (fe80::), unique-local (fc00::/7, which is what
 # Tailscale's fd7a: ULA range is), and a compressed form with at least two groups before the ::.
 report "IPv6 addresses" \

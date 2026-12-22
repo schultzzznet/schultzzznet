@@ -127,9 +127,9 @@ flowchart LR
 
 The VM has an address on a bridge that the host does not route. The host's own firewall table drops all forwarding from and to the bridge, whatever the destination, and drops anything the VM sends to the host itself except a DHCP request, a DNS query and the proxy. A second, independent layer, a default drop on forwarding, stands behind it for every destination too. On the predecessor host, broken on purpose, either layer alone held.
 
-The proxy matches exact names, a small number of suffixes and a few narrow patterns for the blob stores that registries redirect to. Each suffix and pattern has a written reason, because each is a wider hole. The patterns are the honest weak point: anyone who can create a storage bucket whose name fits one could receive data from a job. Job code holds no secret, but it does see the private repository.
+The proxy matches exact names, a small number of suffixes and a few narrow patterns for the blob stores that registries redirect to. Each suffix and pattern has a written reason, because each is wider than an exact name. Narrowing them is a known gap being worked on. Job code holds no secret.
 
-**What the host holds.** The VM holds no credential, but the host does. The controller's registration token has repository administration rights, because minting and deleting runners needs them, and that also lets it change branch protection. So the host, not the VM, is the asset to protect. The token is scoped to one repository and expires after 90 days. Separately, anyone who can push a branch can make a host pause itself with three failing jobs. The cost is queue time, not a merge.
+**What the host holds.** The VM holds no credential, but the host does: the controller needs a token to register runners. So the host, not the VM, is the asset to protect. The token is scoped to one repository and expires after 90 days. Separately, anyone who can push a branch can make a host pause itself with three failing jobs. The cost is queue time, not a merge.
 
 ### Two pools and host priority
 

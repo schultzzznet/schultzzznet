@@ -10,7 +10,7 @@ summary:
   - "**Every machine, by role ([below](#every-machine-in-the-estate-and-how-it-is-managed), read 2026-12-13):** six cluster nodes, four CI builders, an edge and a referee, an always-on Mac for backups and the local AI, the operator workstation, two NAS, a DNS box and an embedded build host. The cluster is pulled; the hosts are pushed from one workstation, on a closed list with end dates."
   - "**Where CI runs:** every pull request job at home since 2026-11-12, one fresh VM per job with no secret, on four builder hosts since 2026-12-10, with an image mirror and a package cache since 2026-12-11 (the kind gate's median fell from 35.8 to 21.0 minutes). Jobs that hold a key run hosted. [Academy: CI at home](academy-ci.html)."
   - "**Public entrance:** an edge configured from git since 2026-11-25 publishes nothing. The plan is a private name for the owner's devices first, a public tunnel only when someone else uses an app (decided, not built)."
-  - "**Open:** nothing patches or reboots the nodes; node access rests on one owner key and logins raise no alert (no login decided 2026-12-12, accepted 2026-12-13, not built); nothing is published; a new pod is outside default-deny for 1 to 3 s (2026-11-10)."
+  - "**Open:** nothing patches or reboots the nodes; node access is a known gap being worked on (no login decided 2026-12-12, accepted 2026-12-13, not built); nothing is published; a new pod is outside default-deny for 1 to 3 s (2026-11-10)."
 ---
 
 # The delivery chain
@@ -308,12 +308,11 @@ flowchart LR
 Solid lines run today; dashed lines are decided and not built. The decided node access: no interactive login, one
 Ansible key for the plays, one offline emergency key, and every login reported to the chat channel.
 
-**Who may log in to a node.** Today node access rests on a single owner key with more reach than the decision below
-allows, and logins raise no alert: a known gap being worked on. On 2026-12-12 the owner decided: no interactive login on the
+**Who may log in to a node.** Today node access does not follow the decision below yet: a known gap being worked on. On 2026-12-12 the owner decided: no interactive login on the
 nodes, an Ansible key and one offline emergency key only, and every login reaches the chat channel. The decision record
 was merged as accepted on 2026-12-13. **Decided, not built**; the reasons, and why an API-only node OS was turned down, are on
-[Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login). The edge, the referee and the
-always-on Mac first get key-only SSH, which is still owed.
+[Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login). The machines
+outside the cluster are hardened first.
 
 ---
 

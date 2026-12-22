@@ -341,8 +341,8 @@ Stated plainly, because a control you misunderstand is worse than one you lack. 
   It has no static code analysis, and a vulnerable dependency outside an image of ours (a vendor image bump, a tool)
   merges clean. That is a gap, not coverage.
 - **No host scan and no reboot coordination exist on the new platform. Open (2026-12-13).** The host layer
-  applies, by playbook, a firewall profile and a timer for disk wear. Node access rests on a single owner key with
-  more reach than the decision allows, and logins raise no alert: a known gap being worked on. No login
+  applies, by playbook, a firewall profile and a timer for disk wear. Node access does not
+  follow the decision yet: a known gap being worked on. No login
   on the nodes, two keys only and an alert on every login were **decided on 2026-12-12 and are not built**
   ([Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login)). The nodes are not patched,
   scanned or rebooted by anything yet; a reboot coordinator is picked and not installed.
