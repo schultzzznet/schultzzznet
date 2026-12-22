@@ -1,0 +1,41 @@
+name: Idea
+description: Something you would like this site, an app or the robot to do. Not for security problems or security notices.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Not for security problems.** This issue is public. A security problem, and any question about a security
+        notice (SN-nnn), goes only through
+        [Report a vulnerability](https://github.com/schultzzznet/schultzzznet/security/advisories/new), or the fallback
+        in [SECURITY.md](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md). Leave out anything personal.
+        Write in English or Danish. An idea is read; no reply and no build are promised.
+  - type: checkboxes
+    id: not-security
+    attributes:
+      label: Not about security
+      options:
+        - label: This idea holds no security detail, is not about a security notice, and holds nothing personal.
+          required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it, and what do you do today instead?
+      description: A real situation helps more than a finished design.
+    validations:
+      required: false
+  - type: dropdown
+    id: "try"
+    attributes:
+      label: Would you like to try an early version?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: false
