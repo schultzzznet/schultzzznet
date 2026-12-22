@@ -1,0 +1,35 @@
+name: Drawing for the robot
+description: Hand in a drawing for the robot to draw on the floor. Easiest from the page "Draw for the robot", which fills this in.
+title: "Drawing for the robot"
+labels: ["drawing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Not for security problems.** This issue is public, and so is the drawing. A security problem goes only through
+        [Report a vulnerability](https://github.com/schultzzznet/schultzzznet/security/advisories/new), or the fallback
+        in [SECURITY.md](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md). Leave out anything personal.
+        Write in English or Danish. A person looks at each drawing first; it may take a while, and not every drawing is drawn.
+  - type: textarea
+    id: drawing
+    attributes:
+      label: Your drawing
+      description: The page "Draw for the robot" puts a link here that holds your drawing. Please leave it as it is.
+    validations:
+      required: true
+  - type: input
+    id: note
+    attributes:
+      label: Anything we should know?
+      description: For example what it is, or which way is up.
+    validations:
+      required: false
+  - type: checkboxes
+    id: not-security
+    attributes:
+      label: Before you hand it in
+      options:
+        - label: This holds no security detail and nothing personal, and the drawing is mine to share.
+          required: true
+        - label: You may show a photo of it on the floor on this site.
+          required: false

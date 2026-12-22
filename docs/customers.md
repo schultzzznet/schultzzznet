@@ -211,7 +211,7 @@ page says so rather than imply otherwise.
   in a way not listed here: the [*Report a problem*](https://github.com/schultzzznet/schultzzznet/issues/new/choose)
   form in the public repository asks what you used, what happened, what you expected, and when. Name the known issue's
   number if it is about one. A report is public: leave out anything personal and any security detail. The same page has
-  a form for a question, one for an idea, and the private security route. The forms need a free account where the repository is hosted;
+  a form for a question, one for an idea, one for a drawing for the robot, and the private security route. The forms need a free account where the repository is hosted;
   without one, email **support@schultzzz.net** (never with security details: those go to the private route). A report is read; no
   reply and no response time are promised.
 
