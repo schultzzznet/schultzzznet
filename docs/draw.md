@@ -54,4 +54,4 @@ where anyone can hand in a picture will sooner or later get one that nobody want
 
 A reader [asked for it](https://github.com/schultzzznet/schultzzznet/issues/81) on 2026-12-22, the day the robot drew its Santa.
 The use we like best is an event: the robot has already drawn something, and then it takes requests.
-How it steers, and what it still cannot do, is on [the robot mower](mower.html).
+How it steers, and what it still cannot do, is on [the robot's own page](mower.html).

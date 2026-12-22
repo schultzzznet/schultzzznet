@@ -2,7 +2,7 @@
 title: "Santa's grotto: season's greetings"
 tldr_what: "A Christmas card from the workshop. On 2026-12-22 our little bench rig drew a two-metre Santa on the floor with a marker, and this page plays that drive back in your browser, from the rig's own log."
 tldr_why: "It is silly, and it is also the largest thing the rig has drawn: 24 strokes in one run of about seven minutes, steered by wheel counters and a gyro alone, with no camera and no marks on the floor."
-tldr_use: "Watch him appear, wake the elves if you are in a hurry, and see what a robot's pauses, turns and one small sulk look like. The serious version is on the robot mower page."
+tldr_use: "Watch him appear, wake the elves if you are in a hurry, and see what a robot's pauses, turns and one small sulk look like. The serious version is on the robot's own page."
 reread: 2026-12-22
 body_read: 2026-12-22
 summary:
@@ -52,7 +52,7 @@ Here he comes again, exactly as he was driven, only about ten times faster:
 3. Drive it in the simulator first. Santa does not like surprises.
 4. Clear the floor, put the rig below the beard, and say "go".
 
-How the rig steers, what it measured on the way here and what it still cannot do is on [the robot mower](mower.html#the-bench-rig-what-is-proven).
+How the rig steers, what it measured on the way here and what it still cannot do is on [the robot's own page](mower.html#the-bench-rig-what-is-proven).
 
 ## A wish for the new year
 
