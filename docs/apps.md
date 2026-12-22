@@ -35,7 +35,7 @@ client for Android and iOS with a Spring Boot service on the platform (Talk on a
 a page in the browser, and Warn is to get one too, beside its Flutter apps. Together they push a slice through every layer: identity,
 ingress, database, metrics, a signed image, a client release.
 
-**They are not a product, and this page says so first.** None of them is in an app store, and the Android builds are
+**They are not a product, and this page says so first** ([what it would take](saas.html)). None of them is in an app store, and the Android builds are
 signed with a debug key. The clients talk to a private home cluster, so a visitor cannot install one and use it.
 Registration is off in the login service's realm file in git (the live setting was not read), so only I can make an
 account. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on

@@ -297,6 +297,7 @@ All on the site, **<https://schultzzznet.github.io/schultzzznet/>**:
 - [What I'd do differently](https://schultzzznet.github.io/schultzzznet/lessons.html): the mistakes, with their costs, and [what four outside reviews found](https://schultzzznet.github.io/schultzzznet/lessons.html#13-what-outside-reviews-found).
 - [Measurement traps](https://schultzzznet.github.io/schultzzznet/devsecops.html#6-measurement-traps-found-by-checking): confident, wrong numbers, found by checking.
 - [The apps](https://schultzzznet.github.io/schultzzznet/apps.html): what runs at home (Warn, the pipe view), what is built (Loc8, map first), what is designed (Talk, a web page for Warn); V1.0's screenshots are on History.
+- [SaaS](https://schultzzznet.github.io/schultzzznet/saas.html): what it would take to offer an app to others as a paid service. A goal, nothing built.
 - [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html) and [incidents](https://schultzzznet.github.io/schultzzznet/incident.html).
 - [Every machine and how it is managed](https://schultzzznet.github.io/schultzzznet/platform.html#every-machine-in-the-estate-and-how-it-is-managed), and [the supply chain, link by link](https://schultzzznet.github.io/schultzzznet/devsecops.html#the-supply-chain-end-to-end-read-2026-12-13).
 - [History](https://schultzzznet.github.io/schultzzznet/history.html): V1.0, kept whole and dated.
