@@ -26,19 +26,14 @@ summary:
 {% assign hv = site.data.history.v1 %}
 {% assign gen_date = s.generated_at | date: "%Y-%m-%d" %}
 
-# A complete SDLC platform, so good that the work is delighting customers, not fighting the platform
+# I built an app. Then what?
 
-**Develop, improve and sustain my apps with agentic AI and agile practice, on open-source software, aiming for best in
-class: built on one Apple silicon Mac with a frontier model as a reviewed peer, watched by a home AI on a second, always-on one,
-and run on six retired laptops, one of them picked to be broken on purpose, with CI on four old home machines, and two Raspberry Pi 4s outside the cluster (its front
-door, and one that attacks that door every night), pushed to the edge on purpose, through real failures, to prove it
-holds.**
+**It needed somewhere to run, a safe way to ship every change, eyes on it once it runs, and care for years. For one person
+or a small team, that work easily eats the time meant for the product. So I built a platform to carry it.**
 
 {% include tldr.html %}
 
 ## Why it exists
-
-> I built an app. Then what? It needed a production environment to support it. So I built one.
 
 > **Discovery just became cheap. Delivery still has to be solid.** Proper product discovery means testing an idea with
 > real people before building it, and Marty Cagan's case for it rests on prototypes being cheap. In September 2025 he wrote
@@ -73,6 +68,12 @@ how many changes fail, how fast service comes back after a failure) are planned 
 from git, the pull requests, the cluster's pull loop and the drill records. None is published yet (2026-11-27).
 Decided 2026-12-10, **planned**: fast delivery on trunk without loosening a rule, with a promotion gate in front of the
 live site ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
+
+**What it is made of:** a complete SDLC platform, from idea to running app, on open-source software. It is built on one Apple silicon
+Mac with a frontier model as a reviewed peer, watched by a home AI on a second, always-on one, and run on six retired laptops,
+one of them picked to be broken on purpose. CI runs on four old home machines. Two Raspberry Pi 4s stand outside the cluster: one is its front
+door, the other attacks that door every night. All of it is pushed to the edge on purpose, through real failures, to
+prove it holds.
 
 ## The path, layer by layer
 

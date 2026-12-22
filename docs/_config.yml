@@ -1,4 +1,5 @@
 theme: jekyll-theme-cayman
 title: schultzzznet
-description: "A complete SDLC platform, so good that the work is delighting customers, not fighting the platform: apps developed and sustained with agentic AI and agile practice, on open-source software. Built on one Apple silicon Mac, watched by a home AI on a second one, run on six retired laptops, one of them picked to be broken on purpose, with CI on four old home machines, and two Raspberry Pi 4s outside the cluster: one is its front door, the other attacks that door every night. All of it pushed to the edge, on purpose."
+# The top line of every page: the layout shows the first sentence large and the rest below it.
+description: "A software platform so solid that we can spend our time on products customers love. Agile from idea to running app and back again: small steps, AI agents in every one, and a person who decides. Open source, running at home on retired laptops."
 show_downloads: false
