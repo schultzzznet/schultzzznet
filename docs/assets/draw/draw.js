@@ -1,5 +1,5 @@
 // Draw for the robot (docs/draw.md): a drawing or a picture becomes strokes the bench rig's planner reads. All of it runs in
-// the visitor's browser; nothing is sent anywhere. The first half is plain functions (scripts/test-draw.js runs them in Node).
+// the visitor's browser; nothing leaves it until they press Send, which opens a GitHub form with the drawing in its address. The first half is plain functions (scripts/test-draw.js runs them in Node).
 const DrawPlan = (() => {
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const length = s => s.slice(1).reduce((n, p, i) => n + dist(s[i], p), 0);
@@ -154,7 +154,30 @@ const DrawPlan = (() => {
   // The file for the rig's planner: {"strokes": [[[x, y], ...], ...]}, y down. height_mm is for the person who runs it.
   const file = p => JSON.stringify({ height_mm: Math.round(p.high), strokes: p.strokes.map(s => corners(s).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])) });
 
-  return { simplify, darkLines, thin, trace, join, corners, fromPicture, order, plan, file, length, box };
+  // The drawing as text for a link: whole mm, x.y points joined by -, strokes by _. Only signs an address never has to escape,
+  // because it passes through GitHub's form and perhaps its sign-in page. Too long for an address: fewer points, at most 10 mm off. Still too long, or a small stroke would vanish: null.
+  const LONGEST = 5500;
+  function pack(p) {
+    for (const tol of [0, 2.5, 5, 10]) {
+      const mm = p.strokes.map(s => (tol ? simplify(s, tol) : s).map(q => q.map(Math.round)));
+      if (mm.some(s => !length(s))) return null;
+      const text = "d1_" + mm.map(s => s.map(q => q.join(".")).join("-")).join("_");
+      if (text.length <= LONGEST) return { text, tol };
+    }
+    return null;
+  }
+  function unpack(t) {                                             // anyone can write such a link, so nothing but this exact shape is read
+    if (typeof t !== "string" || t.length > LONGEST || !t.startsWith("d1_")) return null;
+    const out = [];
+    for (const s of t.slice(3).split("_")) {
+      const pts = s.split("-").map(q => /^\d{1,4}\.\d{1,4}$/.test(q) ? q.split(".").map(Number) : null);
+      if (pts.length < 2 || pts.some(q => !q || q[0] > 2000 || q[1] > 2000)) return null;
+      out.push(pts);
+    }
+    return out.some(s => length(s) > 0) ? out : null;
+  }
+
+  return { simplify, darkLines, thin, trace, join, corners, fromPicture, order, plan, file, pack, unpack, length, box };
 })();
 if (typeof module !== "undefined") module.exports = DrawPlan;
 
@@ -173,7 +196,7 @@ if (typeof document !== "undefined") (() => {
     const held = document.activeElement;
     run = null; plan = DrawPlan.plan(strokes, longest());
     $("size-say").textContent = (longest() / 1000).toFixed(1) + " m";
-    for (const id of ["go", "save"]) $(id).disabled = !plan || !!plan.stop;
+    for (const id of ["go", "send", "save"]) $(id).disabled = !plan || !!plan.stop;
     for (const id of ["undo", "clear"]) $(id).disabled = !strokes.length;
     if (held && held.disabled) $("example").focus({ preventScroll: true });   // a button that switches itself off must not lose the keyboard's place
     const m = v => (v / 1000).toFixed(1);
@@ -244,6 +267,27 @@ if (typeof document !== "undefined") (() => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([DrawPlan.file(plan)], { type: "application/json" }));
     a.download = "drawing-for-the-robot.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   });
+  const PAGE = "https://schultzzznet.github.io/schultzzznet/draw.html", FORM = "https://github.com/schultzzznet/schultzzznet/issues/new?template=drawing.yml&drawing=";
+  on("send", () => {
+    const t = DrawPlan.pack(plan);
+    if (!t) { say.textContent = "That drawing has too many small lines to send. Fewer and longer ones draw better."; return; }
+    const a = document.createElement("a"); a.href = FORM + encodeURIComponent(PAGE + "#" + t.text); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it here";
+    window.open(a.href, "_blank", "noopener");
+    say.textContent = `A form opens at GitHub with your drawing in it${t.tol ? `, made a little simpler to fit (at most ${t.tol === 10 ? "1 cm" : t.tol + " mm"} off)` : ""}. Tick the box and press Create there; that is when it is handed in. No form? `;
+    say.append(a, ".");
+  });
+  function centred(got) {                                          // any strokes, made to fill most of the sheet
+    const b = DrawPlan.box(got), s = SIDE * 0.86 / Math.max(b.wide, b.high, 1), l = (SIDE - b.wide * s) / 2, t = (SIDE - b.high * s) / 2;
+    return got.map(q => q.map(([px, py]) => [l + (px - b.left) * s, t + (py - b.top) * s]));
+  }
+  function fromLink() {
+    if (!location.hash.startsWith("#d1_")) return;
+    const got = DrawPlan.unpack(location.hash.slice(1));
+    if (got) { const b = DrawPlan.box(got); $("size").value = Math.round(Math.max(b.wide, b.high) / 100) * 10; strokes = centred(got); note = "This drawing came with the link."; }
+    else note = "That link holds no drawing this page can read.";
+    changed();
+  }
+  addEventListener("hashchange", fromLink);
   $("size").addEventListener("input", changed);
   $("file").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
@@ -253,13 +297,10 @@ if (typeof document !== "undefined") (() => {
       const k = 360 / Math.max(img.naturalWidth, img.naturalHeight, 1), w = Math.max(3, Math.round(img.naturalWidth * k)), h = Math.max(3, Math.round(img.naturalHeight * k));
       const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
       const got = DrawPlan.fromPicture(x.getImageData(0, 0, w, h).data, w, h);
-      if (got.length) {
-        const b = DrawPlan.box(got), s = SIDE * 0.86 / Math.max(b.wide, b.high, 1), l = (SIDE - b.wide * s) / 2, t = (SIDE - b.high * s) / 2;
-        strokes = got.map(q => q.map(([px, py]) => [l + (px - b.left) * s, t + (py - b.top) * s])); note = "";
-      } else note = "No dark lines found in that picture. A drawing in dark pen on white paper works best.";
+      if (got.length) { strokes = centred(got); note = ""; } else note = "No dark lines found in that picture. A drawing in dark pen on white paper works best.";
       changed();
     };
     img.src = url;
   });
-  addEventListener("resize", fit); fit(); changed();
+  addEventListener("resize", fit); fit(); changed(); fromLink();
 })();
