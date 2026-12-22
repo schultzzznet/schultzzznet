@@ -3,6 +3,10 @@
 
 @import "{{ site.theme }}";
 
+// The top line: its first sentence carries the message, the rest is quieter.
+h2.project-tagline { font-weight: 700; opacity: 1; margin-bottom: 0.6rem; }
+.project-tagline-more { max-width: 46rem; margin: 0 auto 1.6rem; font-size: 1rem; opacity: 0.8; }
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;
