@@ -48,6 +48,7 @@
   pages:
     - { title: Embedded (Yocto), url: /yocto.html }
     - { title: The robot mower, url: /mower.html }
+    - { title: Draw for the robot, url: /draw.html }
     - { title: 3D printing, url: /printing.html }
     - { title: "Santa's grotto", url: /grotto.html }
 - section: Judgement

@@ -59,3 +59,7 @@ jobs:
       # fault in a scratch copy and require a refusal. No real leak is ever committed.
       - name: Prove the guard fails on planted faults
         run: ./scripts/test-guard.sh
+
+      # docs/assets/draw/draw.js: a picture becomes strokes, and the file is one the robot's planner reads.
+      - name: Test the drawing page's script
+        run: node scripts/test-draw.js

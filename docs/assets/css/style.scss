@@ -243,3 +243,19 @@ table.hist-months {
   button { font: inherit; padding: 0.4rem 0.9rem; margin: 0.2rem; border: 0; border-radius: 6px; background: #a51c27; color: #fff; cursor: pointer; }
   button:hover, button:focus-visible { background: #7d121b; }
 }
+
+// Draw for the robot (docs/draw.md): the sheet, its buttons and the size.
+.draw {
+  max-width: 560px;
+  margin: 1.2rem auto;
+
+  canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; border: 2px solid #157878; box-sizing: border-box; touch-action: none; cursor: crosshair; }
+  .draw-say { min-height: 3.2em; margin: 0.6rem 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .draw-size, .draw-buttons { text-align: center; margin: 0.4rem 0; }
+  .draw-size input { vertical-align: middle; }
+  button, .draw-file { display: inline-block; font: inherit; line-height: 1.5; padding: 0.4rem 0.9rem; margin: 0.2rem; border: 1px solid #157878; border-radius: 6px; background: #157878; color: #fff; cursor: pointer; }
+  .draw-more button, .draw-more .draw-file { background: transparent; color: #157878; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible, .draw-file:focus-within { outline: 3px solid #17120d; outline-offset: 2px; }
+  .draw-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+}

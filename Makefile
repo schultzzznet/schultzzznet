@@ -43,6 +43,7 @@ help:
 check:
 	CUSTOMERS_AGAINST="$$(git rev-parse -q --verify origin/main >/dev/null 2>&1 && echo origin/main)" ./scripts/check-public-docs.sh
 	./scripts/test-guard.sh
+	node scripts/test-draw.js
 
 # docs/_data/customers.yml against the live issues; reads only.
 customers-online:
