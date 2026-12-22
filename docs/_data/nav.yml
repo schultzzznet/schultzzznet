@@ -36,6 +36,9 @@
     - { title: "Talk (planned)", url: /talk.html }
     - { title: "Talk: support", url: /talk-support.html }
     - { title: "Talk: privacy (draft)", url: /talk-privacy.html }
+- section: SaaS
+  pages:
+    - { title: "A service for others, one day", url: /saas.html }
 - section: AI
   pages:
     - { title: Alerting & ops agent, url: /aiops.html }
