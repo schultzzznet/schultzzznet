@@ -116,9 +116,17 @@
   }
 }
 
-// The theme has no dark page, so the dark lead is a self-contained card: it sets its own text and link colours.
+// The theme has no dark page, so the dark lead and the dark "In short" block are self-contained cards: each sets its own text and link colours.
 @media (prefers-color-scheme: dark) {
-  .in-short { background: #1d2b27; border-left-color: #2ea66a; }
+  .in-short {
+    background: #1d2b27;
+    border-left-color: #2ea66a;
+    color: #dfe9e6;
+
+    .in-short-head { color: #6fcfcf; }
+    a { color: #8fd3ff; }
+    code { background-color: rgba(255, 255, 255, 0.1); color: inherit; }
+  }
   .tldr {
     background: #1a2629;
     border-color: #2f4a4a;
