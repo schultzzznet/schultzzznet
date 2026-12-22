@@ -9,7 +9,7 @@ summary:
   - "**What it is:** a learning project, not the killer app. One indoor model built for two jobs that are the same skill, driving a plan across a surface. The tool decides the job."
   - "**It draws:** a heart and a 1 m portrait (2026-12-16), and a Santa of about 1.8 by 2 m in one run of 7 minutes (2026-12-22), steered by wheels and gyro only."
   - "**It mows, in miniature:** it drives parallel lanes (2026-11-06), and its propeller starts and stops on command and stops the machine when it seems blocked (2026-10-11). Those were separate tests; no run with both at once is on record, and nothing has cut grass."
-  - "**Next, outdoors:** a second build on a real mower's body, 679 euro of parts in four stages and twelve steps to first mowing, none done yet. Marking a football pitch or a tennis court is an idea, with nothing built for it."
+  - "**Next, outdoors:** a second build on a real mower's body, 679 euro of parts in four stages and twelve steps to first mowing, none done yet. Marking the lines of a tennis court or on a golf course is an idea, with nothing built for it."
   - "**Not shown:** anything outdoors, satellite positioning good to a centimetre (RTK), a real mower driven by our software, a painted line, the rig falling back to its old software after a bad update, anything cut."
 ---
 
@@ -40,7 +40,7 @@ microcontroller's program.
 | **Draw**, on the floor | Pen | A heart, a 1 m portrait and a 2 m Santa | Anything outdoors |
 | **Mow**, in miniature | Toy propeller | Parallel lanes; the propeller on and off by command; a stop when it seems blocked | Lanes and propeller in one recorded run; any grass |
 | **Mow**, for real | Blade, on a real mower's body | Nothing yet: opened, measured, parts listed | All [twelve steps](#twelve-steps-to-first-mowing) |
-| **Mark** a pitch or a court | Paint | Nothing: [an idea](#an-idea-marking-lines) | Everything |
+| **Mark** a tennis court or a golf course | Paint | Nothing: [an idea](#an-idea-marking-lines) | Everything |
 
 ## It draws
 
@@ -219,15 +219,15 @@ lanes corrected by RTK.
 
 ## An idea: marking lines
 
-A machine that can draw on a floor and find its way on a lawn could also mark one: a football pitch, a tennis court, or a
-picture for an event. It is drawing again, larger, outdoors and with paint, on the same body as the mower. Robots that
-mark sports pitches exist already; this would not be a new invention. For us it is an idea, not a plan. Nothing is
+A machine that can draw on a floor and find its way on a lawn could also mark one: a tennis court, the
+out-of-bounds and walking lines on a golf course, or a picture for an event. It is drawing again, larger, outdoors and
+with paint, on the same body as the mower. Robots that mark lines on grass exist already; this would not be a new invention. For us it is an idea, not a plan. Nothing is
 built, bought or decided.
 
 What stands in the way:
 
-- **Position.** Small errors add up with distance. Santa took 26 m of driving; the lines of a full-size football pitch
-  add up to roughly 700 m. Wheels and a gyro cannot hold that. It needs the positioning above, which is parked
+- **Position.** Small errors add up with distance. Santa took 26 m of driving; the lines of one tennis court
+  add up to roughly 150 m, and those on a golf course to far more. Wheels and a gyro cannot hold that. It needs the positioning above, which is parked
   until spring.
 - **Paint.** A tank, a pump and a nozzle, none of them in the parts list, and nobody has measured whether they fit on the
   mower's body.
