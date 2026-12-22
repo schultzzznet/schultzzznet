@@ -4,12 +4,12 @@ description: "Security notices, known issues with their fix plans, how updates a
 tldr_what: "The page for anyone who uses what this platform builds: dated security notices, known issues with their fix plans, how updates arrive, and how to report a problem. There are no customers yet; the page exists so the answers are ready when the first one comes."
 tldr_why: "Customers ask the same things: is my data safe, what is broken and when is it fixed, what should I update, and who do I tell. Here each answer is dated and says planned, in progress or fixed, like the rest of the site."
 tldr_use: "A pattern for a customer page started before the first customer: numbered notices and known issues, each with a status word and a next-update date, drawn from one checked data file, and no detail of an open weakness."
-reread: 2026-12-07
+reread: 2026-12-22
 body_read: 2026-12-07
 summary:
-  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released or reachable from the internet yet. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
-  - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **in progress**: fixed in two of our images, running since 2026-12-06, not yet confirmed by a scan; one more internal component waits for its base image."
-  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
+  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released; one, Loc8, can be used away from home, by its owner's own devices only. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
+  - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **fixed**: two of our images since 2026-12-06 and a third component since 2026-12-17, confirmed by a scan of everything that runs on 2026-12-22."
+  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and so is every running image since 2026-12-15 (weekly before); a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
   - "**Following and reporting:** each item has a public issue titled with its number, comments locked so only the owner posts (since 2026-12-07). Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
@@ -28,9 +28,8 @@ its effect and its plan.*
 
 ## What this page is
 
-There are no customers yet. The platform carries the backend of one reference app. No app on it is released, none is
-in an app store, and none is reachable from the internet yet ([the apps](apps.html), [the estate](index.html), both read
-2026-11-26). The point of the platform is to make an app and
+There are no customers yet. No app on the platform is released and none is in an app store. Loc8 can be used away
+from home, but only by its owner's own devices ([the apps](apps.html), read 2026-12-22). The point of the platform is to make an app and
 keep it running for years. When that app has users, they will want to know what is wrong, what is being done about it,
 and what they should do. This page is where that goes, so it is in place before anyone asks.
 
@@ -109,8 +108,7 @@ is not urgent: nothing is known to be broken.
 
 {% include customer-item.html id="SN-001" %}
 
-Fixed in two of our images, which run since 2026-12-06; a scan's confirmation is owed. One more internal component
-still waits for the fix. What you should do: nothing.
+Fixed on 2026-12-17 and confirmed by a scan on 2026-12-22. What you should do: nothing.
 
 **What happened.** The scans described [below](#how-the-platform-itself-is-kept-up-to-date) found High-severity
 findings that already had a fix in the TLS library (the code that encrypts network connections) inside two of the
@@ -122,13 +120,16 @@ everything that runs failed on 2026-12-06.
 carry the fix yet, so their build files upgrade the library on top of it; that upgrade is to be dropped once the base
 image ships the fix. On 2026-12-06 the rebuilt, signed images replaced the ones that ran.
 
-**What is still open.** One more internal component runs a vendor's base image unchanged, with nothing built on top, and
-still carries the old library. It is neither an app a user runs nor reachable from the internet. It gets the fix when
-that base image ships it; until then the weekly scan lists it, so it is not forgotten.
+**The third component.** One more internal component ran a vendor's base image unchanged, with nothing built on top, so
+it had to wait for that base image. The vendor shipped the fix, and the component has run it since 2026-12-17. It was
+neither an app a user runs nor reachable from the internet.
 
-**What is owed.** No scan had passed the rebuilt images when this was written (read 2026-12-07). The next daily rescan
-of the running images and the weekly scan of 2026-12-13 are expected to confirm the fix; this notice gets a dated line
-after the first that passes.
+**How we know.** The daily rescan of our running images passed on 2026-12-07, the first time after the fix. The scan of
+every running image on 2026-12-22 no longer finds the flaw in any of the three.
+
+**What this notice does not cover.** That scan still finds the same flaw in some images made by other vendors, which the
+platform runs as they come. They get the fix when their vendors ship it. Until then the daily scan lists them, and that
+list drives the next updates ([below](#how-the-platform-itself-is-kept-up-to-date)).
 
 {% include customer-history.html id="SN-001" %}
 

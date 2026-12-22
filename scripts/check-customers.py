@@ -718,7 +718,7 @@ def self_test():
 
     # --online, without a network: an issue as the API would return it, then one fault at a time.
     x = next(i for i in d["items"] if i["id"] == "SN-001")
-    x = {**x, "issue": 1}
+    x = {**x, "issue": 1, "status": "in progress"}  # set here, so the test holds whatever the item's real status is
     good = {"title": f"[SN-001] {x['title']}", "state": "open", "locked": True, "labels": [{"name": lb} for lb in labels_for(x)],
             "body": "\n".join(f"- {h['date']}: {h['text']}" for h in d["history"] if h["id"] == "SN-001")}
     if issue_problems(d, x, good, []):
@@ -730,6 +730,9 @@ def self_test():
         if not any(want in g for g in issue_problems(d, x, bad, [])):
             sys.exit(f"self-test FAILED: '{label}' was not refused with '{want}'")
         n += 1
+    if not any("should be closed" in g for g in issue_problems(d, {**x, "status": "fixed"}, good, [])):
+        sys.exit("self-test FAILED: an open issue for a fixed item was not refused")
+    n += 1
     if issue_problems(d, x, {**good, "body": ""}, [good["body"]]):
         sys.exit("self-test FAILED: dated lines posted as comments are not found")
     print(f"ok: check-customers.py self-test, {n} planted faults each refused")
