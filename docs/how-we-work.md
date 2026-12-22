@@ -283,7 +283,7 @@ show how the path behaves under several at once, or after a host reboot.
 | Ansible playbooks build a site from blank machines | proven 2026-11-10, in order, with a person watching. Six machines were built by playbook; it was not one command from blank |
 | An inverse teardown play | proven 2026-11-10 (it is how V1.0 was removed, with leftovers; see section 9) |
 | A health play | built |
-| A firewall profile, key-only SSH | built, on the six machines. The bring-up found and fixed a firewall rule for link-local SSH, so the first profile was faulty. *Update 2026-12-13:* node access rests on a single owner key with more reach than the no-login decision allows, and logins raise no alert; a known gap being worked on |
+| A firewall profile, key-only SSH | built, on the six machines. The bring-up found and fixed a firewall rule for link-local SSH, so the first profile was faulty. *Update 2026-12-13:* node access does not follow the no-login decision yet; a known gap being worked on |
 | No interactive login on the nodes: an Ansible key and one offline emergency key, an alert on every login | *Added 2026-12-13:* **decided 2026-12-12, accepted as a decision record 2026-12-13, not built.** The build is a planned item after the CI work and the apps; its first step, the login alert, may go earlier. [Choices](choices.html#node-access-no-login-two-keys-an-alert-on-every-login) has the reasons |
 | Every push path on a closed list | *Added 2026-12-13:* built. A check fails any play or script that is not on the list; the host pushes are allowed until 2027-03-31 |
 | An installer stick built from git | built, for one stick |

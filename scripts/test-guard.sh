@@ -235,6 +235,14 @@ plant 'pull registry.example.net:5000/app:1'
 must_fail "registry host:port" "registry host:port"
 
 scratch
+plant '[![up](https://img.shields.io/uptimerobot/ratio/7/m700000001-0123456789abcdef01234567)](https://example.org)'
+must_fail "uptime badge key" "monitoring badge keys"
+
+scratch
+plant '[![jobs](https://img.shields.io/endpoint?url=https%3A%2F%2Fhealthchecks.io%2Fbadge%2Fexample)](https://example.org)'
+must_fail "heartbeat badge" "monitoring badge keys"
+
+scratch
 plant 'tickets at https://example.atlassian.net/browse/X-1'
 must_fail "issue-tracker site" "issue-tracker sites"
 

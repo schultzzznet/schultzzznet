@@ -850,7 +850,7 @@ they are described here as history, not shown:
 - *public endpoint 7d and 30d*: an off-site probe of the public entrance (99.95% over 7 days and 85.004% over 30 days on 2026-10-27).
 
 **The uptime numbers were not the goal, and the 30-day one showed why.** I shut the whole
-estate down on purpose from 2026-10-14 to 2026-10-18, while I was away (a planned holiday shutdown), so that window carried roughly
+estate down on purpose from 2026-10-14 to 2026-10-18, a planned shutdown, so that window carried roughly
 four and a half days of "downtime" in the 30-day figure. The badges could not be told
 that a shutdown was planned. [Three more notes on reading these badges, and the arithmetic of why there was no
 90-, 180- or 365-day figure, are on the status page](status.html#notes-on-the-badge-wall).
@@ -919,7 +919,7 @@ were false the whole time. They are retracted here rather than quietly edited:
   least 2026-09-24 until it was fixed on 2026-10-27 (the first scheduled run since is the test),
   and no device has reported since 2026-09-01. See [the embedded side](yocto.html#two-claims-on-this-page-were-false-on-27-october).
 - **"I have not worked out where the downtime came from."** It was the four days from
-  2026-10-14 to 2026-10-18, when I had shut the whole estate down on purpose while I was away. See [the status page](status.html#notes-on-the-badge-wall).
+  2026-10-14 to 2026-10-18, when I had shut the whole estate down on purpose. See [the status page](status.html#notes-on-the-badge-wall).
 - **Fault injection** was described as running hourly on weekdays. It last fired on 2026-10-13. See
   [reliability](history.html#fault-injection-is-paused-by-its-own-safety-gate).
 
@@ -1671,7 +1671,7 @@ is [in the examples directory](https://github.com/schultzzznet/schultzzznet/blob
 
 *V1.0. Added 2026-10-27. 14 to 18 October 2026.* The same pause path was used once more at the teardown on 2026-11-10.
 
-I took the whole estate down on purpose while I was away, and brought it back on the 18th. This
+I took the whole estate down on purpose, and brought it back on the 18th. This
 was a planned shutdown, not an outage, and an earlier version of this page treated it as an
 unexplained one. It is on the page anyway because it was the first cold start the platform has had,
 and what the estate did on the way back is the same lesson as the rest of the page.

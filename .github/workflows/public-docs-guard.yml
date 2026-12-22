@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Full history, so the Customers' corner check can compare its data file with the base (see below).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 

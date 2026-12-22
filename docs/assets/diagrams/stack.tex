@@ -216,7 +216,7 @@
 
 % SSH and logins today, and the decision
 \node[box, draw=hand, minimum width=10cm, anchor=north west, align=left, text width=9.6cm] (ssh) at (24.0,3.5) {%
-  \scriptsize\textbf{Logins on the nodes.} Today node access rests on a single owner key and logins raise no alert: a known gap being worked on.
+  \scriptsize\textbf{Logins on the nodes.} Today node access does not follow the decision yet: a known gap being worked on.
   \textbf{Decided 2026-12-12} (a decision record, accepted 2026-12-13): no interactive login; an Ansible key and one offline emergency key only; every login reported to the chat channel. Not built.};
 
 % BY HAND: hardware and the OS install
@@ -230,9 +230,9 @@
 \newcommand{\Mach}[4]{\node[#1] at #2 {{\small\bfseries #3}\\[1pt]#4};}
 % row 1
 \Mach{mach}{(35.25,25.3)}{The edge: the only public way in}{A small single-board computer. The public tunnel $\to$ a proxy $\to$ the web address. Applied 2026-11-25: backend up, the name pinned, nothing published, 404 for every name.\\[1pt]
-  \mPush{the proxy's file only} (review 2027-01-31). The rest is as V1.0 left it. Key-only SSH owed.}
+  \mPush{the proxy's file only} (review 2027-01-31). The rest is as V1.0 left it. Its hardening is a known gap.}
 \Mach{mach}{(42.65,25.3)}{The referee}{A small single-board computer, kept off the private network. Runs the public attack cases through the tunnel every night. Its result alerts nobody yet.\\[1pt]
-  \mPush{the attack cases} (review 2027-01-31). Its old prober is as V1.0 left it. Key-only SSH owed.}
+  \mPush{the attack cases} (review 2027-01-31). Its old prober is as V1.0 left it. Its hardening is a known gap.}
 \Mach{mach}{(50.05,25.3)}{The VPN account: private route and public tunnel}{Public tunnel (Funnel): to the edge, nothing published. Private route: used once, for the location app's first trial (12-07); none on the home site. Plan: private names first, the public tunnel once anyone else uses an app.\\[1pt]
   \mNone{declared by nothing}: a known gap.}
 % row 2
@@ -241,7 +241,7 @@
   \textbf{Model router}: the local model plus one small hosted model; a second answer on the owner's click since 12-07.
   \textbf{Ops agent}: posts to the chat channel, read only since 11-25; alerts when it cannot read the cluster (12-14). \textbf{Live guards}: daily, seven checks; a missed run raises an alarm (proven 12-14).
   \textbf{Runner alert} and the wake-up for the sleeping CI host. \textbf{Camera recorder}: out of scope.\\[1pt]
-  \mPush{the model, agent, guards and alert scripts} (until 2027-03-31).\enspace \mHand{Garage, its container VM, the recorder}. Key-only SSH owed.};
+  \mPush{the model, agent, guards and alert scripts} (until 2027-03-31).\enspace \mHand{Garage, its container VM, the recorder}. Its hardening is a known gap.};
 \Mach{mach}{(50.05,21.5)}{The operator workstation}{Every play and every cluster command runs from here. A single seat, a known single point.\\[1pt]
   \mHand{all of it} (a written exception); only its VPN watchdog comes from git.}
 % row 3
