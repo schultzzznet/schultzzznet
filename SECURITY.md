@@ -32,7 +32,7 @@ Please include what you found and where, what an attacker could do with it, and 
 A fix suggestion is welcome but not required. Please do not open a public issue with the details.
 
 **Not a security problem?** Something that does not work the way the site says goes in the public
-*Report a problem* form under the repository's Issues; a question goes in the *Question* form. The
+*Report a problem* form under the repository's Issues; a question goes in the *Question* form and a wish in the *Idea* form. The
 forms need a free account here; without one, email **support@schultzzz.net**. Security problems never go
 to that address: they come here, through the route above.
 The [Customers' corner](https://schultzzznet.github.io/schultzzznet/customers.html) lists the numbered
