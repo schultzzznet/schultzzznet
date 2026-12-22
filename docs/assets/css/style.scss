@@ -44,6 +44,11 @@
   }
 }
 
+// A section with a second level (Hardware) gets a row of its own; its headlines are bold, their pages follow.
+.site-nav-wide { flex-basis: 100%; gap: 0.3rem 1.6rem; }
+.site-nav-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.8rem; }
+.site-nav-head { font-weight: 700; color: #fff; }
+
 // The "In short" block at the top of every page (docs/_includes/in-short.html): a reader with a minute stops here.
 .in-short {
   margin: 1.2rem 0 1.8rem;

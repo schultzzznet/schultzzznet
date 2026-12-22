@@ -22,11 +22,11 @@ summary:
 <canvas id="draw" role="img" aria-label="A square sheet to draw on. The buttons below load an example or a picture instead."></canvas>
 <p id="draw-say" class="draw-say" aria-live="polite"></p>
 <p class="draw-size"><label for="draw-size">Longest side on the floor</label> <input type="range" id="draw-size" min="50" max="200" step="10" value="150"> <output id="draw-size-say" for="draw-size">1.5 m</output></p>
-<p class="draw-buttons"><button type="button" id="draw-go" disabled>Watch it drive</button> <button type="button" id="draw-send" disabled>Send it to the robot</button></p>
+<p class="draw-buttons"><button type="button" id="draw-go">Watch it drive</button> <button type="button" id="draw-send">Send it to the robot</button></p>
 <p class="draw-buttons draw-more"><button type="button" id="draw-example">Show me a boat</button> <label class="draw-file">Use a picture <input type="file" id="draw-file" accept="image/*"></label> <button type="button" id="draw-undo" disabled>Undo</button> <button type="button" id="draw-clear" disabled>Clear</button> <button type="button" id="draw-save" disabled>Save the file</button></p>
 </div>
 <noscript><p>Drawing needs JavaScript.</p></noscript>
-<script src="assets/draw/draw.js" defer></script>
+<script src="assets/draw/draw.js?v={{ site.time | date: '%s' }}" defer></script>
 
 **What works best:** a few long, dark lines on white paper. The robot has one marker, so there are no colours and no
 shading, and a photo of a face turns into a tangle.

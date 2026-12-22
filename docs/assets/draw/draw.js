@@ -196,11 +196,11 @@ if (typeof document !== "undefined") (() => {
     const held = document.activeElement;
     run = null; plan = DrawPlan.plan(strokes, longest());
     $("size-say").textContent = (longest() / 1000).toFixed(1) + " m";
-    for (const id of ["go", "send", "save"]) $(id).disabled = !plan || !!plan.stop;
+    $("save").disabled = !plan || !!plan.stop;                      // "go" and "send" stay on, and say what is missing when pressed
     for (const id of ["undo", "clear"]) $(id).disabled = !strokes.length;
     if (held && held.disabled) $("example").focus({ preventScroll: true });   // a button that switches itself off must not lose the keyboard's place
     const m = v => (v / 1000).toFixed(1);
-    say.textContent = !plan ? note || "Draw here with a finger or the mouse." : (note ? note + " " : "") + (plan.stop ||
+    say.textContent = !plan ? note || "Draw here with a finger or the mouse, then press Send it to the robot." : (note ? note + " " : "") + (plan.stop ||
       `${m(plan.wide)} by ${m(plan.high)} m on the floor: ${plan.strokes.length} line${plan.strokes.length === 1 ? "" : "s"}, ${m(plan.ink)} m of ink, about ${mmss(plan.seconds)}. ${plan.warn}`);
     paint();
   }
@@ -262,13 +262,19 @@ if (typeof document !== "undefined") (() => {
   on("undo", () => { strokes.pop(); note = ""; changed(); });
   on("clear", () => { strokes = []; note = ""; changed(); });
   on("example", () => { strokes = BOAT.map(s => s.map(p => p.slice())); note = ""; changed(); });
-  on("go", start);
+  const ready = () => {
+    if (plan && !plan.stop) return true;
+    say.textContent = plan ? plan.stop : "The sheet is empty. Draw something on it first, or press Show me a boat.";
+    return false;
+  };
+  on("go", () => { if (ready()) start(); });
   on("save", () => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([DrawPlan.file(plan)], { type: "application/json" }));
     a.download = "drawing-for-the-robot.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   });
   const PAGE = "https://schultzzznet.github.io/schultzzznet/draw.html", FORM = "https://github.com/schultzzznet/schultzzznet/issues/new?template=drawing.yml&drawing=";
   on("send", () => {
+    if (!ready()) return;
     const t = DrawPlan.pack(plan);
     if (!t) { say.textContent = "That drawing has too many small lines to send. Fewer and longer ones draw better."; return; }
     const a = document.createElement("a"); a.href = FORM + encodeURIComponent(PAGE + "#" + t.text); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it here";

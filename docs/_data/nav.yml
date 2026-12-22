@@ -44,13 +44,17 @@
     - { title: Alerting & ops agent, url: /aiops.html }
     - { title: AI in development, url: /ai-dev.html }
     - { title: "Local models, measured", url: /local-models.html }
+# Hardware has a second level. A headline with a url is itself the link; one with pages lists them after it.
 - section: Hardware
-  pages:
-    - { title: Embedded (Yocto), url: /yocto.html }
-    - { title: "The robot: draws and mows", url: /mower.html }
-    - { title: Draw for the robot, url: /draw.html }
+  subs:
+    - { title: Embedded, url: /yocto.html }
+    - title: Robots
+      pages:
+        - { title: Draws and mows, url: /mower.html }
+        - { title: The software, url: /robot-software.html }
+        - { title: Draw for the robot, url: /draw.html }
+        - { title: "Santa's grotto", url: /grotto.html }
     - { title: 3D printing, url: /printing.html }
-    - { title: "Santa's grotto", url: /grotto.html }
 - section: Judgement
   pages:
     - { title: Lessons, url: /lessons.html }
