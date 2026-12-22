@@ -25,7 +25,8 @@ has to start somewhere, and it is built for both. Elsewhere on this site it is c
 
 This page is the robot in depth. The short version, with how it uses the platform, is on
 [Applications](applications.html#the-mower). The embedded image it runs is on
-[Embedded (Yocto)](yocto.html), and the printed frame is on [3D printing](printing.html).
+[Embedded (Yocto)](yocto.html), how its two programs are built, tested and kept in step is on
+[The robot's software](robot-software.html), and the printed frame is on [3D printing](printing.html).
 
 ## One robot, two tools
 
@@ -69,6 +70,10 @@ else. The model has done both parts, one at a time.
 - **Both together:** only in the simulator, where the lane planner meant for the real mower mows a whole garden, blade on
   along the lanes and off elsewhere. The lanes on the floor came from the bench tool, not from that planner. No run on the floor with the
   propeller turning on the lanes is on record.
+
+Switching the tool is the easy part, and it is shown: for Santa the rig lowered and lifted the pen for 24 strokes, each at its
+place in the drive, with the same motor that turns the propeller. A blade that runs on the lanes and stops between them is
+that same job.
 
 It has cut nothing. A propeller is not a blade, and a floor is not a lawn.
 
@@ -236,6 +241,7 @@ What stands in the way:
 - A painted line.
 - A real RTK fix.
 - A mower driven by our software; the twelve steps above are all open.
-- Automatic rollback of the image on the rig (the board on the [embedded page](yocto.html) has it, after power cuts).
+- A rollback after a bad update on the rig. Power cuts once made it start from the other slot by itself (2026-10-13); the board on the
+  [embedded page](yocto.html) has shown a real one.
 - The interlocks with real sensors (lift, tilt, bump) on a real mower.
 - Anything cut.

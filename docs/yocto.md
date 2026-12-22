@@ -507,6 +507,8 @@ outside it, refused for admin).
 
 ## The robot platform on top
 
+How a change travels all the way to the wheels is on [The robot's software](robot-software.html).
+
 The image carries the robots: the [mower](mower.html) and a small wheeled rover share one platform,
 which a machine joins only if it follows three rules. The computer is not in the hard real-time loop,
 the safe state is "stop", and its telemetry fits a shared shape.

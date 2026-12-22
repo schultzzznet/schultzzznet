@@ -1,9 +1,18 @@
 <nav class="site-nav" aria-label="Site">
   {%- for group in site.data.nav %}
-  <div class="site-nav-group">
+  <div class="site-nav-group{% if group.subs %} site-nav-wide{% endif %}">
     <span class="site-nav-label">{{ group.section }}</span>
     {%- for item in group.pages %}
     <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+    {%- endfor %}
+    {%- for sub in group.subs %}
+    <span class="site-nav-sub">
+      {%- if sub.url %}<a class="site-nav-head" href="{{ sub.url | relative_url }}"{% if page.url == sub.url %} aria-current="page"{% endif %}>{{ sub.title | escape }}</a>
+      {%- else %}<span class="site-nav-head">{{ sub.title | escape }}</span>{% endif %}
+      {%- for item in sub.pages %}
+      <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+      {%- endfor %}
+    </span>
     {%- endfor %}
   </div>
   {%- endfor %}
