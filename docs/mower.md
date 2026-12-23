@@ -19,6 +19,9 @@ summary:
 
 {% include in-short.html %}
 
+**Built to draw and mow anything, inside and outside: thin air for testing, grass for real.** So far it has done the inside
+and the thin air.
+
 It is an indoor LEGO model with some printed parts, a small computer and three motors: two for the wheels and one for the
 tool. It has drawn on nothing but the floor of one room, and mowed nothing but the air in that same room. But everyone
 has to start somewhere, and it is built for both. Elsewhere on this site it is called the bench rig, or just the rig.
