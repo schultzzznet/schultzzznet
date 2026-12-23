@@ -62,6 +62,9 @@ Why that matters, in three steps:
    fights with the tools. Taking those away is this platform's job.
 3. **Then success comes a bit more easily.** It is still not given; customers decide it.
 
+The two are not opposites: a disabler can stop a great idea, but removing it never makes a bad idea great. Lasting success
+needs both, and so far most of the work here has gone into removing disablers.
+
 This is not a pivot: the work stays platform first. But a platform is judged by what gets built on it, and in the end
 that means **delighting real customers who pay**. So product practice comes first on the path. Before a feature is
 built, Marty Cagan's four big risks are answered: will people value it, can they use it, can it be built, does it work
