@@ -54,6 +54,14 @@ ready so that on that day the app is the only new work. The other aims still hol
 use the current state of the art, and be production ready, proven by drills rather than claimed. No killer app is named
 yet; the reference apps stand in for it.
 
+Why that matters, in three steps:
+
+1. **The enabler: a great team that makes products customers love.** It decides what to build, can do all of it, and owns
+   the result. Here that team is one person with AI agents, and the agents still ask that person.
+2. **Fewer disablers.** A bad platform and bad engineering keep a team away from its customers, with issues, bugs and
+   fights with the tools. Taking those away is this platform's job.
+3. **Then success comes a bit more easily.** It is still not given; customers decide it.
+
 This is not a pivot: the work stays platform first. But a platform is judged by what gets built on it, and in the end
 that means **delighting real customers who pay**. So product practice comes first on the path. Before a feature is
 built, Marty Cagan's four big risks are answered: will people value it, can they use it, can it be built, does it work
