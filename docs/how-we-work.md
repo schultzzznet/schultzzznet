@@ -58,6 +58,20 @@ That gives four combinations, and one system can sit in different cells for diff
 | **Declarative** (describe the end state) | Host playbooks in V2.0, idempotent in style, run from the operator's machine. Also V1.0's plain manifests applied with `kubectl apply` | V2.0 cluster layer: manifests in git, a reconciler that fetches, applies, prunes and reverts a hand edit |
 | **Scripted** (list the steps) | V1.0 for most of what a person did: a Makefile, playbooks and one-off scripts, run by hand. V2.0 first install, the ops agent and the runner alert on the always-on Mac | Nothing in either version today |
 
+### Don't code it. Declare it.
+
+This is our short way of saying the first axis (2026-12-24). The idea is old and not ours; these words are how we remember it.
+
+| | Code it | Declare it |
+| --- | --- | --- |
+| **You write** | "Copy this, restart that, wait, check, and if it failed try again" | "Three copies of this app, this version, reachable here" |
+| **When something breaks at night** | The script has already ended | Something in the cluster still compares what should be with what is, and closes the gap |
+| **When someone changes it by hand** | Nobody knows, until it hurts | The hand edit is put back (**proven** 2026-11-10) |
+| **To see what should be true** | Read every script and work it out | Read the files |
+
+**And the other half: code what must never go wrong.** A declared wish is only as good as the thing that carries it out. The checks that stop a bad change, the restore drills and the failover drills are code, with tests, because
+they have to give the same answer every time. Some work is a list of steps by nature, and we do not dress it up as something else. So this is a part of how we work, not all of it: the table above shows what is still scripted.
+
 ### Where V1.0 sat (measured 2026-10-27)
 
 I classified every hand-run step of V1.0 before choosing anything: about 172 make targets and 59 playbooks (the published split sums to 173). 104 are checks, drills and status views, which are not state at all. 24 are host-level automation. 20 are imperative orchestration. 6 are wrappers. Only 19 are declarative applies that a controller could own. So V1.0 sat mostly in **scripted and push**, with a detector added later (a daily read-only diff with an alert, done 2026-10-24). The 19 declarative applies are the way the about 80 plain manifests were put on the cluster (both are declarative and push). Of those 80, 74 matched the live cluster that day and 6 did not; the first daily diff found 6 differences.
