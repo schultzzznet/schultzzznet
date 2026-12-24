@@ -153,6 +153,12 @@ each part runs where it does best.
 - **Not there yet:** running a copy on a cloud cluster is a planned test, never run; there is no off-site backup copy; and the code itself lives with the code host, while the frontier
   model sees what it is given.
 
+## Don't code it. Declare it.
+
+One of our habits in five words: write down what should be true, and let the platform keep it true. The cluster's setup is
+files in git, and a hand edit is put back. The other half matters as much: code what must never go wrong.
+[How we work](how-we-work.html#dont-code-it-declare-it)
+
 ## What we hold ourselves to
 
 {% assign p = site.data.progress %}
