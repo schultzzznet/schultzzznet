@@ -9,7 +9,7 @@ summary:
   - "**What it is:** a platform to make an app and sustain it, the killer app; it began with wanting to build one app. It is also a training system on retired hardware, built from the current state of the art, with DevSecOps as one layer. Reliability is the aim, not yet a claim."
   - "**Proven, with limits (dated):** admission refused an off-list image (2026-11-10); restore drills of two databases passed (2026-11-10 and 2026-11-15, megabytes), and one on 2026-11-24 was partial (an older backup stopped at a segment the store could not serve). 17 software failure drills (2026-11-16 and 17): 15 passed, none lost an acknowledged write. The default-deny probe failed (a 1-3 s gap at pod start)."
   - "**Power-off drills:** on 2026-11-19 the second found cluster DNS stalling for about 51 s; the fix, DNS on every node, went live on 2026-11-20, and in the power-off of 2026-11-25 no lookup on another node failed. Cluster DNS is the first single point proven fixed, 1 of 30 ([Progress](progress.html)). Every failure scenario is now rehearsed in a simulated cluster shaped like home before it runs live."
-  - "**Not live (2026-12-14):** alerts that page a person (they reach a chat channel), replicated storage, an off-site backup copy (a second copy sits on the house NAS), a public name, node patching and reboots, the location app at home (it runs on a test cluster), Talk (a design), and the no-login rule on the nodes (decided, not built)."
+  - "**Not live (2026-12-14):** alerts that page a person (they reach a chat channel), replicated storage, an off-site backup copy (a second copy sits on the house NAS), a public name, node patching and reboots, and the no-login rule on the nodes (decided, not built)."
   - "**History:** the cluster is new; the platform is not. V1.0 ran from 2025-12-21 to 2026-11-10 (Docker Swarm first, k3s from 2026-04, Swarm retired 2026-06-09): 2,051 commits and 226 merged pull requests, written up here in public since 2026-04-18. V2.0 is its next step on the same six machines: [History](history.html)."
   - "**V1.0 against V2.0:** [a dated diff list](versions.html), including where V1.0 did better. V2.0 is declarative and pull in the cluster, scripted and push at the edges, so not fully GitOps yet ([two axes](how-we-work.html#two-axes-what-you-write-and-who-applies-it)). V1.0's own figures moved to [History](history.html#v10-in-detail) on 2026-12-14; none is a claim about the new cluster."
 ---
@@ -162,7 +162,8 @@ files in git, and a hand edit is put back. The other half matters as much: code 
 ## What we hold ourselves to
 
 {% assign p = site.data.progress %}
-Four aims and fourteen objectives, set in the platform's charter and sharpened on 2026-11-27 around the purpose above.
+Four aims and fifteen objectives, set in the platform's charter and sharpened on 2026-11-27 around the purpose above.
+The fifteenth, physical protection, joined on 2026-12-07.
 Each objective is a promise with a page of rules, and every rule names the check that would prove it. A rule counts as
 built only when its check runs and passes, so most of them are aims today, and they are shown as aims. Counts on
 {{ p.as_of }}: {{ p.counts.rules_built }} of {{ p.counts.rules_total }} rules built, {{ p.counts.rules_partly }} partly built,
@@ -177,6 +178,7 @@ built only when its check runs and passes, so most of them are aims today, and t
 {% assign o = p.objectives | where: "name", "Recover" | first %}| Production Ready | **Recover** | Backups count when restored and failover counts when someone pulled the plug. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
 {% assign o = p.objectives | where: "name", "Portable" | first %}| Production Ready | **Portable** | The same git repository runs on a cloud cluster or in someone else's hosting, with a way out of every service. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
 {% assign o = p.objectives | where: "name", "Many hands" | first %}| Production Ready | **Many hands** | A new developer, a person or an AI with no memory, joins and ships from the docs alone. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
+{% assign o = p.objectives | where: "name", "Physical protection" | first %}| Production Ready | **Physical protection** | The machines are protected as physical things too, not only as computers. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
 {% assign o = p.objectives | where: "name", "Git is the only way" | first %}| State of the Art | **Git is the only way** | Every change is in git first and the machines pull it; a hand fix is found and reverted. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
 {% assign o = p.objectives | where: "name", "Secure by default" | first %}| State of the Art | **Secure by default** | Security is in the first version and graded by outside tools, not by us. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
 {% assign o = p.objectives | where: "name", "Observe and operate" | first %}| State of the Art | **Observe and operate** | We know something is wrong before a user does, and every alert is tested by making it fire. | {{ o.built }}, {{ o.partly }}, of {{ o.rules }} |
@@ -465,9 +467,9 @@ rolling state note exist.
 
 The load the platform is meant to prove itself against: **Loc8** shares location inside invite-only groups, **Warn** maps
 road hazards people report, **Talk** is a messenger with live events, and the **pipe view** shows the platform's own CI
-line. **Live at home (2026-12-14):** Warn, with the login service it signs in through, and the pipe view since
-2026-12-01. **Built, not live:** Loc8; since 2026-12-13 it opens on a map with your own dot, and the owner uses it on a
-test cluster. **Designed, not built:** Talk, and a web page for Warn beside its Flutter apps. None is a product: none is
+line. **Live at home (2026-12-26), used by their owner only:** Warn, with a new phone app since today; the pipe view since
+2026-12-01; Loc8 since 2026-12-15; and Talk since 2026-12-22, not end-to-end encrypted yet. **Decided, not built:** a web
+page for Warn beside its phone app. None is a product: none is
 in an app store, and the clients talk to a private home cluster. [The apps page](apps.html) has what runs and how they sign in; V1.0's
 screenshots and the bug that signed people out for the wrong reason are on
 [History](history.html#v10-apps-what-loc8-warn-and-talk-did).
@@ -522,8 +524,8 @@ All of this was read from the cluster or its records on 2026-11-11 and checked a
 - **Not live on 2026-12-14:** any alert that pages a person (alerts reach a chat channel), any public name or HTTPS (the edge
   publishes nothing), replicated storage, an off-site backup copy, scheduled host patching, a second Linux distribution in the
   host rehearsal, the host pull timer, any action by the operations agent (it reads only), scheduled fault injection, a
-  vulnerability tracker (by choice), the location app at home, Talk, and the no-login rule on the nodes (decided, not
-  built). *Update 2026-12-14:* the pipe view runs at home since 2026-12-01; Loc8 is built, not live.
+  vulnerability tracker (by choice), and the no-login rule on the nodes (decided, not
+  built). *Update 2026-12-26:* the pipe view, Loc8 and Talk run at home, for their owner only.
 **Maturity:** use the status register: on 2026-11-26 it counts 12 steps and 110 rules (3 built, 20 partly built, 87 not
 built). V1.0's figures are on [History](history.html#v10-in-detail).
 
@@ -582,7 +584,7 @@ to be here did. Status as of 2026-11-26; the CI, entrance, change, secrets, supp
 | Change and secrets | Flux from a CI-built artifact, SOPS with age | The artifact is signed since 2026-12-08, and Flux checks the signature since 2026-12-13. The recovery key went into a password manager on 2026-11-26; a decrypt with the workstation off has not been tried (open) |
 | Supply chain | cosign, Kyverno admission (Deny, three replicas), Syft and Grype in CI, gitleaks, Renovate, pre-commit | Renovate: patches and digests merge themselves on green after a 3-day cooldown (first on 2026-12-08), the rest wait for the owner. Six images signed with SBOM and provenance attestations. Vendor signatures checked in report-only mode. Our pinned images and, since 2026-12-15, every running image rescanned daily. No tracker, by choice (read 2026-12-13) |
 | Observability | Prometheus (two replicas since 2026-11-19), Alertmanager, Grafana, Loki with a log agent, Tempo, an off-site dead-man's switch | Built: merged 2026-11-11, first live run failed on a manifest defect, fixed the same day; alerts reach a chat channel, nothing pages a person |
-| Applications | Java 25 and Spring Boot 4 for the app services, Flutter for the phone clients, the pipe view as a page in the browser; a web page for Warn decided | Warn and the pipe view live at home, Loc8 on a test cluster; no load |
+| Applications | Java 25 and Spring Boot 4 for the app services, Flutter for the phone clients, the pipe view as a page in the browser; a web page for Warn decided | Warn, the pipe view, Loc8 and Talk live at home (2026-12-26), used by their owner only; no load |
 | Embedded | Yocto, RAUC signed A/B OTA, Raspberry Pi | Unchanged; the heartbeat to the cluster was retired for now on 2026-11-22 |
 
 Workflow-status badges are deliberately absent: the project repositories are private, so

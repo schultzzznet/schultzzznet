@@ -106,33 +106,34 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-21 20:56 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-26 08:06 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
-**2 of 12** build-order steps done; **4 of 125** objective rules built (23 partly); **19 of 26** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
+**2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- The chat app is moving from the test cluster to the home cluster, for the owner's own accounts first.
+- The chat app is in use at home on the owner's own accounts, now with events.
+- The hazard app is on the owner's phones, and is tried by the owner only.
 - The location app is in daily use by its owner, to find what breaks in real life.
 - A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
-- The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on.
+- The AI that watches the platform is compared with a cheap hosted model on questions the owner picks. The week of measuring is over, and the comparison is not read yet.
 
 **Waiting on the owner:**
 
-- The go for the waiting updates.
-- The owner's part of the chat app's move home.
+- A test of the chat app's events on the phones.
+- A drive and a night with the hazard app.
 - A sensor test on the robot mower's motors, before their controllers are bought.
 - A few outside readers for this site, before the quarter ends.
-- The second power-off drill again, once both new apps run at home.
+- The second power-off drill again, at the machines. Both new apps run at home now.
 
 **Next, in order:**
 
-1. The two strongest local models take the operations agent's test, the one the daily model passed.
-2. The chat app gets events, with live positions while one is on.
-3. The waiting software updates are taken one at a time, the low-risk ones first.
-4. The quarter's goals are scored honestly at its end, and published in January.
-5. The full trial runs start on the main line in report-only mode, before a promotion gate guards the live site.
-6. Every change that must be applied after it merges will be tracked until it is applied, with a daily list of what is owed.
+1. The hazard app gets its web page, after the drive.
+2. The chat app gets friends, so that a new group of the same people needs no new invite code.
+3. The chat app's database joins the weekly restore test.
+4. The waiting software updates are taken one at a time, the low-risk ones first.
+5. The quarter's goals are scored honestly at its end, and published in January.
+6. A daily check will list every merged change that is not live yet.
 
 <!-- now:end -->
 
@@ -185,22 +186,22 @@ cluster. What each figure counts, and the command behind it, is on the
 | Nodes (Ready) | 6 (6) |
 | CPU cores | 48 |
 | Memory | 99 GB |
-| Pods running | 75 |
-| Kustomizations ready | 30 of 30 |
+| Pods running | 91 |
+| Kustomizations ready | 37 of 37 |
 | Helm releases ready | 4 of 4 |
 | Admission policies ready | 6 of 6 |
-| Tenants with default-deny (structural count) | 14 of 14 |
-| Database instances ready | 6 of 6 |
-| Backup objects completed in the last 24 hours | 2 |
-| Latest restore drill on the home site | 2026-11-15, pass |
+| Tenants with default-deny (structural count) | 17 of 18 |
+| Database instances ready | 12 of 12 |
+| Backup objects completed in the last 24 hours | 6 |
+| Latest restore drill on the home site | 2026-12-16, pass |
 | Single points accepted, fixed, open | 15, 1, 14 |
-| Alert rules | 94 |
-| Decision records | 20 |
-| Run records (pass of total) | 107 of 152 |
-| Test definitions (counted, not run) | 90 |
-| CI workflows | 19 |
+| Alert rules | 128 |
+| Decision records | 26 |
+| Run records (pass of total) | 137 of 197 |
+| Test definitions (counted, not run) | 354 |
+| CI workflows | 30 |
 
-*Measured 2026-12-04T11:12:37Z by `make stats`. What each figure counts, and the command behind it: [the status page](https://schultzzznet.github.io/schultzzznet/status.html).*
+*Measured 2026-12-26T07:56:35Z by `make stats`. What each figure counts, and the command behind it: [the status page](https://schultzzznet.github.io/schultzzznet/status.html).*
 <!-- stats:end -->
 
 V1.0, frozen and measured by `scripts/gather-history.py`: 2,051 commits from 2025-12-21 to 2026-11-05, 226 merged pull

@@ -1,13 +1,13 @@
 ---
 title: "Talk: privacy"
 description: "Draft privacy notice for Talk, a planned private group messenger: what is collected, why, who can read it, how long it is kept, and how to delete it. Not in force until the app is released."
-tldr_what: "The draft privacy notice for Talk, a planned private messenger for groups: what it collects, why, who can read it, how long it is kept and how to delete it. It is a draft until the app is released; the app is not built yet."
+tldr_what: "The draft privacy notice for Talk, a planned private messenger for groups: what it collects, why, who can read it, how long it is kept and how to delete it. It is a draft until the app is released; a first version is used by its owner only."
 tldr_why: "Messages and positions are designed to be end-to-end encrypted, so the server holds what it cannot read. The notice lists what the server can still see, and what is not decided, instead of claiming more than the design does."
 tldr_use: "Check what a group messenger with live location collects before you are asked to join one. The same page is the privacy link of the app's store listing, once the app exists."
 reread: 2026-12-09
 body_read: 2026-12-09
 summary:
-  - "**Status, 2026-12-09:** a draft, not in force. Talk is planned and not built. It has had no legal read yet, and will before the app is released."
+  - "**Status, 2026-12-09:** a draft, not in force. A first version of Talk runs for its owner only since 2026-12-22, and it is not end-to-end encrypted yet, so this notice describes the design and not that version. It has had no legal read yet, and will before the app is released."
   - "**Collected, as designed:** your chosen name, your devices and their keys, which groups you are in, when and how large your messages are, and, if you agree, your position during live events. Positions and messages are encrypted; the server cannot read them."
   - "**Not collected:** no phone number, no email address, no national identity number, no advertising identifier, and no tracking across other apps or sites. Nothing is sold."
   - "**Kept:** your account until you delete it; a position for a short time while the event runs; a finished track in the group's encrypted history until you or the group owner delete it (proposed, not final)."
@@ -20,7 +20,7 @@ summary:
 
 {% include in-short.html %}
 
-**Draft of 2026-12-09, not in force.** Talk is planned and not built. This is the notice we intend to publish, written first so it
+**Draft of 2026-12-09, not in force.** *Update 2026-12-26:* a first version of Talk runs, for its owner only. It is not end-to-end encrypted yet, so it does not do what this notice promises, and nobody else gets it before it does. This is the notice we intend to publish, written first so it
 can be read and criticised before the app exists. It has not had a legal read, and it will before the app is released. It says
 what the design does; it does not claim more.
 
