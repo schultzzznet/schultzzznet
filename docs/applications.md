@@ -8,7 +8,7 @@ reread: 2026-12-14
 body_read: 2026-12-14
 summary:
   - "**What it is:** the workloads the platform is meant to carry, one section each: embedded Linux (two boards), the mower, the rover, 3D printing, the reference apps and the killer app. Each has dated rows marked proven, built, planned or open, and a list of what the platform still lacks for it."
-  - "**On the new platform, 2026-12-19: three apps live.** The Warn backend (with its login service, failure drills and restores), the pipe view since 2026-12-01, and the location app since 2026-12-15, for its owner only. The chat app's first slice runs on a test cluster; a web page for Warn is decided, not built. The hardware work runs on a bench or a workstation."
+  - "**On the new platform, 2026-12-26: four apps live, used by their owner only.** Warn (with its login service, failure drills and restores), the pipe view since 2026-12-01, the location app since 2026-12-15, and the chat app since 2026-12-22. A web page for Warn is decided, not built. The hardware work runs on a bench or a workstation."
   - "**Hardware, 2026-12-22:** the bench rig steers its turns by a gyro (2026-12-15) and draws on the floor with a pen (2026-12-16); a real mower has been opened (2026-12-18), and nothing has cut grass. The simulation gate runs nightly on hosted runners. The newest rig work and part of the printing work are still on side branches, and this page says where."
   - "**The killer app does not exist.** There is no name, user, market or date. What exists is what the platform holds ready for the day: a written app standard (3 of 110 rules built on 2026-11-26), a template, launch gates (none done) and a [product practice](product.html) for deciding what to build."
   - "**The aim is to prove real, live applications of the platform.** Today this page is mostly the list of what still stands between the aim and the proof; it will get shorter in the right way when rows move to proven."
@@ -31,7 +31,7 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 | Robot: draws and mows | One small robot that follows a plan: a pen to draw, a propeller in place of a blade to mow; a real mower next | Drawing proven on a floor (2026-12-16); lanes and propeller proven apart; a mower opened 2026-12-18; no RTK fix, no grass cut | [below](#the-mower) |
 | Rover | Shared robot code, plus a camera rover scaffold | Built; run nightly inside the mower's simulation gate (green 2026-12-09 to 2026-12-13); no rover of its own | [below](#the-rover) |
 | 3D printing | Parts as source code | Built; not hosted on the cluster, by decision (2026-11-22) | [below](#3d-printing) |
-| Reference apps | Warn, the pipe view, Loc8, Talk, a Warn web page | Warn, the pipe view and Loc8 (owner only) live (2026-12-19); Talk's first slice on a test cluster; the web page decided | [below](#the-reference-apps) |
+| Reference apps | Warn, the pipe view, Loc8, Talk, a Warn web page | Warn, the pipe view, Loc8 and Talk live (2026-12-26), used by the owner only; the web page decided | [below](#the-reference-apps) |
 | The killer app | An application that does not exist yet | Open | [below](#the-killer-app) |
 
 ---
@@ -160,7 +160,7 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 
 | Claim | Status | Date | Note |
 |---|---|---|---|
-| Warn backend up and Ready on the home site: 2 replicas, a 3-instance database | proven | 2026-11-10/11 | Plain HTTP on the home network; no public address; no users beyond the owner |
+| Warn backend up and Ready on the home site: 2 replicas, a 3-instance database | proven | 2026-11-10/11 | Since 2026-12-26 over HTTPS on the owner's own devices; the old plain HTTP on the home network is closed after the owner's test; no users beyond the owner |
 | One real backup of Warn's database reached the object store and was restored into a scratch cluster | proven | 2026-11-10 | An on-demand backup, so no size or time claim |
 | A fuzz run against Warn's contract found a bug (a repeated scalar query parameter), fixed | proven | 2026-11-11 | An example of the platform catching a fault |
 | Signed image path, contract fuzz in CI, dashboards | built | 2026-11-11 | |
@@ -169,7 +169,7 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | A sign-in by an app through the new identity provider | built | 2026-11-16 | The owner's first sign-in from the Warn app, on the owner's word only (no backend call was read). The provider is durable since 2026-11-15: two replicas on its own three-instance database |
 | The pipe view live on the home site | proven | 2026-12-01 | The first timed *app in a day*: 6 h 24 min to live. The record is partial: the owner's first use is in words only |
 | Loc8 on the new platform | proven | 2026-12-19 | Live at home since 2026-12-15, for its owner only. The stream decision was taken (server-sent events, 2026-11-17). The core is merged and green on its own kind gate, which holds its merges; since 2026-12-13 the app opens on a map with your own dot, drawn from the phone's GPS; positions are sent only to a group you share with. One of its two copies was stopped while messages were flowing, and none was lost (2026-12-15). The owner's outdoor walks on record are owed |
-| Talk on the new platform | built | 2026-12-19 | The first slice (join by invite, chat) runs on a test cluster, not end-to-end encrypted yet. Events, encryption on the open MLS standard (recommended), mail, push and a store release are open |
+| Talk on the new platform | proven | 2026-12-26 | Live at home since 2026-12-22, for its owner only: join by invite, chat, and since 2026-12-26 events with a live map (the owner's test of the events is owed). Not end-to-end encrypted yet. Planned and repeating events, encryption on the open MLS standard (recommended), mail, push and a store release are open |
 | A web page for Warn, beside its Flutter apps | planned | 2026-12-06 | Decided, not built: a compiled web app in Warn's own image, a server session, an open view with rough positions. Its code waits for Loc8's first slice ([the apps page](apps.html#the-web-page-next-to-the-flutter-apps-decided-not-built)) |
 | Any of them meeting the full app standard | open | 2026-11-12 | No score yet |
 

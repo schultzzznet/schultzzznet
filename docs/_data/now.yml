@@ -7,7 +7,7 @@
 # when a headline figure disagrees with a newer progress.yml or stats.yml, or when the README block is out of step.
 # Each item is one plain sentence; a link names a site page. Nothing here may name a machine, an address, an exact
 # software version, a place where a secret is kept, or how a weakness could be used.
-as_of: "2026-12-21 20:56 UTC"
+as_of: "2026-12-26 08:06 UTC"
 headline:
   - label: "Build-order steps done"
     figure: "steps_done"
@@ -16,49 +16,50 @@ headline:
   - label: "Objective rules built"
     figure: "rules_built"
     value: 4
-    of: 125
-    also: "23 partly"
+    of: 133
+    also: "33 partly"
   - label: "Drills on the home site passed"
     figure: "drills_home_passed"
-    value: 19
-    of: 26
+    value: 21
+    of: 28
   - label: "Single points of failure fixed"
     figure: "single_points_fixed"
     value: 1
     of: 30
     also: "14 open"
 done_recently:
+  - date: "2026-12-26"
+    text: "The hazard app can be used away from home, by the owner's own devices only, with a second step at sign-in. It has a new phone app: a report reached the other phone, locked, in 29 and 30 seconds."
+  - date: "2026-12-26"
+    text: "The chat app has events with a live map. They run at home and are on the owner's phones; the owner's own test is still owed."
+  - date: "2026-12-25"
+    text: "The location app kept sending from a phone in a pocket, on mobile data: 26 positions in 24 minutes, none missing. The test passed in part, because a longer walk and the battery's use were not measured."
+  - date: "2026-12-22"
+    text: "The chat app moved to the home cluster, for the owner's own accounts only. One of its two copies was stopped while messages were flowing, and none was lost. It is not end-to-end encrypted yet."
+  - date: "2026-12-22"
+    text: "The test rover drew a two-metre Santa on the floor with a pen ([Season's greetings](grotto.html))."
   - date: "2026-12-21"
     text: "The robot mower has its own page, with pictures: the bench rig that draws on the floor, the real mower opened, the parts list and the twelve steps to first mowing. The embedded page grew too ([The robot mower](mower.html), [Embedded](yocto.html))."
   - date: "2026-12-21"
     text: "Local AI models were tested on our own kind of code next to cloud models. The best local one solved every task of the hard test, at about nine times the time ([Local models, measured](local-models.html))."
   - date: "2026-12-19"
-    text: "The test of local models found two weak spots in code both apps share; both were fixed the same day, with tests."
-  - date: "2026-12-19"
-    text: "The read-only view of the build line now starts with the products, and shows which delivery gates each change has passed."
-  - date: "2026-12-19"
     text: "The way we build was compared with about 25 other software factories; the next quarter is about the first other users ([The loop](sdlc.html#beside-other-software-factories-december-2026))."
-  - date: "2026-12-18"
-    text: "The owner of a group in the location app can now make others admins, and the chat app got its own signed build ([The apps](apps.html))."
-  - date: "2026-12-18"
-    text: "The chat app's first slice runs on the test cluster, tried on two devices: join a group by invite and chat. It is not end-to-end encrypted yet ([The apps](apps.html))."
-  - date: "2026-12-17"
-    text: "The location app can be used away from home, by the owner's own devices only, with a second step at sign-in ([The apps](apps.html))."
 running:
-  - text: "The chat app is moving from the test cluster to the home cluster, for the owner's own accounts first."
+  - text: "The chat app is in use at home on the owner's own accounts, now with events."
+  - text: "The hazard app is on the owner's phones, and is tried by the owner only."
   - text: "The location app is in daily use by its owner, to find what breaks in real life."
   - text: "A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([The robot mower](mower.html))."
-  - text: "The AI that watches the platform is compared with a cheap hosted model on questions the owner picks, before anything automatic is switched on."
+  - text: "The AI that watches the platform is compared with a cheap hosted model on questions the owner picks. The week of measuring is over, and the comparison is not read yet."
 waiting_on_owner:
-  - text: "The go for the waiting updates."
-  - text: "The owner's part of the chat app's move home."
+  - text: "A test of the chat app's events on the phones."
+  - text: "A drive and a night with the hazard app."
   - text: "A sensor test on the robot mower's motors, before their controllers are bought."
   - text: "A few outside readers for this site, before the quarter ends."
-  - text: "The second power-off drill again, once both new apps run at home."
+  - text: "The second power-off drill again, at the machines. Both new apps run at home now."
 next:
-  - text: "The two strongest local models take the operations agent's test, the one the daily model passed."
-  - text: "The chat app gets events, with live positions while one is on."
+  - text: "The hazard app gets its web page, after the drive."
+  - text: "The chat app gets friends, so that a new group of the same people needs no new invite code."
+  - text: "The chat app's database joins the weekly restore test."
   - text: "The waiting software updates are taken one at a time, the low-risk ones first."
   - text: "The quarter's goals are scored honestly at its end, and published in January."
-  - text: "The full trial runs start on the main line in report-only mode, before a promotion gate guards the live site."
-  - text: "Every change that must be applied after it merges will be tracked until it is applied, with a daily list of what is owed."
+  - text: "A daily check will list every merged change that is not live yet."

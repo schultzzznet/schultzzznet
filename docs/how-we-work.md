@@ -527,6 +527,20 @@ On 2026-12-10 the location app's kind gate caught a real bug before it reached m
 - **A deadline rule must warn before it fails.** A rule that an image pin may not be older than 48 hours turned one pin nobody had moved into a failure of every commit. The fix: a warning at 24 hours, a one-command pin move, and pin changes queued by the train like any other pull request.
 - **A filter in a strict shell script can fail on an empty result.** A `grep -v | sed` under `pipefail` stopped a publish step when the list it filtered held only comments: `grep` found nothing, returned an error, and the step failed with nothing wrong.
 
+### What an app's version number says
+
+*Added 2026-12-26.* One of our phone apps kept the same version number through a big new feature, so the number said nothing. Since then our phone apps follow [Semantic Versioning](https://semver.org), the common standard. It was written for code that other programs build on, so we wrote down what it means for an app that people use. When one number goes up, the ones after it go back to 0.
+
+| Number | It goes up when |
+|---|---|
+| **First** | People must do something themselves: sign in again, install by hand, or lose something they had |
+| **Middle** | There is something new, and what was there still works |
+| **Last** | Something is repaired, and nothing is new |
+
+Two more rules go with it. **1.0.0 is the first version that people other than me get**; until then an app stays at 0.x and anything in it may change. (One app came over from the old platform above 1.0 and keeps its number, though nobody else has it yet.) And **a version that goes onto a phone gets a git tag** on the exact commit it was built from, and that tag never moves. The servers need no tags, because each runs a signed image pinned by its digest.
+
+These are rules a person or an agent follows. No check enforces them yet.
+
 ### Feature flags (planned, no pick)
 
 Trunk development usually leans on feature flags: unfinished work merges early and stays switched off. Here they are
