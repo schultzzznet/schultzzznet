@@ -320,6 +320,9 @@ outside the cluster are hardened first.
 
 *Added 2026-12-13.* Nothing on the home site is published to the public, and nothing is served on a private name either.
 
+*Update 2026-12-27:* the private half is live. Loc8 (2026-12-17), Talk (2026-12-22) and Warn (2026-12-26) are served over HTTPS, at home and away, to
+the owner's own devices only. Nothing is open to the public. The list below is as it stood on 2026-12-13.
+
 - **Decided 2026-11-17 and 2026-11-18, not built.** The core apps get HTTPS and a name from the VPN service, on one name:
   first its private route, which only the owner's devices can reach, then its public tunnel (the service calls it
   Funnel) when anyone else uses the app.

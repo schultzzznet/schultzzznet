@@ -775,7 +775,7 @@ share live location on a shared map with breadcrumb trails, a rally point, and a
 anyone falling behind the group. Real-time messages travel over a WebSocket (STOMP) that
 re-authorises before every reconnect.
 
-The next version of Talk, planned and not built, is described on [its own page](talk.html): groups, repeating events, a live map and results, end-to-end encrypted.
+The next version of Talk is described on [its own page](talk.html). A first version runs, for its owner only, with groups, chat and events with a live map; repeating events, results for the group and end-to-end encryption are not built.
 
 Join tokens are signed, stateless QR payloads, and a geofence can limit joining to people
 who are actually at the place. The straggler check is one spatial query on the database

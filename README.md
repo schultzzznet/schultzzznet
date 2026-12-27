@@ -106,12 +106,13 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-26 08:06 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-27 07:04 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
+- Three battery modes for the location app and the hazard app are being built: Precise, Normal and Saver. Then the same night is measured again, to see what they save.
 - The chat app is in use at home on the owner's own accounts, now with events.
 - The hazard app is on the owner's phones, and is tried by the owner only.
 - The location app is in daily use by its owner, to find what breaks in real life.
@@ -121,7 +122,7 @@ What is moving this week, from the same data file as [the Now page](https://schu
 **Waiting on the owner:**
 
 - A test of the chat app's events on the phones.
-- A drive and a night with the hazard app.
+- Two tests of the hazard app are left: the same hazard said again after driving far away and back, and the notice that the app has stopped, on a real phone.
 - A sensor test on the robot mower's motors, before their controllers are bought.
 - A few outside readers for this site, before the quarter ends.
 - The second power-off drill again, at the machines. Both new apps run at home now.
@@ -129,7 +130,7 @@ What is moving this week, from the same data file as [the Now page](https://schu
 **Next, in order:**
 
 1. The hazard app gets its web page, after the drive.
-2. The chat app gets friends, so that a new group of the same people needs no new invite code.
+2. The chat app gets friends, so that a new group of the same people needs no new invite code. One admin page for the three phone apps is a design so far.
 3. The chat app's database joins the weekly restore test.
 4. The waiting software updates are taken one at a time, the low-risk ones first.
 5. The quarter's goals are scored honestly at its end, and published in January.
@@ -294,7 +295,7 @@ All on the site, **<https://schultzzznet.github.io/schultzzznet/>**:
 - [Recently](https://schultzzznet.github.io/schultzzznet/#recently): what changed, newest first, with dates.
 - [What I'd do differently](https://schultzzznet.github.io/schultzzznet/lessons.html): the mistakes, with their costs, and [what four outside reviews found](https://schultzzznet.github.io/schultzzznet/lessons.html#13-what-outside-reviews-found).
 - [Measurement traps](https://schultzzznet.github.io/schultzzznet/devsecops.html#6-measurement-traps-found-by-checking): confident, wrong numbers, found by checking.
-- [The apps](https://schultzzznet.github.io/schultzzznet/apps.html): what runs at home (Warn, the pipe view), what is built (Loc8, map first), what is designed (Talk, a web page for Warn); V1.0's screenshots are on History.
+- [The apps](https://schultzzznet.github.io/schultzzznet/apps.html): what runs at home for its owner only (Warn, Loc8, Talk, the pipe view), what is decided (a web page for Warn), and what one night cost the battery; V1.0's screenshots are on History.
 - [SaaS](https://schultzzznet.github.io/schultzzznet/saas.html): what it would take to offer an app to others as a paid service. A goal, nothing built.
 - [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html) and [incidents](https://schultzzznet.github.io/schultzzznet/incident.html).
 - [Every machine and how it is managed](https://schultzzznet.github.io/schultzzznet/platform.html#every-machine-in-the-estate-and-how-it-is-managed), and [the supply chain, link by link](https://schultzzznet.github.io/schultzzznet/devsecops.html#the-supply-chain-end-to-end-read-2026-12-13).
@@ -331,7 +332,7 @@ Only this one is public. The rest are private, so there is nothing to link.
 | [schultzzznet](https://github.com/schultzzznet/schultzzznet) | This site and its stats generator. |
 | Platform | The cluster: Ansible, manifests, pipelines, decision records. |
 | Yocto layer | The Raspberry Pi image and its OTA pipeline. |
-| Mower retrofit | An RTK pattern-mowing brain for old robotic mowers. |
+| Mower retrofit | A new brain for old robotic mowers: eyes first, plain GPS as a guide. Not built yet. |
 | Rover, video rover, i.MX8 Yocto, 3D printing | Smaller hardware projects. |
 
 > *The best engineers are not there just to code. They are there to solve problems.*

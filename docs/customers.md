@@ -7,7 +7,7 @@ tldr_use: "A pattern for a customer page started before the first customer: numb
 reread: 2026-12-22
 body_read: 2026-12-07
 summary:
-  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released; one, Loc8, can be used away from home, by its owner's own devices only. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
+  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released; the three phone apps can be used away from home, by their owner's own devices only. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
   - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **fixed**: two of our images since 2026-12-06 and a third component since 2026-12-17, confirmed by a scan of everything that runs on 2026-12-22."
   - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and so is every running image since 2026-12-15 (weekly before); a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
@@ -28,8 +28,8 @@ its effect and its plan.*
 
 ## What this page is
 
-There are no customers yet. No app on the platform is released and none is in an app store. Loc8 can be used away
-from home, but only by its owner's own devices ([the apps](apps.html), read 2026-12-22). The point of the platform is to make an app and
+There are no customers yet. No app on the platform is released and none is in an app store. Loc8, Warn and Talk can be used away
+from home, but only by their owner's own devices ([the apps](apps.html), read 2026-12-27). The point of the platform is to make an app and
 keep it running for years. When that app has users, they will want to know what is wrong, what is being done about it,
 and what they should do. This page is where that goes, so it is in place before anyone asks.
 

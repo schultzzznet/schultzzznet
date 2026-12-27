@@ -467,7 +467,7 @@ rolling state note exist.
 
 The load the platform is meant to prove itself against: **Loc8** shares location inside invite-only groups, **Warn** maps
 road hazards people report, **Talk** is a messenger with live events, and the **pipe view** shows the platform's own CI
-line. **Live at home (2026-12-26), used by their owner only:** Warn, with a new phone app since today; the pipe view since
+line. **Live at home (2026-12-27), used by their owner only:** Warn, with a new phone app since 2026-12-26; the pipe view since
 2026-12-01; Loc8 since 2026-12-15; and Talk since 2026-12-22, not end-to-end encrypted yet. **Decided, not built:** a web
 page for Warn beside its phone app. None is a product: none is
 in an app store, and the clients talk to a private home cluster. [The apps page](apps.html) has what runs and how they sign in; V1.0's
@@ -525,7 +525,7 @@ All of this was read from the cluster or its records on 2026-11-11 and checked a
   publishes nothing), replicated storage, an off-site backup copy, scheduled host patching, a second Linux distribution in the
   host rehearsal, the host pull timer, any action by the operations agent (it reads only), scheduled fault injection, a
   vulnerability tracker (by choice), and the no-login rule on the nodes (decided, not
-  built). *Update 2026-12-26:* the pipe view, Loc8 and Talk run at home, for their owner only.
+  built). *Update 2026-12-27:* the pipe view, Loc8 and Talk run at home, for their owner only, and the three phone apps use HTTPS, on the owner's own devices only. Nothing is open to the public.
 **Maturity:** use the status register: on 2026-11-26 it counts 12 steps and 110 rules (3 built, 20 partly built, 87 not
 built). V1.0's figures are on [History](history.html#v10-in-detail).
 

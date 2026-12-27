@@ -3,14 +3,14 @@ title: "One robot: it draws, it mows"
 tldr_what: "A small LEGO model that follows a plan across the floor. With a pen it draws; with a toy propeller on the same motor it is a mower in miniature. Everything so far was indoors. A real mower body, opened on 2026-12-18, comes next."
 tldr_why: "On the model, mistakes are cheap: the wheel counters flattered every curve until ink on the floor and a gyro told the truth. The page shows what is proven, with numbers, and what is only planned."
 tldr_use: "A worked split between a safety microcontroller and a planning computer, one motor with two tools, a teardown of a common robot mower, a staged parts list with prices, and a twelve-step plan from bench to first mowing."
-reread: 2026-12-22
-body_read: 2026-12-22
+reread: 2026-12-27
+body_read: 2026-12-27
 summary:
   - "**What it is:** a learning project, not the killer app. One indoor model built for two jobs that are the same skill, driving a plan across a surface. The tool decides the job."
   - "**It draws:** a heart and a 1 m portrait (2026-12-16), and a Santa of about 1.8 by 2 m in one run of 7 minutes (2026-12-22), steered by wheels and gyro only."
   - "**It mows, in miniature:** it drives parallel lanes (2026-11-06), and its propeller starts and stops on command and stops the machine when it seems blocked (2026-10-11). Those were separate tests; no run with both at once is on record, and nothing has cut grass."
-  - "**Next, outdoors:** a second build on a real mower's body, 679 euro of parts in four stages and twelve steps to first mowing, none done yet."
-  - "**Not shown:** anything outdoors, satellite positioning good to a centimetre (RTK), a real mower driven by our software, the rig falling back to its old software after a bad update, anything cut."
+  - "**Next, outdoors:** a second build on a real mower's body, about 369 euro of parts in four stages and twelve steps to first mowing, none done yet. Since 2026-12-25 it is to find its way by what it sees, with plain GPS as a guide. Nothing of that is built."
+  - "**Not shown:** anything outdoors, finding its way with a camera, satellite positioning good to a centimetre (RTK), a real mower driven by our software, the rig falling back to its old software after a bad update, anything cut."
 ---
 
 # One robot: it draws, it mows
@@ -136,8 +136,21 @@ ready for when a receiver arrives.
 Robot mowers are thrown away while their battery, motors, wheels and body still work; what fails
 is usually the board, the app or the network it relies on. The next build keeps the mechanical parts
 and gets a new brain of the same design as the model's, on its own new parts. Instead of bouncing at random inside a buried wire, the mower is to know
-where it is from satellite positioning (RTK, which corrects a plain fix to about a centimetre) and
-mow tidy back-and-forth lanes inside a boundary that was recorded once.
+where it is and mow tidy back-and-forth lanes inside a boundary that was recorded once.
+
+**Eyes first (decided 2026-12-25, not built, not proven).** The first plan was satellite positioning good to a centimetre
+(RTK), and its receiver alone cost more than the wheels, the computer and the blade stages together. The new plan is simple and visual, with
+standard parts:
+
+- **A camera, mounted fixed,** corrects the position by what it sees. No pan and no tilt, so there is less to adjust.
+- **Wheel counters and a gyro** carry it from one moment to the next, as on the model.
+- **Plain GPS** says roughly where it is, to a few metres. It is a guide, not the answer.
+- **RTK, distance sensors and an AI chip are options.** None is bought before a test shows that it is needed.
+
+**The test is in spring 2027, on one lawn, without a blade,** once with the camera and once without it. What counts as good enough is
+written down before the test, and it is measured from the outside, not by the robot itself. If it is not enough, the
+result says what to change: a faster computer if it sees too slowly, RTK if it cannot tell where it is. What makes it
+safe does not wait for the result and does not rest on the camera: the stops stay on the microcontroller.
 
 The north star is written down as "drop it into any garden and it figures the rest out; the only
 human input is a WiFi code". That is an aspiration, not a result. The roadmap calls the current
@@ -171,21 +184,23 @@ Decided on 2026-12-19: a second build on the stripped mower body, with its own m
 a newer computer (8 GB, an NVMe disk), cheap hall-sensor drivers for the wheels, and a blade
 driver that reads its current, chosen last. No part moves from the bench rig to this one.
 
-The parts list, priced on 2026-12-18 and 19, bought one stage at a time:
+The parts list, bought one stage at a time. The prices are from 2026-12-18 and 19, many of them estimates; stage D was
+changed on 2026-12-26, when the camera took the place of RTK. Before that the total was 679 euro.
 
 | Stage | What it gives | Euro | Running total |
 |---|---|---:|---:|
 | A | Wheels turning: drivers, fuses, stop button, sensor, wiring | 129 | 129 |
 | B | The computer on board: power converter, cooler, leads, box | 51 | 180 |
 | C | Blade and safety: blade driver 80, blade power switch 12, sensors 12 | 104 | 284 |
-| D | Knowing where it is: an RTK kit 346, a motion sensor 25, distance sensors 24. Parked until spring | 395 | **679** |
+| D | Knowing where it is: a wide camera and its cable 40, a plain GPS receiver 20, a motion sensor with a gyro 25. For spring | 85 | **369** |
 
-Optional, not counted: a base station of our own (346), a camera (35), stronger wheel drivers (178).
+Options, not counted, only if a test shows the need: an RTK receiver (346) and a base station of our own (346), distance
+sensors (24), stronger wheel drivers (178), an AI chip for seeing (not priced).
 Not priced yet: charging in the dock, rain-proofing.
 
 ## Twelve steps to first mowing
 
-None is ticked as of 2026-12-22. Done before the list: the teardown, the winding check, the decision,
+None is ticked as of 2026-12-26. Done before the list: the teardown, the winding check, the decision,
 the parts list. Steps 1 to 8 are for indoors over the winter; 9 and 10 wait for spring.
 
 1. Hall test: turn each motor by hand and read its sensors.
@@ -196,8 +211,8 @@ the parts list. Steps 1 to 8 are for indoors over the winter; 9 and 10 wait for 
 6. The computer joins.
 7. Lift, tilt and bump sensors.
 8. The blade motor, with no blade fitted.
-9. Position.
-10. Lanes inside a boundary.
+9. Position, from the camera, the wheels, the gyro and plain GPS.
+10. Lanes inside a boundary, with no blade. If it cannot tell where it is, it stands still.
 11. First mowing, with someone beside it, on the owner's go.
 12. Charging in the dock (needs a design first).
 
@@ -214,15 +229,19 @@ Written for the real mower, with a real blade. The model already follows the fir
 
 ## Positioning
 
-The design is one base station and the mowers, with a boundary recorded once by walking it. So far
-the project has had plain satellite fixes only, **never an RTK fix**. Nothing is bought; it is parked
-until spring. The code for it exists, and a simulation compares lanes from wheels and gyro alone with
-lanes corrected by RTK.
+Since 2026-12-25 the design is [eyes first](#next-a-real-mower): the camera, the wheels and the gyro say where the mower is, and plain
+GPS is the guide. The boundary is still recorded once, and the check that the mower stays inside it does not change. **None of the seeing is
+built,** and it is not known whether these parts alone can hold a mower inside a boundary. Step 10 decides that, without a blade.
+
+RTK is an option, parked until the test in spring 2027. So far the project has had plain satellite fixes only, **never an
+RTK fix**, and no RTK part is bought for the mower. The code for it exists, and a simulation compares lanes from wheels and gyro
+alone with lanes corrected by RTK.
 
 ## What is not shown
 
 - Anything outdoors: every run so far was on a floor.
 - Lanes and the propeller together in one recorded run.
+- Finding its way with a camera: decided, not built.
 - A real RTK fix.
 - A mower driven by our software; the twelve steps above are all open.
 - A rollback after a bad update on the rig. Power cuts once made it start from the other slot by itself (2026-10-13); the board on the
