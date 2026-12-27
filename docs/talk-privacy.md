@@ -4,10 +4,10 @@ description: "Draft privacy notice for Talk, a planned private group messenger: 
 tldr_what: "The draft privacy notice for Talk, a planned private messenger for groups: what it collects, why, who can read it, how long it is kept and how to delete it. It is a draft until the app is released; a first version is used by its owner only."
 tldr_why: "Messages and positions are designed to be end-to-end encrypted, so the server holds what it cannot read. The notice lists what the server can still see, and what is not decided, instead of claiming more than the design does."
 tldr_use: "Check what a group messenger with live location collects before you are asked to join one. The same page is the privacy link of the app's store listing, once the app exists."
-reread: 2026-12-09
-body_read: 2026-12-09
+reread: 2026-12-27
+body_read: 2026-12-27
 summary:
-  - "**Status, 2026-12-09:** a draft, not in force. A first version of Talk runs for its owner only since 2026-12-22, and it is not end-to-end encrypted yet, so this notice describes the design and not that version. It has had no legal read yet, and will before the app is released."
+  - "**Status, 2026-12-27:** a draft, not in force. A first version of Talk runs for its owner only since 2026-12-22, and it is not end-to-end encrypted yet, so the notice describes the design; [what that version does](#what-the-first-version-does-today-2026-12-27) has its own section. It has had no legal read yet, and will before the app is released."
   - "**Collected, as designed:** your chosen name, your devices and their keys, which groups you are in, when and how large your messages are, and, if you agree, your position during live events. Positions and messages are encrypted; the server cannot read them."
   - "**Not collected:** no phone number, no email address, no national identity number, no advertising identifier, and no tracking across other apps or sites. Nothing is sold."
   - "**Kept:** your account until you delete it; a position for a short time while the event runs; a finished track in the group's encrypted history until you or the group owner delete it (proposed, not final)."
@@ -20,7 +20,7 @@ summary:
 
 {% include in-short.html %}
 
-**Draft of 2026-12-09, not in force.** *Update 2026-12-26:* a first version of Talk runs, for its owner only. It is not end-to-end encrypted yet, so it does not do what this notice promises, and nobody else gets it before it does. This is the notice we intend to publish, written first so it
+**Draft of 2026-12-09, not in force.** *Update 2026-12-27:* a first version of Talk runs, for its owner only. It is not end-to-end encrypted yet, so it does not do what this notice promises, and nobody else gets it before it does. What it does today is [written below](#what-the-first-version-does-today-2026-12-27). This is the notice we intend to publish, written first so it
 can be read and criticised before the app exists. It has not had a legal read, and it will before the app is released. It says
 what the design does; it does not claim more.
 
@@ -71,6 +71,27 @@ result. Anyone who asks the people who run Talk for that data can be given only 
 - **Delete my account**, in the app. The server's copy is removed. Copies already on other members' phones stay on those phones; we
   cannot reach into someone else's phone.
 
+## What the first version does today (2026-12-27)
+
+Read from the app's and the server's own code. Only the owner uses this version. It differs from the notice above:
+
+- **Not end-to-end encrypted.** Messages and positions are encrypted on their way, but the server can read them, and so can the person who runs it.
+- **Your position** is sent only while an event is on, after you said yes for that group, and after you opened the app during the event:
+  about once a minute, and more often when you move. The group sees only your newest one, and only until the event ends. The
+  server deletes positions after 7 days. It deletes them at once when you say "Not me today" (those of that event), take your yes back, leave the
+  group or are taken out of it, or delete your account, and when the group is deleted.
+- **Backups keep what is deleted for longer.** The first backup copy keeps deleted positions and messages up to 7 days longer. **Known gap:** a second backup copy is
+  not cleaned up by itself, so deleted data can stay there with no end date, also after you delete your account. How that copy gets an end is not decided yet.
+- **Your own route at an event** is kept on your phone, in an encrypted file whose key does not leave the phone. The route is never sent, and nobody
+  else can open it in the app. But the places along it are also sent one by one for the live map, when there is a network, so the server and its backups have those too, as said above.
+- **The route goes** when you delete it, leave the group or are taken out of it, sign out or delete your account, and when the group is deleted. It does not move to a new
+  phone. Deleting it on the phone does not delete the positions the server still has; those go as said above.
+- **About events,** the server keeps the name, who started one, when it began and ended, and who said yes or "Not me today", and when. There is no time
+  limit yet: it goes when the group is deleted. Your own yes goes when you take it back, and your yes and your "Not me today" go when you leave the group or delete your account.
+- **Messages** stay on the server for up to 30 days, less if the message, your account or the group is deleted. The backups named above hold them too. Your phone keeps its own copy, in the same encrypted file.
+- **The app's version** and the kind of phone (iPhone or Android) are sent with each call, to count which versions are in use.
+- **Map pictures** come from our own server.
+
 ## What encryption does not protect
 
 A phone that is unlocked, lost or infected shows what is on it. A member of a group can copy or screenshot what they see. And
@@ -78,7 +99,7 @@ the server still sees who is in which group and when messages are sent.
 
 ## Not decided yet
 
-Who provides the map pictures, and so what that provider can see about the area you look at; the exact retention times; and
+Who provides the map pictures for a release, and so what that provider can see about the area you look at; the exact retention times; and
 whether a ranking of members is shown. The page will say before release.
 
 ## Contact
