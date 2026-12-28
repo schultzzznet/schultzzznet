@@ -37,7 +37,7 @@ Messages and positions are private to the group: only its members can read them.
 
 ### 1. Old Boys, a cycling group: Monday Training
 
-*Old Boys* is a cycling group. Its event *Monday Training* repeats every week, at the same time. Everyone in the group is
+*Old Boys* is a cycling group, a made-up example. Its event *Monday Training* repeats every week, at the same time. Everyone in the group is
 included. On Monday evening, at the start time, the app opens by itself on the map: each rider's pin moves, and anyone
 can see who is ahead and who has stopped. At the end time the tracking stops by itself.
 

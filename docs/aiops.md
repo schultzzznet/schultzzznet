@@ -20,8 +20,8 @@ summary:
 {% include in-short.html %}
 
 > **Read 2026-12-14.** The agent and its alerting loop on V2.0. Alerts from the cluster reach a chat channel since
-> 2026-11-16, and an outside dead-man's switch watches the alert heartbeat; nothing pages a person, waits for an
-> acknowledgement or escalates. The home CI runner's liveness check posts to the new cluster's alert manager. The
+> 2026-11-16, and an outside dead-man's switch watches the alert heartbeat; nothing pages a
+> person yet. The home CI runner's liveness check posts to the new cluster's alert manager. The
 > objective for AI in production (eight rules: approval before change, a closed action list, facts written by code,
 > blind sources reported as unknown, a monthly graded sample, and so on) has 0 of 8 built. V1.0's agent, which could
 > act on a cluster through a narrow allowlisted path, is on
@@ -86,9 +86,8 @@ fired once on purpose before it counts as proven. The first two were, on 6 Decem
 chat channel after about ten minutes (the alert router counted it sent, none failed) and cleared once the agent or the model server was back. The
 two-hour alert fired later the same day with its fix live, a few minutes after its two hours;
 whether the rule or the target moves is an open choice for the owner. Stopping the model server also showed that a package
-update had quietly dropped its memory limits, which keep a second model off a machine it shares with
-the cameras. They were put back by hand the same morning; a change that makes the setup own that file, so an
-update cannot drop them again, has since merged and was seen live.
+update had quietly dropped its memory limits. They were put back the same morning, and the setup now owns that
+file, so an update cannot drop them again.
 
 **What this does not show (as of 2026-12-06).** No answer from the live agent had a human grade
 yet, and the cloud model had answered no live question. The measure that matters, graded posts each
@@ -143,17 +142,20 @@ and the side-by-side report are for.
 
 ### Since 2026-12-12: a fourth alert and the daily live guards
 
-**A fourth alert, after a quiet failure (2026-12-14).** On 2026-12-12 a patch update of the agent's language runtime on
-the Mac dropped the operating system's permission for it to reach the local network. For 14 hours every read of the
+**A fourth alert, after a quiet failure (2026-12-14).** On 2026-12-12 a patch update of the agent's language runtime
+made it lose its access to the local network. For 14 hours every read of the
 cluster failed, while the agent kept finishing its polls and the metrics store kept scraping it, so none of the three
 alerts fired. Since 2026-12-14 the agent exports the time of its last good read of the cluster, and an alert fires when
 that is more than two hours old; it is tested against recorded series and has not fired live yet. The lesson is written
 down in the private repository: a healthy process is not a working reader.
 
-**The daily live guards (since 2026-12-12).** On the same Mac, seven read-only checks of the live site run every morning,
+**The daily live guards (since 2026-12-12).** Seven read-only checks of the live site run every day,
 with a reader of their own that cannot read secrets; each failing check raises an alert. The first run found three faults
 in the checks and none in the site. On 2026-12-14 the job was taken out so that one daily run was missed; its missed-run
 alarm fired on time, 26 hours after the last run, and cleared 35 seconds after the next run. A clean daily result from the drift check among them is still owed.
+
+**Dates that come near (since 2026-12-28).** A date that comes near, such as a credential about to expire, now warns in
+the chat channel through the daily guards. It no longer stops every change.
 
 ---
 
@@ -162,14 +164,13 @@ alarm fired on time, 26 hours after the last run, and cleared 35 seconds after t
 *First written for V1.0 on 2026-10-30; re-read for today's read-only agent on 2026-12-14. The two limits that were
 about V1.0's approved actions moved to History with it.*
 
-- **It is one instance.** Losing it degrades autonomy, not availability, which is why it is
-  ranked below the storage and registry gaps rather than above them.
+- **It is one instance.** Losing it costs answers and the daily guards, not the availability of the apps.
 - **A small local model is not an engineer.** It is good at saying "these three facts are
-  related" at 3am. It is not good at deciding whether the related facts justify an outage.
+  related". It is not good at deciding whether the related facts justify an outage.
 - **None of it proves reachability or intent.** The agent reasons over the same signals a
   human would read, with the same limits those signals have.
-- **The alerts reach a chat channel, and only that.** If the chat service is down, the alerts and the agent's
-  answers wait; nothing pages a person.
+- **The alerts reach a chat channel, and only that.** An outage can last longer than it should, because nothing pages
+  a person. Paging has no date yet ([KI-003](customers.html#ki-003)).
 
 ---
 

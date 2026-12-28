@@ -9,7 +9,7 @@ body_read: 2026-12-07
 summary:
   - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released; the three phone apps can be used away from home, by their owner's own devices only. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
   - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **fixed**: two of our images since 2026-12-06 and a third component since 2026-12-17, confirmed by a scan of everything that runs on 2026-12-22."
-  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while (14 single points open, 7 of them on an app's path), a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts wake nobody, and there is no off-site backup copy. Each has its plan and a link."
+  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while, a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts reach a chat channel and page nobody, and there is no off-site backup copy. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and so is every running image since 2026-12-15 (weekly before); a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
   - "**Following and reporting:** each item has a public issue titled with its number, comments locked so only the owner posts (since 2026-12-07). Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
@@ -127,9 +127,8 @@ neither an app a user runs nor reachable from the internet.
 **How we know.** The daily rescan of our running images passed on 2026-12-07, the first time after the fix. The scan of
 every running image on 2026-12-22 no longer finds the flaw in any of the three.
 
-**What this notice does not cover.** That scan still finds the same flaw in some images made by other vendors, which the
-platform runs as they come. They get the fix when their vendors ship it. Until then the daily scan lists them, and that
-list drives the next updates ([below](#how-the-platform-itself-is-kept-up-to-date)).
+**What this notice does not cover.** Images made by other vendors, which the platform runs as they come. They get a fix
+when their vendors ship it, and the daily scan's list drives the next updates ([below](#how-the-platform-itself-is-kept-up-to-date)).
 
 {% include customer-history.html id="SN-001" %}
 
@@ -172,7 +171,7 @@ Each line says how far it goes and when it was read.
   hand; the first one merged itself on 2026-12-08, the first rebuilt image on 2026-12-28. The rule is to go up a version: a pin needs a
   stated reason and an expiry ([How we work](how-we-work.html)).
 - **Vendor images** may run only from a closed list, each fixed to one exact build. Their vendors' signatures are
-  checked when they are admitted, in audit mode since 2026-12-03: a failed check is logged, not yet refused
+  checked when they are admitted since 2026-12-03. Refusing an image that fails the check is the next step
   ([Now](now.html), [DevSecOps](devsecops.html)).
 - **Upgrades are rehearsed before they run live, more and more.** The Kubernetes minor upgrade of 2026-11-18 was dry-run
   first; it went through in part, and a network policy gap showed after it. The edge router and the admission engine
@@ -182,8 +181,8 @@ Each line says how far it goes and when it was read.
   planned, not built ([Lessons](lessons.html), [How we work](how-we-work.html), [Now](now.html)). The order of work is
   build, then break, then upgrade: an upgrade runs only on a cluster that has survived losing a machine
   ([Progress](progress.html)).
-- **Not there yet.** Scheduled patching of the machines' operating systems is not live (2026-11-26), and there is no
-  vulnerability tracker ([The estate](index.html), [Compliance](compliance.html)).
+- **Not there yet.** Updates of the machines' operating systems on a fixed schedule are planned
+  ([The estate](index.html), [Compliance](compliance.html)).
 
 ### What users should do
 
@@ -192,10 +191,9 @@ No app is released yet, so today there is nothing to update. When one is:
 - Keep the app updated from the store it came from. A fix to the app only reaches you through an update.
 - Watch this page. A fixed security issue that affects a released app, a known issue a user would see, and any change
   that needs something from you (for example signing in again) will be posted here, with a date and what to do.
-- There is no mailing list or feed. Once the tracking issues are open, subscribing to an item's issue gives a
-  notification on each change, with a free account where the repository is hosted
-  ([above](#numbers-and-how-to-follow-an-item)); until then, and without an account, a notice appears only on this
-  page. The page's full history is in
+- There is no mailing list or feed. Subscribing to an item's issue gives a notification on each change, with a
+  free account where the repository is hosted ([above](#numbers-and-how-to-follow-an-item)). Without an account, watch
+  this page. The page's full history is in
   [the public repository](https://github.com/schultzzznet/schultzzznet/commits/main/docs/customers.md).
 
 There is no promised response time, no support contract and no certification. This is a personal platform, and the
@@ -217,8 +215,8 @@ page says so rather than imply otherwise.
 
 ## Item history
 
-Every dated line of every item, newest first. Once an item's tracking issue is open, the owner posts each of its lines
-there as a comment, and the hand-run check above fails when one is missing.
+Every dated line of every item, newest first. The owner posts each line in the item's tracking issue
+as a comment, and the hand-run check above fails when one is missing.
 
 | Date | No. | What changed |
 |---|---|---|
