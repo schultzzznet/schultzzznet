@@ -84,7 +84,7 @@ This is today. The times after the encryption are not decided.
   be about 15 days. Until 2026-12-28 the second copy had no end date.
 - **A third copy lies outside the house,** at a cloud storage provider, since 2026-11-17. It is refreshed every hour from the second copy. What the second copy
   deletes goes from the third within minutes, and then lies in the provider's bin, which empties itself after about 30 days. **We do not encrypt the files
-  before they go there yet, so the provider could read them.** Encrypting them ourselves is planned. No restore from this copy has been tried.
+  before they go there, so the provider could read them.** That is accepted for now, while the owner is the only user. No restore from this copy has been tried.
 - **Together:** what you delete is out of the app at once or by the limits above, out of the first two copies about a week later, and out of the bin about
   30 days after that.
 - **A restore test** runs weekly for every database. Talk's joined on 2026-12-28 and passed its first run, started by hand, with almost no data in it.

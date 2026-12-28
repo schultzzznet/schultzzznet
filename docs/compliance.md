@@ -95,8 +95,8 @@ For Loc8 and Talk that was out of date.
 | Warn and the sign-in service | 30 days | **No end.** A deleted sign-in stays in there | **No end** |
 
 **The third copy** lies at a cloud storage provider since 2026-11-17 and is refreshed every hour from the second. What the second copy deletes goes from the
-third within minutes, and then lies in the provider's bin, which empties itself after about 30 days. **We do not encrypt the files before they go there
-yet, so the provider could read them.** Encrypting them ourselves is planned. No restore from this copy has been tried. *Correction, 2026-12-28:* until
+third within minutes, and then lies in the provider's bin, which empties itself after about 30 days. **We do not encrypt the files before they go
+there, so the provider could read them.** That is accepted for now, while the owner is the only user. No restore from this copy has been tried. *Correction, 2026-12-28:* until
 today this site said that no copy outside the house existed. That was wrong since 2026-11-17.
 
 So deleted data of Loc8 and Talk is out of the apps at once or by the limits above, out of the first two copies about a week later, and out of the bin about

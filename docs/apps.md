@@ -101,7 +101,7 @@ The log above still has it for up to 7 days, and the backups for longer.
 - **Warn and the sign-in service:** the first copy keeps 30 days. The second has no end date yet, so the third has none either.
 - **The third copy** lies at a cloud storage provider since 2026-11-17 and is refreshed every hour from the second. What the second copy deletes goes
   from the third within minutes, and then lies in the provider's bin, which empties itself after about 30 days. **We do not encrypt the files before
-  they go there yet, so the provider could read them.** Encrypting them ourselves is planned. No restore from this copy has been tried.
+  they go there, so the provider could read them.** That is accepted for now, while the owner is the only user. No restore from this copy has been tried.
 
 So what you delete in Loc8 is out of the app at once or by the limits above, out of the first two copies about a week later, and out of the bin about
 30 days after that.
@@ -213,7 +213,7 @@ No app has a password field. The three phone apps work the same way:
 - **Warn's reporter name** is not yet kept from other signed-in users, and it stands in the server's log for 7 days. It must be gone from other people's phones
   and from the log before anybody else gets an account.
 - **Deleted data in backups** has no end date for Warn and the sign-in service.
-- **The backup copy outside the house** is not encrypted by us yet, and nobody has restored from it.
+- **The backup copy outside the house** is not encrypted by us, which is accepted for now, and nobody has restored from it.
 - **Nobody but the owner has used any of them,** so nothing here says that they are useful to somebody else.
 
 ## Where this fits
