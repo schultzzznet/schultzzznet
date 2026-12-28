@@ -92,7 +92,7 @@ code in simulation.
 | Boundary check | Every tick answers inside, margin or breach. | Fails closed: no position counts as a breach. |
 | Mission order | Who wins when two things want the motors. | Stop, then hard fault, then boundary breach, then the operator, then battery, then the plan. |
 | Lane planner | Back-and-forth lanes, clipped to the boundary minus no-go zones. | Known gap: the move from one lane to the next can still cross a no-go zone. |
-| Simulation twin | The real protocol and the real planner, in a simulated garden, as a nightly test. | One garden per size, from about 500 m² to 1,000,000 m², plus runs with several mowers. The end-to-end test mows a garden to 100 percent. 144 brain tests and 14 simulation tests (2026-10-13). |
+| Simulation twin | The real protocol and the real planner, in a simulated garden, as a nightly test. | Gardens from small to very large, in simulation. The end-to-end test mows a garden to 100 percent. 144 brain tests and 14 simulation tests (2026-10-13). |
 
 The rule behind the split: everything that can hurt someone (blade, wheels, stop) is decided on
 the small chip, which has no network and no operating system to hang. The computer can crash,
@@ -162,13 +162,13 @@ AI is planned for setup and reasoning only. It is never in the safety or control
 ## The real mower, opened (2026-12-18)
 
 The donor is a second-hand robot mower of a common brand whose keypad failed in September 2026.
-It was opened on 2026-12-18, one screw hidden under the cutting-height dial.
+It was opened on 2026-12-18; one of the screws is hidden.
 
 <figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center;vertical-align:top;max-width:300px"><a href="assets/mower/mower-opened.jpg"><img src="assets/mower/mower-opened.jpg" alt="The mower opened (2026-12-18): two wheel motors at the top, the blade motor in the middle; labels blurred" width="300" height="400" loading="lazy"></a><figcaption>The mower opened (2026-12-18): two wheel motors at the top, the blade motor in the middle; labels blurred</figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center;vertical-align:top;max-width:300px"><a href="assets/mower/mower-blade-motor.jpg"><img src="assets/mower/mower-blade-motor.jpg" alt="The blade motor shaft and its eight wires" width="300" height="400" loading="lazy"></a><figcaption>The blade motor shaft and its eight wires</figcaption></figure>
 
 What was inside:
 
-- **Battery:** a standard 18 V lithium tool pack, 2.5 Ah (about 45 Wh), the kind that fits a drill.
+- **Battery:** a standard 18 V lithium tool-battery pack, 2.5 Ah (about 45 Wh).
   It sits under the main board.
 - **Motors:** two wheel motors and one blade motor, all brushless with hall sensors: eight thin wires
   each (three phases and five for the sensors), about 1 ohm between phases.
@@ -176,7 +176,7 @@ What was inside:
   new build brings its own drivers.
 - **Modem:** 2G only. Many operators are switching 2G off, so a mower whose app control turns flaky
   may have lost its network, not its mind.
-- **Stop button:** red, magnetic and rain-proof; a sensor reads it through sealed plastic over a
+- **Stop button:** magnetic and rain-proof; a sensor reads it through sealed plastic over a
   three-wire lead. It may be added later, wired so that a missing or broken signal reads as **stop**.
   The second build starts with a new latching button that cuts the wheels' power directly.
 - **Outside:** a sealed USB-C port, a power switch, the charging contacts.

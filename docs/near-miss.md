@@ -49,7 +49,7 @@ most 90 days away. When the date passes, the check fails until someone deals wit
 | When | What |
 |---|---|
 | 25 November | The app's image is scanned. Nothing blocks it |
-| 27 November, morning | A change to which machine runs a build job starts the checks. The scan refuses the app's image: **eight serious flaws, two of them critical**, in Tomcat, its web server |
+| 27 November, morning | A change to which machine runs a build job starts the checks. The scan refuses the app's image: **eight serious flaws, two of them critical**, in its web server |
 | Under three hours later | The fix is proposed. The framework the app is built on does not carry the fixed web server yet, so we set the version ourselves |
 | 27 November, night | The fix is merged |
 | 28 November | A new daily scan of what actually runs is switched on |
@@ -84,7 +84,7 @@ A release with the fix had been out for five days.
 Our update tool did not help either. It offered the next patch of the version line we were on, and that patch still had the flaw. The fix
 was in the next line up.
 
-Both loans ended that day. Serious flaws with a known fix in the trace store went from 87 to 7, none of them known to be used in attacks.
+Both loans ended that day. The update also cleared most of the other serious flaws with a known fix in that tool; none of those left is known to be used in attacks.
 
 ## What changed
 

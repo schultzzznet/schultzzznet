@@ -21,7 +21,6 @@ summary:
 Where printing sits among the applications of the platform (a source of parts for the rig and the rover, not a workload on the cluster) is on [Applications of the platform](applications.html#3d-printing).
 
 ![OpenSCAD](https://img.shields.io/badge/OpenSCAD-code%20CAD-F9D72C)
-![Prusa](https://img.shields.io/badge/printer-CORE%20One%2B-FA6831)
 ![k3s](https://img.shields.io/badge/gallery%20pod-previous%20platform-lightgrey)
 
 The mechanical layer of the estate. Every part is **source**: an OpenSCAD file or a
@@ -55,13 +54,13 @@ flowchart LR
   POD --> STL[".stl"]
   STL --> GIF["turntable .gif<br/>36 frames"]
   GIF --> WEB["internal gallery<br/>V1.0"]
-  STL -->|PrusaSlicer| GC[".gcode"]
-  GC -->|PrusaLink| PR["printer"]
+  STL -->|slicer| GC[".gcode"]
+  GC -->|network| PR["printer"]
   SRC -->|"make publish · renders locally"| WS["workstation render"]
   WS --> PAGES["this page"]
 ```
 
-- **One toolchain image** (V1.0): OpenSCAD, PrusaSlicer, ffmpeg and a virtual X server. Its tag
+- **One toolchain image** (V1.0): OpenSCAD, the slicer, ffmpeg and a virtual X server. Its tag
   is the content hash of its own Containerfile, so the tag changes exactly when the
   toolchain does. The parts were *not* baked in; the pod cloned the repository at run time,
   so a push changes what gets rendered without a rebuild.
@@ -86,7 +85,7 @@ flowchart LR
 
 Most of the work here was finding out that the first answer was wrong. In order:
 
-**1. The renderer's animation mode could not animate.** The Debian OpenSCAD (2021.01, the version the pod ran when I checked on 2026-10-09)
+**1. The renderer's animation mode could not animate.** The Debian OpenSCAD (an older build, the one the pod ran when I checked on 2026-10-09)
 fails under a virtual display once asked for eight or more animation frames, and its
 viewport variables are ignored outside animation mode. Every one of the 19 parts failed in
 the container while all of them worked on the workstation, which runs a newer build. The fix
@@ -206,11 +205,11 @@ same one.
 
 <figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/quad_floats/float_lid.gif?v=39f0fb7f982f" alt="float_lid" width="300" height="225" loading="lazy"><figcaption><code>float_lid</code></figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/quad_floats/float_pod.gif?v=48ac421955e6" alt="float_pod" width="300" height="225" loading="lazy"><figcaption><code>float_pod</code></figcaption></figure>
 
-### rover_deck — printable payload deck for theVideoRover
+### rover_deck — printable payload deck for the camera rover
 
 <figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_deck/battery_tray.gif?v=8733ef3cdbd9" alt="battery_tray" width="300" height="225" loading="lazy"><figcaption><code>battery_tray</code></figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_deck/bumper.gif?v=7a1fd7a41017" alt="bumper" width="300" height="225" loading="lazy"><figcaption><code>bumper</code></figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_deck/camera_mast.gif?v=5d3ec58f6d0a" alt="camera_mast" width="300" height="225" loading="lazy"><figcaption><code>camera_mast</code></figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_deck/deck.gif?v=7d5ea27e5423" alt="deck" width="300" height="225" loading="lazy"><figcaption><code>deck</code></figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_deck/pi_tray.gif?v=b2eafd097bc1" alt="pi_tray" width="300" height="225" loading="lazy"><figcaption><code>pi_tray</code></figcaption></figure>
 
-### rover_dock — charge + alignment dock for theVideoRover
+### rover_dock — charge + alignment dock for the camera rover
 
 <figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center"><img src="assets/printing/rover_dock/dock.gif?v=d8a8fa2fbded" alt="dock" width="300" height="225" loading="lazy"><figcaption><code>dock</code></figcaption></figure>
 
