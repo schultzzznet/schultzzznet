@@ -38,7 +38,7 @@ Two tracks, not two teams ([Dual-Track Agile](https://www.svpg.com/dual-track-ag
 | --- | --- | --- | --- |
 | Four big risks answered before building | Cagan | the four-risk box on every design page, checked by a script | practised since 2026-11-17 |
 | Thin slices: earliest testable, usable, lovable | Kniberg; Kniberg and Cockburn | the riskiest part first, on a real phone | practised, on three phone apps |
-| Feasibility prototype | Cagan | a throwaway trial app proved live updates on throwaway clusters | practised (2026-11-17 and 19) |
+| Feasibility prototype | Cagan | a throwaway trial app proved live updates on throwaway clusters | practised (2026-11-17 and 19); two runs on a home CI machine failed on 2026-11-19, on timing under limited CPU |
 | User and live-data prototypes | Cagan | a thin slice in front of outside users, with their use measured | aim; no outside user has seen a slice |
 | Outcomes over output | Cagan, *Empowered* | every app names, before building, the measure that will say it worked | aim; a rule since 2026-11-27, nothing built |
 | AI as a colleague, not a tool | Kniberg, *Generative AI in a Nutshell* | a frontier model writes, the checks referee | practised; its effect on output not measured |
@@ -52,7 +52,7 @@ Every app design page carries a table with one row per risk. The four risks are 
 | **Value** | Will someone use it, or choose it over what they do now? |
 | **Usability** | Can they work out how to use it, without help? |
 | **Feasibility** | Can it be built on this platform, with what we have? |
-| **Viability** | Does it work for the rest of the business: cost, the launch gates, the law? |
+| **Viability** | Does it work for the rest of the business: cost, the law, and the [launch gates](saas.html), the list that must be done before a stranger signs up? |
 
 Each row names who judges the risk, the cheapest test that would show the answer, and the result. The template to copy:
 

@@ -44,7 +44,7 @@ column shows how each layer changes:
 - **By hand:** the OS install and the cables.
 
 The colours count copies: **green** is more than one copy, spread over nodes; **orange** is a single copy; **dashed** is
-planned; **dotted** is wanted, not designed yet. Green is not the same as proven by a drill: see
+planned; **dotted** was wanted when the picture was drawn (replicated storage was dropped on 2026-11-26). Green is not the same as proven by a drill: see
 [Reliability](reliability.html).
 
 **The design booklet** ([PDF, 22 A3 pages](assets/booklet/design.pdf), [source](assets/booklet/design.tex)) explains the
@@ -221,9 +221,10 @@ cluster are hardened first.
 
 **Today (2026-12-28).** Loc8 (since 2026-12-17), Talk (2026-12-22) and Warn (2026-12-26) are served over HTTPS, at home and
 away, to the owner's own devices only. Three things keep others out: the device must be on the owner's private network, the app asks
-for a sign-in, and the sign-in has a second step. From the internet every path answers 404; an outside machine checks that every night.
+for a sign-in, and the sign-in has a second step. From the internet every path answers 404; a machine kept off the private network checks that over the internet every night.
 
-**Later.** The same entrance opens to others only after end-to-end encryption in Talk, written terms and the launch gates.
+**Later.** The same entrance opens to others only after end-to-end encryption in Talk, written terms and the [launch gates](saas.html), the list
+that must be done before a stranger signs up.
 The public name comes from the VPN service; there is no domain of our own.
 
 **Known gap.** The tunnel setting and the access rules of the private network are not declared in git.

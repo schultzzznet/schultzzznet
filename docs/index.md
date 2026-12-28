@@ -53,7 +53,7 @@ is on [The loop](sdlc.html).
 
 | App | What it does | At home since |
 |---|---|---|
-| **Warn** | Warns out loud about road hazards that people report, also with the phone locked | New phone app 2026-12-26 |
+| **Warn** | Warns out loud about road hazards that people report, also with the phone locked | 2026-11-10; new phone app 2026-12-26 |
 | **Loc8** | Shares your location inside invite-only groups | 2026-12-15 |
 | **Talk** | Groups, chat, and events with a live map. Not end-to-end encrypted yet | 2026-12-22 |
 | **Pipe view** | Shows the platform's own build line, in the browser | 2026-12-01 |
@@ -64,7 +64,7 @@ They have one user, the owner, and none is in an app store. What runs, what was 
 ## The robots
 
 An indoor LEGO model has drawn a heart, a 1 m portrait and a 2 m Santa on the floor. A second robot is being built on the body
-of an old robot mower; parts are being bought, and it has not driven yet. [The robot](mower.html),
+of an old robot mower: it has drawings and a build guide, and it has not driven yet. [The robot](mower.html),
 [its software](robot-software.html), [the Linux image it runs](yocto.html) and [the printed parts](printing.html). Or
 [draw something for it](draw.html).
 
@@ -235,7 +235,8 @@ this page.
 Read 2026-12-28.
 
 - **Backups:** no off-site copy. Two copies are kept, both in the same house. Restores are proven on small databases only.
-- **Alerts:** they reach a chat channel; nothing pages a person. The cluster's own state store is not watched.
+- **Alerts:** they reach a chat channel; nothing pages a person. V1.0's alerts for the cluster's own state store are not carried
+  over yet, so trouble there could be seen late; they are owed.
 - **The machines:** no scheduled patching or reboots, and the rule that nobody logs in to a node is decided, not built.
 - **The network:** a new pod was open for 1 to 3 seconds before its rules applied. That probe failed on 2026-11-10 and has not
   been run again.

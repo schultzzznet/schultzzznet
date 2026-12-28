@@ -43,7 +43,7 @@ From a phone to a write. Warn, Loc8 and Talk are built the same way; each has it
 | Ingress | 2; both may land on one machine | the other | 30 s | pod kill proven |
 | App: Warn, Loc8, Talk | 2 to 4 each, never two on one machine | the other pods | no failed request beyond those in flight | pod kill proven for all three |
 | Login service | 2, on two machines | the other; a login in progress is lost with its pod | 30 s | pod kill proven |
-| Connection pooler | 2 per database, on two machines | the other pod | writes back within 10 s | pod kill proven; power-off missed the target |
+| Connection pooler | 2 per app database, on two machines; the login service connects directly | the other pod | writes back within 10 s | pod kill proven; power-off missed the target |
 | App databases and login database | 3 instances each, on three machines | a standby | 30 s, no committed write lost | Warn's: no write lost, target missed at a power-off. Login's: pod kill proven. Loc8's and Talk's: built |
 | Database operator, backup plugin | 2 each | the other | 30 s | operator proven by pod kill; plugin missed |
 | Backup store | 1, copied hourly to a NAS in the same house | nothing | at most 5 minutes of data lost | accepted |
@@ -55,7 +55,7 @@ Under the path: three servers hold the cluster's state, DNS runs on every node, 
 2026-11-25) and refuses new pods when it is down. Disks belong to one machine by design, so a database survives a machine only
 through its three instances. Metrics have 2 copies and alert routing 3, with {{ ob.scrape_targets }} scrape targets and
 {{ ob.alert_rules }} alert rules on {{ site.data.stats.generated_at | date: "%Y-%m-%d" }}. Alerts reach a chat channel;
-nothing pages a person. Two gaps are known and open: a scheduled job that fails tells nobody, and an all-clear reaches only one of the three alert routers.
+nothing pages a person. Two gaps are known and open: a scheduled CI job that fails does not reach the chat channel yet, and an all-clear message can be missed. Both are on the work list.
 
 ---
 
@@ -115,13 +115,14 @@ machines at once; a power cut of the whole site and the cold start after it; a n
 | 2026-11-15 | The login database | pass: backup 12 s, restore 81 s |
 | 2026-11-24 | Warn's, by hand, from the store and from the NAS copy | in part: the newest backup restored in full from both; an older one stopped silently at a log file the store listed and could not serve, since put back |
 | 2026-12-09 and 12-16 | Warn's and the login database, by the weekly job | pass both weeks, equal to the live database |
+| 2026-12-15 | Loc8's first backup, by hand | pass: 62 s |
 | 2026-12-16 | Loc8's, first run of its weekly job, started by hand | pass: 354 s, equal to the live database |
 | 2026-12-22 | Talk's first backup, by hand | pass: 76 s, almost no data in it |
 
 **The weekly restore drill** takes the newest nightly backup, restores it into a scratch cluster, compares it with the live
 database, checks it for corruption and deletes it. It covers Warn, Loc8 and the login service; Talk is to join. These are
 megabytes, not a full-size restore. The count of 4 above leaves out V1.0's restores, the one of 2026-11-24, which ran off the
-cluster, and Talk's.
+cluster, and the first ones of Loc8 and Talk, by hand.
 
 **Two copies run, both in one house:** the store, and a NAS that pulls from it every hour with a read-only key. Since 2026-12-28 the NAS keeps 7 days of
 Loc8's and Talk's backups; Warn's and the login service's it keeps for good. **Open:** an off-site copy, a restore to a chosen
@@ -139,6 +140,8 @@ moment, and a restore after a total loss.
 | 2026-11-17, sign-in probe | It does not need the database, so it stayed good through a login database outage of about 20 s | open |
 | 2026-11-19, power-off | A dead machine's DNS pod stays in the service for about a minute, and retries go to the same dead pod. A killed pod is dropped at once, so the software drill had passed ([lesson 15](lessons.html#15-highly-available-on-paper-is-not-highly-available)) | **fixed**: DNS on every node, each node using its own, live 2026-11-20, proven 2026-11-25 |
 | 2026-11-19, simulation | A rollout of the new DNS stalled after a silent node outage in 10 of 20 runs | worked around: one node at a time |
+| 2026-11-19, simulation | A rollout of the DNS on every node stalled after a silent node outage in 10 of 20 runs | worked around: one node at a time; not reported upstream yet |
+| 2026-11-19, rehearsal | A DNS server restarted 8 s after another gave one failed lookup of 10 s | fixed before the live change |
 | 2026-11-20, simulation | The same minute hits the ingress and the pooler: with a pod of each on the dead node, about half the requests and a third of the writes failed for 46 s, and a few more for up to 92 s | open; seen live for the pooler on 2026-12-01 |
 | 2026-11-25, power-off | A fault in the database operator raised a false critical alert | fixed by an update the same day; the evening run did not show it |
 | 2026-12-03, primary's machine off | 46 s pass before the cluster marks the machine as gone, and about 26 s for the promotion | open: a faster failover is next |
@@ -161,7 +164,7 @@ moment, and a restore after a total loss.
 | Shared ({{ ev.single_points_open_shared }}) | the control plane, the ingress address, the ingress, admission |
 | Supporting ({{ ev.single_points_open_supporting }}) | delivery, the copies of the keys, the stored logs and traces |
 
-**Accepted by the owner** until the first launch gate for a business app: the public entrance and the entry node, mains
+**Accepted by the owner** until the first [launch gate](saas.html) for a business app: the public entrance and the entry node, mains
 power, the internet line, the core switch, the home router and the house name service. The image registry is accepted until a mirror serves the
 cluster. Accepted as supporting points: monitoring, the backup store, the signing key, the settings of the house network, two
 rehearsal stores and the owner.

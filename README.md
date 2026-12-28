@@ -31,16 +31,17 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-28 14:20 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-28 20:40 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
+- Every page here is being read against what really runs, and made shorter. The first pages are done; apps and privacy come next.
+- The chat app's database is joining the weekly restore test.
 - The chat app is in daily use on the owner's own accounts. Events planned ahead are on the phones and are tried next.
-- The location app is in daily use by its owner, to find what breaks in real life.
-- The road-hazard app is being tried by its owner, on two phones.
-- One admin page for the three phone apps is built and not switched on yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step.
+- The location app and the road-hazard app are in daily use by their owner, on two phones, to find what breaks in real life.
+- One admin page for the three phone apps runs at home and cannot be opened yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step.
 - A real robot mower has been opened and measured, and a second test rover is planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
 
 **Waiting on the owner:**
@@ -48,7 +49,6 @@ What is moving this week, from the same data file as [the Now page](https://schu
 - Two tests of the road-hazard app: the same hazard said again after driving far away and back, and the notice that the app has stopped, on a real phone.
 - A sensor test on the robot mower's motors, before their controllers are bought.
 - An outside reader for this site, before the quarter ends.
-- One step at the desk, so that the chat app's database can join the weekly restore test.
 
 **Next, in order:**
 
@@ -88,6 +88,8 @@ Earlier claims that were false are listed on [History](https://schultzzznet.gith
   fixed only when a machine is switched off and the app goes on. [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html)
 - **A new pod is open for one to three seconds** before its network rules apply (probe failed 2026-11-10).
 - **Alerts reach a chat channel; nothing wakes a person.**
+- **Not built or not tried:** scaling on request rate, and a run on a cloud provider's managed Kubernetes. We do not claim that
+  it would move there unchanged.
 - **Not long-lived.** The current cluster dates from 2026-11-10. The platform dates from 2025-12-21;
   [V1.0](https://schultzzznet.github.io/schultzzznet/history.html) ran until 2026-11-10, with 2,051 commits and 226 merged pull requests.
 
@@ -150,14 +152,14 @@ in early January 2027, misses included. Around 0.7 is a good quarter.*
 
 **4. Be ready for the killer-app day.**
 
-- Two more of the seven launch gates closed or explicitly accepted: no default passwords anywhere, and real-time
+- Two more of this quarter's seven launch gates (what must be true before a stranger signs up) closed or explicitly accepted: no default passwords anywhere, and real-time
   connections authenticated.
 - Every secret that was ever in git in plaintext rotated.
 - A rebuild from empty machines to running apps, from git, timed and published.
 
 ## How it is built
 
-- **Platform.** K3s on six retired laptops and small desktops, everything pulled from git by Flux. Each phone app and the login
+- **Platform.** K3s on six retired laptops, everything pulled from git by Flux. Each phone app and the login
   service has its own PostgreSQL with three instances. [The delivery chain](https://schultzzznet.github.io/schultzzznet/platform.html)
 - **Supply chain.** Images are scanned, signed and attested in CI, and the cluster refuses an unsigned image of ours.
   Small updates merge themselves once every check is green; rebuilt images first did on 2026-12-28.

@@ -72,7 +72,7 @@ suspended CronJob is still a CronJob, and a finished pod is still a pod. Failure
 restarts.
 {% when "storage" %}
 One storage class, node-local: a volume lives on one machine, and losing the machine loses the volume. Durability comes from
-database replicas and backups. Replicated storage is **not built**; it is wanted back later, with no date.
+database replicas and backups. Replicated storage was dropped by decision on 2026-11-26; it comes back only if an app needs it.
 {% when "reconciler" %}
 Flux applies the repository to the cluster. It checks the signature of what it pulls since 2026-12-13, but the generator does
 not read that check, so the row says **not measured yet**. It still follows a moving tag: it applies whatever signed artifact the
@@ -82,7 +82,7 @@ The policies decide what may be created; Deny means refused, not only reported. 
 counts namespaces that have the policy, not whether traffic is blocked. {{ s.admission.tenants_default_deny }} of
 {{ s.admission.tenant_namespaces }} have it; the one without may run no pods at all. The probe that tested the effect
 ({{ s.evidence.default_deny_probe_home_date }}) has the result **{{ s.evidence.default_deny_probe_home_result }}**: a new pod was open for
-about 1 to 3 seconds. After about 30 seconds the traffic was blocked. That gap is open. Ingress from outside and DNS egress
+about 1 to 3 seconds (1, 2 and 2 open probes in three timed runs). After about 30 seconds the traffic was blocked. That gap is open. Ingress from outside and DNS egress
 limits were not tested.
 {% when "databases" %}
 {{ s.databases.clusters }} PostgreSQL clusters: Warn's, Loc8's, Talk's and the login service's, each with three instances on three

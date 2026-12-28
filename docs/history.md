@@ -208,8 +208,8 @@ two independent axes (what you write, and who applies it), is explained in
 | Self-hosted runners held the admin credentials and the signing key, and hard resets and a full disk took them out. | Jobs that hold a key run on hosted runners, the signing key is limited to the main branch, and home builders get a fresh VM per job and no secrets. | **built** |
 | The daily drift guard ran red from 2026-11-02 to 2026-11-09 and nobody read it. | Monitoring with alert rules from 2026-11-11; alerts reach a chat channel from 2026-11-16, with an outside dead-man's switch on the alert heartbeat. | monitoring **proven** 2026-11-11; alerts to a chat channel **proven** 2026-11-16; paging a person **open** (2026-11-26) |
 
-It is not all forward. In 30 rows of the diff list V1.0 was better (read 2026-11-26), mostly in watching, scanning and surviving a lost
-machine, and most of that is not rebuilt yet: [what V1.0 did better](versions.html#what-v10-did-better).
+It is not all forward. In 19 rows of the diff list V1.0 was still better on 2026-12-28, against 30 on 2026-11-11. Most of the
+watching and scanning is rebuilt, often thinner: [what V1.0 did better](versions.html#what-v10-did-better).
 
 ## How these numbers are made
 
@@ -947,6 +947,10 @@ are retracted here rather than quietly edited:
 - **A cloud and self-hosted runner split.** On 2026-10-09 it did not exist: all CI ran on the estate's own runners. *Update, 2026-11-11:* a split exists
   again, by role, since 2026-11-10: hosted runners for jobs that carry keys, a fresh virtual machine per job on a Linux host at home for
   heavy secret-free jobs. *Update, 2026-11-26:* since 2026-11-12 every job runs at home and a hosted runner is used only where a secret forces it. See the cost table above.
+- **"No single points of failure", "RPO 0, proven" and "Docker Swarm compatible".** The profile page said all three, and that
+  the AI runs inside the cluster. None was true. The databases copied without waiting while the text promised no lost write.
+- **A late heartbeat.** The badge once read `late` while the alerts worked. My first explanation, that another check was overdue,
+  was wrong: the check allowed five minutes for a message sent every five minutes.
 - **Four of thirteen failure domains** was stale at the time (the self-grade of 2026-09-09 said seven of thirteen).
 - **A licence and a security policy.** The compliance page carried an MIT badge while this
   repository had no licence file, and the only security policy lived in a private repository.

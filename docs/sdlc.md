@@ -126,9 +126,9 @@ DORA surveys teams with customers. One person with no outside users is not that 
 3. **Where others are clearly ahead is after the merge:** watching a new version for a while, going back by itself when it
    fails, and counting how often a change of each risk level went wrong.
 4. **Our real gap is not in the factory.** Nobody but the owner uses our apps. In the 30 days to 2026-12-19, 88 of 473 changes
-   (19 %) touched app code and 258 (55 %) were platform, CI or hosts. Kessel Run, the US Air Force's software factory, is the
-   warning: its own people name turnover, leadership rotation and "millions spent on custom platforms" among the reasons it
-   declined ([Air & Space Forces Magazine](https://www.airandspaceforces.com/?p=241178), [DefenseScoop, 2026-04-29](https://defensescoop.com/2026/04/29/rapid-software-delivery-is-possible-inside-dow-software-factory-2-0-shows-how/)); its present leader disputes part of that. The factory is seldom what holds a product back. Since 2026-12-23 product work comes first here.
+   (19 %) touched app code and 258 (55 %) were platform, CI or hosts. One well-known
+   public-sector software factory is the warning: its own people name turnover, changes of leadership and millions spent on
+   custom platforms among the reasons it declined; its present leader disputes part of that. The factory is seldom what holds a product back. Since 2026-12-23 product work comes first here.
 
 **Where we are ahead, and where behind.**
 
@@ -139,13 +139,12 @@ DORA surveys teams with customers. One person with no outside users is not that 
 | Restore drills with an alert when one fails or stops running | Nothing watches a new version and rolls it back by itself |
 | What went wrong is written down, with dates, misses included | [Risk tiers](how-we-work.html#11-fast-and-safe-delivery-on-trunk) for who may merge what are decided (2026-12-08), but no check applies them and their misses are not counted |
 | | The app standard is not scored per app |
-| | No check from outside the house |
+| | No uptime check from outside the house |
 | | One person, one site, no night cover |
 
 **A new app, start to live.** Almost nobody publishes a measured time, and those who do measure different things, so this is
-not a ranking. Our first timed run, pipe view, took 6 h 24 min (above). PagerDuty reports a median of 25 hours to create a
-service ([Spotify Portal blog](https://portal.spotify.com/blog/pagerduty-switches-to-spotify-portal)). John Lewis reports
-"single-digit hours" to create one ([Google Cloud blog, 2026-02-05](https://cloud.google.com/blog/products/application-development/at-john-lewis-partnership-measuring-developer-platform-value)).
+not a ranking. Our first timed run, pipe view, took 6 h 24 min (above). One large vendor reports a median of 25 hours
+to create a service, and one large retailer "single-digit hours".
 
 **What we take from it,** decided by the owner on 2026-12-19, as it stands on 2026-12-28:
 

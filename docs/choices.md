@@ -8,7 +8,7 @@ body_read: 2026-11-26
 summary:
   - "**What it is:** for each tool, why it and not the obvious alternative, in three lists: *deferred*, *rejected on principle* (no cloud-only analysis services; the cloud AI models are a deliberate exception) and *rejected on right-sizing* (a named condition would change the answer). A rejection without a reopen-trigger is just an opinion."
   - "**Two triggers fired and were acted on:** GitOps (Flux, reconciling since 2026-11-10; it put back a hand patch the same day) and policy admission (Deny rules live since 2026-11-10, a baseline pod policy in Deny since 2026-11-21, three admission replicas since 2026-11-25, and a live upgrade on 2026-11-20). Both now have two weeks on the new platform."
-  - "**Storage changed:** V1.0's replicated storage is gone; the new one has node-local storage only. Database backups go to a small object store on one machine, with a second copy on the house NAS (2026-11-24); there is no off-site copy. A reviewed trade, not a hidden one; replicated storage is planned again."
+  - "**Storage changed:** V1.0's replicated storage is gone; the new one has node-local storage only. Database backups go to a small object store on one machine, with a second copy on the house NAS (2026-11-24); there is no off-site copy. A reviewed trade, not a hidden one; replicated storage was dropped by decision on 2026-11-26."
   - "**Node access (decided 2026-12-12, accepted 2026-12-13, not built):** no interactive login on the cluster nodes, an Ansible key and one offline emergency key only, every login alerting a chat channel. An API-only node OS (Talos) was turned down: its config is pushed, it leaves K3s. [Below](#node-access-no-login-two-keys-an-alert-on-every-login)."
   - "**Still open (2026-11-26):** no record that a trace has been read on the home cluster, encryption of secrets inside the cluster configured but not read back (2026-11-11), a service mesh deferred, and the 1 to 3 second window at pod start with everything open, found by a probe on 2026-11-10 and not re-run since."
 ---
@@ -94,7 +94,7 @@ There is one measured cost. With default-deny, a new pod's first connections can
 
 | | |
 |---|---|
-| **In use** | **The node-local default class only** (1 storage class in the cluster, marked default, read 2026-11-11). Volumes live on one machine's disk. Replicated storage is planned again, and on 2026-11-26 nothing of it is built. |
+| **In use** | **The node-local default class only** (1 storage class in the cluster, marked default, read 2026-11-11). Volumes live on one machine's disk. Replicated storage was dropped by decision on 2026-11-26. |
 | Backup object store | **Garage**, on a small always-on Mac, chosen on 2026-11-07 by a head-to-head spike against the alternatives. Since about 2026-11-24 a second copy sits on the house NAS; there is no off-site copy (2026-11-26). |
 | V1.0 (until 2026-11-10) | **Rook-Ceph** with replicated block storage, and **MinIO** as the object store |
 | Rejected earlier | **Longhorn** |
