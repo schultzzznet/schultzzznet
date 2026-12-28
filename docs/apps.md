@@ -38,7 +38,8 @@ ingress, database, metrics, a signed image, a client release.
 
 **They are not a product, and this page says so first** ([what it would take](saas.html)). None of them is in an app store, and the Android builds are
 signed with a debug key. The clients talk to a private home cluster, so a visitor cannot install one and use it.
-Sign-up is switched off, so only I can make an account; a test from outside is owed before anybody else is let in. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on
+Sign-up is switched off in the settings the login service is built from, so only I can make an account;
+a test from outside is owed before anybody else is let in. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on
 [History](history.html#v10-apps-what-loc8-warn-and-talk-did); this page is about V2.0.
 
 ## What runs, what is built, what is designed (read 2026-12-28)
