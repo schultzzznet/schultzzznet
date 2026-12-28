@@ -342,7 +342,7 @@ the owner's own devices only. Nothing is open to the public. The list below is a
 early on Monday mornings (UTC). Patches and digests merge themselves once every check is green (the owner's choice of 2026-11-27);
 everything else waits for a tick on its dashboard. At most 3 of its pull requests are open, and 2 an hour; it rebases
 only on a conflict since 2026-12-11. A hook checks the markers that tell it where a version lives. The first update
-it merged by itself was on 2026-12-08, an app patch; no platform pin has merged by itself yet. Security tools and the
+it merged by itself was on 2026-12-08, an app patch. *Update 2026-12-28:* the first rebuilt image merged by itself; until then a fault held them all ([lesson 20](lessons.html#20-a-rule-that-was-on-and-never-acted)). Security tools and the
 admission and signing engines wait 14 days and always need the owner. Details: [DevSecOps](devsecops.html#5-secrets-and-the-supply-chain-honestly).
 
 *Update 2026-12-15:* Renovate works every night instead of on Mondays, and minor updates of the apps' Java libraries and patches of the dashboard, log and trace services now merge themselves too ([how an update gets in](update.html)).

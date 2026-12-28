@@ -3,14 +3,14 @@ title: What I'd do differently
 tldr_what: "The list of things that went wrong while building the platform, each with what it cost. Several are still visible in the system today. Regret without a number attached does not count as an entry."
 tldr_why: "The recurring ones are the useful ones: believing status output, over and over; two sources of truth, every time; DNS that was highly available on paper and stalled for 51 seconds in a power cut; the same network fault, twice."
 tldr_use: "Mistakes you can avoid without paying for them yourself, and, for anyone hiring, probably the most informative page on the site. What the owner would keep unchanged is in lesson 8."
-reread: 2026-12-06
+reread: 2026-12-28
 body_read: 2026-11-21
 summary:
   - "**What it is:** the list of things that were wrong on the way, several still visible in the system. The rule for an entry is that it cost something and the cost can be described: regret without a number attached is just modesty."
   - "**The recurring ones:** believing status output, over and over; two sources of truth, every time; and two foundational calls (the orchestrator, nine nodes) that were wrong and are why the estate looks the way it does."
   - "**What I would keep, unchanged,** is in lesson 8. The decision records are the reason the argument does not have to be re-had."
   - "**Retired 2026-11-10:** the platform these lessons were written on was wiped and rebuilt as a new cluster. V1.0 figures stay under dated labels; the new cluster was about 14 hours old on 2026-11-11 and nothing here claims uptime; the platform's [history](history.html) goes back to 2025-12-21."
-  - "**New since the rebuild:** sequels to lessons 3, 5, 8 and 13; 14 (2026-11-11); 15, DNS highly available only on paper (2026-11-19); 16, a step merged before its referee was read (2026-11-20); 17, a network fault twice (2026-11-26); 18, a measure and a door for the AI brain (2026-12-05); 19, safety did not slow us (2026-12-10); three additions to lesson 8 (2026-11-21). Reviewers: AI models of the builder's family."
+  - "**New since the rebuild:** sequels to lessons 3, 5, 8 and 13; 14 (2026-11-11); 15, DNS highly available only on paper; 16, a step merged before its referee was read; 17, a network fault twice; 18, a measure and a door for the AI brain; 19, safety did not slow us (2026-12-10); 20, a rule that was on and never acted (2026-12-28); three additions to lesson 8. Reviewers: AI models of the builder's family."
 ---
 
 # What I'd do differently
@@ -688,6 +688,27 @@ the kind gate for the touched area stays before the merge.
 
 > **The transferable version:** when delivery slows down, time the waiting, not the checking. A
 > check that runs once per change is cheap; a check that runs again for every other change is a queue.
+
+---
+
+## 20. A rule that was on and never acted
+
+*Added and dated 2026-12-28. How an update normally gets in is on [its own page](update.html).*
+
+**What happened.** On 2026-11-27 I decided that a rebuilt image may merge itself once every check is green. The rule was written, checked and merged,
+and this site said that it worked. It never did. Four such updates came in December. Each stood as "waiting for its three days" from the second it was opened, and
+the first three were merged by hand.
+
+**Why nobody saw it.** A person merged them, so the updates came in and nothing looked broken. The word on the screen was *pending*, and a wait of three days
+is supposed to be pending. Other kinds of small updates did merge themselves, so "the bot merges on green" was true enough to be believed.
+
+**What it was.** A fault in the update bot, known and open: it checks the wait twice, and the second check reads a date that it never fills in for a
+rebuilt image. The assistant's first guess was only half right. Running the bot's own code against the old rule and the new one settled it, and the fourth update merged itself within two minutes.
+
+**What I'd do differently:** when a rule is meant to act by itself, write down the first time it does. Without that line, "it is on" is a hope.
+
+> **The transferable version:** a control you switched on is a claim until you have seen it act. If a person quietly does its
+> work, you will not notice that it never does.
 
 ---
 

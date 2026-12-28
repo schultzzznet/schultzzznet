@@ -3,13 +3,13 @@ title: "One robot: it draws, it mows"
 tldr_what: "A small LEGO model that follows a plan across the floor. With a pen it draws; with a toy propeller on the same motor it is a mower in miniature. Everything so far was indoors. A real mower body, opened on 2026-12-18, comes next."
 tldr_why: "On the model, mistakes are cheap: the wheel counters flattered every curve until ink on the floor and a gyro told the truth. The page shows what is proven, with numbers, and what is only planned."
 tldr_use: "A worked split between a safety microcontroller and a planning computer, one motor with two tools, a teardown of a common robot mower, a staged parts list with prices, and a twelve-step plan from bench to first mowing."
-reread: 2026-12-27
-body_read: 2026-12-27
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
   - "**What it is:** a learning project, not the killer app. One indoor model built for two jobs that are the same skill, driving a plan across a surface. The tool decides the job."
   - "**It draws:** a heart and a 1 m portrait (2026-12-16), and a Santa of about 1.8 by 2 m in one run of 7 minutes (2026-12-22), steered by wheels and gyro only."
   - "**It mows, in miniature:** it drives parallel lanes (2026-11-06), and its propeller starts and stops on command and stops the machine when it seems blocked (2026-10-11). Those were separate tests; no run with both at once is on record, and nothing has cut grass."
-  - "**Next, outdoors:** a second build on a real mower's body, about 369 euro of parts in four stages and twelve steps to first mowing, none done yet. Since 2026-12-25 it is to find its way by what it sees, with plain GPS as a guide. Nothing of that is built."
+  - "**Next, outdoors:** a second build on a real mower's body, about 338 euro of parts left to buy and twelve steps to first mowing, none done yet. Since 2026-12-28 it has wiring drawings and a step-by-step build guide. Since 2026-12-25 it is to find its way by what it sees, with plain GPS as a guide. Nothing of that is built."
   - "**Not shown:** anything outdoors, finding its way with a camera, satellite positioning good to a centimetre (RTK), a real mower driven by our software, the rig falling back to its old software after a bad update, anything cut."
 ---
 
@@ -96,7 +96,8 @@ code in simulation.
 
 The rule behind the split: everything that can hurt someone (blade, wheels, stop) is decided on
 the small chip, which has no network and no operating system to hang. The computer can crash,
-update or reboot, and the worst outcome is a mower that stands still.
+update or reboot, and the worst outcome is a mower that stands still. The small chip's own program can hang too.
+The second build gets a watchdog for that (written, not tried on a board yet); the model has none.
 
 ## The bench rig: what is proven
 
@@ -126,10 +127,11 @@ the ink showed.
 
 <figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center;vertical-align:top;max-width:300px"><a href="assets/mower/word-simulated.png"><img src="assets/mower/word-simulated.png" alt="Simulated before driving: planned, wheels and gyro only, and with place and heading checked before each lane" width="300" height="280" loading="lazy"></a><figcaption>Simulated before driving: planned, wheels and gyro only, and with place and heading checked before each lane</figcaption></figure><figure style="display:inline-block;margin:0 .6em 1em 0;text-align:center;vertical-align:top;max-width:300px"><a href="assets/mower/face-simulated.png"><img src="assets/mower/face-simulated.png" alt="The same three for a face, the shape of the 1 m portrait" width="300" height="147" loading="lazy"></a><figcaption>The same three for a face, the shape of the 1 m portrait</figcaption></figure>
 
-Work in review, not merged: lanes drawn in loops or there-and-back so a steady error does not pile
-up, a ten-turn spin to measure the gyro's scale, a short stop about once a minute to retake the
-gyro's zero, stroke ordering the way a 3D-printer slicer plans moves, and the positioning side
-ready for when a receiver arrives.
+Merged on 2026-12-28, after waiting since the middle of the month: the quickest way round all strokes of a drawing, a ten-turn spin that measures
+the gyro's scale, lanes driven in loops so that a steady error does not pile up, and a pen that moves while the rig rolls. In the
+simulator the loops cut the error between neighbouring lanes from about 4 mm to 1 mm. On the floor (2026-12-16) they did not hold: the strokes tilted by up to
+about 10 degrees, because of the spins. Half circles between the lanes brought that under 1 degree in a short test, and are now the standard for wide pictures.
+Still on side branches: the change that allows drawings up to 2 m high (the Santa), and a simulation of lanes corrected by RTK.
 
 ## Next: a real mower
 
@@ -175,7 +177,8 @@ What was inside:
 - **Modem:** 2G only. Many operators are switching 2G off, so a mower whose app control turns flaky
   may have lost its network, not its mind.
 - **Stop button:** red, magnetic and rain-proof; a sensor reads it through sealed plastic over a
-  three-wire lead. It is to be reused, wired so that a missing or broken signal reads as **stop**.
+  three-wire lead. It may be added later, wired so that a missing or broken signal reads as **stop**.
+  The second build starts with a new latching button that cuts the wheels' power directly.
 - **Outside:** a sealed USB-C port, a power switch, the charging contacts.
 
 ## The second build
@@ -184,24 +187,42 @@ Decided on 2026-12-19: a second build on the stripped mower body, with its own m
 a newer computer (8 GB, an NVMe disk), cheap hall-sensor drivers for the wheels, and a blade
 driver that reads its current, chosen last. No part moves from the bench rig to this one.
 
-The parts list, bought one stage at a time. The prices are from 2026-12-18 and 19, many of them estimates; stage D was
-changed on 2026-12-26, when the camera took the place of RTK. Before that the total was 679 euro.
+**It has drawings and a build guide since 2026-12-28:** the wiring of the brushless motors, and every step from the first sensor
+test to the first drive. The model has a guide of its own, and one page compares the two. Nobody has built from either yet, so
+they are checked against the sources and not against a soldering iron.
+
+The parts list, bought one stage at a time. It counts what is left to buy; nothing is ordered. The prices are from December 2026, many of them
+estimates. The total was 679 euro at first, and 369 when the camera took the place of RTK on 2026-12-26. Then the parts already in the
+drawer were taken off, and the parts that the drawings showed to be missing were added.
 
 | Stage | What it gives | Euro | Running total |
 |---|---|---:|---:|
-| A | Wheels turning: drivers, fuses, stop button, sensor, wiring | 129 | 129 |
-| B | The computer on board: power converter, cooler, leads, box | 51 | 180 |
-| C | Blade and safety: blade driver 80, blade power switch 12, sensors 12 | 104 | 284 |
-| D | Knowing where it is: a wide camera and its cable 40, a plain GPS receiver 20, a motion sensor with a gyro 25. For spring | 85 | **369** |
+| A | Wheels turning: drivers, fuses, a limited supply for the first power-up, stop button, sensor, wiring | 183 | 183 |
+| B | The computer on board: power converter, leads, box | 45 | 228 |
+| C | Blade and safety: blade driver, blade power switch, sensors | 110 | **338** |
+| D | Knowing where it is: a camera, plain GPS and a motion sensor. For spring; all three are in the drawer, not tested yet | 0 | 338 |
 
 Options, not counted, only if a test shows the need: an RTK receiver (346) and a base station of our own (346), distance
 sensors (24), stronger wheel drivers (178), an AI chip for seeing (not priced).
-Not priced yet: charging in the dock, rain-proofing.
+Not priced yet: charging in the dock, rain-proofing. A charger that fits the battery is here, so the battery is taken out to charge. The mower's own dock still works, but charging in it needs a design first: the charging electronics went with the old board.
+
+**Slow on purpose.** The first version gets a 3 A fuse for its wheels and a small relay that must be held on for the wheels to have power
+at all. Less power means a slower mower, and a mistake that costs less.
+
+**What the program does since 2026-12-28,** in tests on a desk computer and not on a real machine:
+
+- **Not sure where it is, no blade.** When the position may be off by half a metre or more, the blade goes off at once. It may turn again only
+  after a full second of a sure position. With plain GPS alone that means never, so the blade waits for the camera work.
+  This rule runs on the planning computer. It is not one of the safety stops; those stay on the small chip.
+- **The wheels are less strict.** Well inside the boundary the mower creeps on slowly. Outside the boundary, in a no-go zone, or unsure near an edge, it stops.
+
+Written, and not tried on a board yet: if the small chip's program hangs for about a second, the chip restarts, and then starts with the motors off and nothing armed.
+The first model does not have this; it stays as it is.
 
 ## Twelve steps to first mowing
 
-None is ticked as of 2026-12-26. Done before the list: the teardown, the winding check, the decision,
-the parts list. Steps 1 to 8 are for indoors over the winter; 9 and 10 wait for spring.
+None is ticked as of 2026-12-28. Done before the list: the teardown, the winding check, the decision,
+the parts list, the wiring drawings and the build guide. Steps 1 to 8 are for indoors over the winter; 9 and 10 wait for spring.
 
 1. Hall test: turn each motor by hand and read its sensors.
 2. One wheel on one driver.

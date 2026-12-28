@@ -4,11 +4,11 @@ description: "Talk, a planned private messenger for groups that meet in the real
 tldr_what: "Talk is a private messenger in the making for groups that do things together, such as a Monday cycling training. The group gets a chat, a live map during an event, and later a result page. A first version (invite, chat, events with a live map, your own route afterwards) runs for its owner only, and is not end-to-end encrypted yet."
 tldr_why: "Every message and every position is meant to be end-to-end encrypted, so only the people in the group can read them, not even the people who run the server. It is designed for people in several groups at once, with recurring events."
 tldr_use: "Read the four examples to see what the app is for, the privacy page for what it will keep, and the dated status lines for what exists. A pre-page for the app store listing: the support and privacy pages are linked below."
-reread: 2026-12-27
-body_read: 2026-12-27
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
   - "**What it is (planned):** a private messenger for groups that meet in the real world. A group has events; an event can repeat every week; each time it happens, the group sees each other on a live map, and afterwards gets the results."
-  - "**Status, 2026-12-27:** a first version runs at home, for its owner only: join by invite, chat, events with a live map, and your own route at an earlier event, kept on your phone only. Events that repeat, and results for the group, are not built. It is not end-to-end encrypted yet. This page describes the design, not an app you can install."
+  - "**Status, 2026-12-28:** a first version runs at home, for its owner only: join by invite, chat, events with a live map, now or planned ahead, and your own route at an earlier event, kept on your phone unless you share it. Events that repeat, and results for the group, are not built. It is not end-to-end encrypted yet. This page describes the design, not an app you can install."
   - "**Privacy, as designed:** messages and positions are end-to-end encrypted; only members can read them; the track of a finished event is kept encrypted and each person can delete their own; sign-up is by invite only; there is a way to report a message and to download your data."
   - "**First slice (partly built):** group, event, occurrence, everyone included by default, tracking that starts by itself, and the live map. The test is simple: a second phone joins by QR or tap and the two see each other on the map, with no help."
   - "**Second slice (planned):** results and history for finished events. Three questions about it are still the owner's to settle, listed at the end."
@@ -20,7 +20,7 @@ summary:
 
 {% include in-short.html %}
 
-**Status, 2026-12-27: a first version, for its owner only.** It has groups, invites, chat, and an event that a member starts by hand. The event has a page of its own, with a live map of everyone who joins, its chat and the people in it. When it is over, the page shows your own route and nobody else's. Everything else below is the design. There is no Talk app that others can install, and no screenshots yet: the pictures on this page are
+**Status, 2026-12-28: a first version, for its owner only.** It has groups, invites, chat, and an event that a member starts by hand or plans ahead. The event has a page of its own, with a live map of everyone who joins, its chat and the people in it. When it is over, the page shows your own route and nobody else's. Everything else below is the design. There is no Talk app that others can install, and no screenshots yet: the pictures on this page are
 numbered slots, each saying what the real screenshot will show. This page was written before the app, on purpose, so what
 the app promises is public and dated before anyone is asked to trust it.
 The earlier version of Talk, which ran on the previous cluster, is described on [History](history.html#talk-a-messenger-with-a-live-event-mode);
@@ -125,9 +125,11 @@ Questions, deletion and getting help: the [support page](talk-support.html).
 | --- | --- | --- |
 | 2026-12-09 | The design: groups, events, occurrences, live tracking, results, end-to-end encryption | Written, in the private design pages. Not built. |
 | 2026-12-18 | The first slice of the app and its server: join by invite, chat | Built. At home since 2026-12-22, for its owner only. Not end-to-end encrypted yet. No store listing, no way for others to try it. |
-| 2026-12-26 | Events, part one: a member starts an event now, others join, and the group sees them on a live map until it ends | Built and at home, for its owner only. Not end-to-end encrypted yet. The owner's test with two phones is owed. |
-| 2026-12-26 | The first piece of slice 2: your own route at an event that is over, with distance, moving time and average speed | Built, on the owner's phones. The route is kept [only on your phone](talk-privacy.html#what-the-first-version-does-today-2026-12-27). No top speed: the places are about 50 m apart, and that is too few for a number to trust. A real walk and a ride are owed. |
-| No date | **The rest of slice 1:** events planned ahead or repeating, everyone included, tracking that starts by itself | Planned |
+| 2026-12-26 | Events, part one: a member starts an event now, others join, and the group sees them on a live map until it ends | Built and at home, for its owner only. Not end-to-end encrypted yet. Tried by the owner with two phones on 2026-12-26 and 2026-12-27. |
+| 2026-12-26 | The first piece of slice 2: your own route at an event that is over, with distance, moving time and average speed | Built, on the owner's phones. The route is kept [only on your phone](talk-privacy.html#what-the-first-version-does-today-2026-12-28). No top speed: the places are 25 to 100 m apart, by the GPS mode, and that is too few for a number to trust. [One ride is measured](apps.html#one-ride-against-a-bike-computer). |
+| 2026-12-27 | Share my route: a route file for other apps, after a question that says what it shows | Built, on the owner's phones. No try of it on a phone is on record yet. |
+| 2026-12-28 | Events planned ahead, with "Coming" and "Not today", an invitation as a line in the group's chat, events with no end time, and a chat that closes 24 hours after the end | Built, at home and on the owner's phones. Planning ahead is not tried on the phones yet. No push messages: a phone where the app was not opened since stays silent, and the app says so. |
+| No date | **The rest of slice 1:** events that repeat, everyone included, tracking that starts by itself | Planned |
 | After slice 1 has been used by people (no date) | **The rest of slice 2:** results for the whole group, and comparing events. Both wait for the encryption | Planned |
 | After both, and the owner's go | First release, invite-only, in the phone app stores | Planned. Not a date. |
 

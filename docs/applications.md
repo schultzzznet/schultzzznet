@@ -77,7 +77,7 @@ The word *application* is used loosely on purpose. A mobile app, a Linux image a
 
 The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a microcontroller, motor drivers, wheel tachometers (712 ticks per turn), a camera, a gyro and a hobby GNSS receiver, on a printed LEGO Technic frame from the [printing](#3d-printing) work. The microcontroller is the safety authority: it stops the motors when the Pi's heartbeat is missing for 500 ms, and, with the propeller's program, on a stalled payload motor (the pen's program leaves that check out). The rig on the floor is the *bench-v8* profile (weight moved back, 2026-11-07); *bench-v9*, for a new fisheye camera, is a draft whose camera numbers are not measured.
 
-**Where the work lives.** The lane runs, the gyro steering and the pen lifter were merged to the mower repository's main branch on 2026-12-15 and 2026-12-16, and the notes from the teardown by 2026-12-19. Still on side branches on 2026-12-22: the change that allows drawings up to 2 m high (the Santa), a better order for the strokes, lanes in loops, the ten-turn spin test and the RTK preparation.
+**Where the work lives.** The lane runs, the gyro steering and the pen lifter were merged to the mower repository's main branch on 2026-12-15 and 2026-12-16, and the notes from the teardown by 2026-12-19. *Update 2026-12-28:* a better order for the strokes, lanes joined by loops or half circles and the ten-turn spin test are merged too; still on side branches: the change that allows drawings up to 2 m high (the Santa), and an RTK simulation.
 
 **How it uses the platform (or will).**
 
@@ -102,7 +102,7 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | The propeller as a stand-in for the blade | proven | 2026-10-11 | Standing still: on and off by command, and a stop of the whole machine when it seems blocked. Not recorded together with a lane run |
 | A fisheye camera for the rig | planned | 2026-12-13 | Its daylight test is not done, and the rig profile for it is a draft |
 | Lane runs without the earlier turn scatter of about 5 degrees | proven | 2026-12-15 | The ticks cannot see wheel slip. Steering the turns by the gyro answers it: in three runs of three lanes each lane repeated within about 12 mm in the ink, and the gap between lanes 2 and 3 was 197 to 218 mm for a planned 200 |
-| Mower teardown | proven | 2026-12-18 | Opened: an 18 V tool battery, three brushless motors with hall sensors, a 2G-only modem, a magnetic stop button. A second build on its body is decided (2026-12-19); none of its twelve steps is done. [The mower page](mower.html#the-real-mower-opened-2026-12-18) |
+| Mower teardown | proven | 2026-12-18 | Opened: an 18 V tool battery, three brushless motors with hall sensors, a 2G-only modem, a magnetic stop button. A second build on its body is decided (2026-12-19) and has wiring drawings and a build guide (2026-12-28); none of its twelve steps is done. [The mower page](mower.html#the-real-mower-opened-2026-12-18) |
 | Finding its way by what it sees, with plain GPS as a guide | planned | 2026-12-26 | Decided on 2026-12-25, not built. A test on one lawn in spring 2027, without a blade, decides whether it is enough. [How](mower.html#next-a-real-mower) |
 | Cutting safety, docking | planned | 2026-12-26 | The roadmap says Phase 0 |
 | RTK base and fix | option | 2026-12-26 | Only if the spring test shows a need. No RTK part is bought for the mower |
@@ -162,7 +162,7 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 
 | Claim | Status | Date | Note |
 |---|---|---|---|
-| Warn backend up and Ready on the home site: 2 replicas, a 3-instance database | proven | 2026-11-10/11 | Since 2026-12-26 over HTTPS on the owner's own devices; the old plain HTTP on the home network is closed after the owner's test; no users beyond the owner |
+| Warn backend up and Ready on the home site: 2 replicas, a 3-instance database | proven | 2026-11-10/11 | Since 2026-12-26 over HTTPS on the owner's own devices; the old plain HTTP way in is closed since 2026-12-28; no users beyond the owner |
 | One real backup of Warn's database reached the object store and was restored into a scratch cluster | proven | 2026-11-10 | An on-demand backup, so no size or time claim |
 | A fuzz run against Warn's contract found a bug (a repeated scalar query parameter), fixed | proven | 2026-11-11 | An example of the platform catching a fault |
 | Signed image path, contract fuzz in CI, dashboards | built | 2026-11-11 | |
@@ -171,7 +171,7 @@ The hardware that exists is a small wheeled bench rig: a Pi on the A/B image, a 
 | A sign-in by an app through the new identity provider | built | 2026-11-16 | The owner's first sign-in from the Warn app, on the owner's word only (no backend call was read). The provider is durable since 2026-11-15: two replicas on its own three-instance database |
 | The pipe view live on the home site | proven | 2026-12-01 | The first timed *app in a day*: 6 h 24 min to live. The record is partial: the owner's first use is in words only |
 | Loc8 on the new platform | proven | 2026-12-19 | Live at home since 2026-12-15, for its owner only. The stream decision was taken (server-sent events, 2026-11-17). The core is merged and green on its own kind gate, which holds its merges; since 2026-12-13 the app opens on a map with your own dot, drawn from the phone's GPS; positions are sent only to a group you share with. One of its two copies was stopped while messages were flowing, and none was lost (2026-12-15). The owner's outdoor walks on record are owed |
-| Talk on the new platform | proven | 2026-12-26 | Live at home since 2026-12-22, for its owner only: join by invite, chat, since 2026-12-26 events with a live map, and one's own route at an earlier event, kept on the phone only (tried by the owner on two phones; an event with more people is owed). Not end-to-end encrypted yet. Planned and repeating events, encryption on the open MLS standard (recommended), mail, push and a store release are open |
+| Talk on the new platform | proven | 2026-12-28 | Live at home since 2026-12-22, for its owner only: join by invite, chat, since 2026-12-26 events with a live map, and one's own route at an earlier event, kept on the phone unless you share it (tried by the owner on two phones; an event with more people is owed). Since 2026-12-28 an event can be planned ahead (not tried on the phones yet). Not end-to-end encrypted yet. Repeating events, encryption on the open MLS standard (recommended), mail, push and a store release are open |
 | A web page for Warn, beside its Flutter apps | planned | 2026-12-06 | Decided, not built: a compiled web app in Warn's own image, a server session, an open view with rough positions. Its code waits for Loc8's first slice ([the apps page](apps.html#the-web-page-next-to-the-flutter-apps-decided-not-built)) |
 | Any of them meeting the full app standard | open | 2026-11-12 | No score yet |
 
