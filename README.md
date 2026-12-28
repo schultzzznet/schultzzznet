@@ -106,35 +106,32 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-27 07:04 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-28 14:20 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
-- Three battery modes for the location app and the hazard app are being built: Precise, Normal and Saver. Then the same night is measured again, to see what they save.
-- The chat app is in use at home on the owner's own accounts, now with events.
-- The hazard app is on the owner's phones, and is tried by the owner only.
+- The chat app is in daily use on the owner's own accounts. Events planned ahead are on the phones and are tried next.
 - The location app is in daily use by its owner, to find what breaks in real life.
-- A real robot mower has been opened and measured, and a second test rover is being planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
-- The AI that watches the platform is compared with a cheap hosted model on questions the owner picks. The week of measuring is over, and the comparison is not read yet.
+- The road-hazard app is being tried by its owner, on two phones.
+- One admin page for the three phone apps is built and not switched on yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step.
+- A real robot mower has been opened and measured, and a second test rover is planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
 
 **Waiting on the owner:**
 
-- A test of the chat app's events on the phones.
-- Two tests of the hazard app are left: the same hazard said again after driving far away and back, and the notice that the app has stopped, on a real phone.
+- Two tests of the road-hazard app: the same hazard said again after driving far away and back, and the notice that the app has stopped, on a real phone.
 - A sensor test on the robot mower's motors, before their controllers are bought.
-- A few outside readers for this site, before the quarter ends.
-- The second power-off drill again, at the machines. Both new apps run at home now.
+- An outside reader for this site, before the quarter ends.
+- One step at the desk, so that the chat app's database can join the weekly restore test.
 
 **Next, in order:**
 
-1. The hazard app gets its web page, after the drive.
-2. The chat app gets friends, so that a new group of the same people needs no new invite code. One admin page for the three phone apps is a design so far.
-3. The chat app's database joins the weekly restore test.
-4. The waiting software updates are taken one at a time, the low-risk ones first.
-5. The quarter's goals are scored honestly at its end, and published in January.
-6. A daily check will list every merged change that is not live yet.
+1. The quarter's goals are scored honestly at its end; the delivery-speed figures go on this site first.
+2. The waiting software updates are taken one at a time, the low-risk ones first.
+3. The battery is measured again over a night, now with the GPS modes on.
+4. The chat app gets friends: pick them into a new group, and they join with one tap.
+5. Later the road-hazard app gets a web page next to its phone app.
 
 <!-- now:end -->
 

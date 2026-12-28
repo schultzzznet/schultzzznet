@@ -3,8 +3,8 @@ title: How an update gets in
 tldr_what: "The road of one update, from a new release somewhere in the world to the running system at home: found, sorted, tested, merged, pulled, rolled out."
 tldr_why: "Everything we run stands on other people's software, and new flaws in it are published every day. Updates have to be routine and safe, or they wait too long."
 tldr_use: "Six steps you can compare with your own, a real example with its times, and an honest list of what this road does not cover."
-reread: 2026-12-15
-body_read: 2026-12-15
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
   - "**The idea:** nobody updates the running system by hand. A change is proposed, tested, and merged into the repository. The cluster then fetches it by itself."
   - "**Safe updates need no person.** They wait three days, pass every check and merge themselves, every night. Riskier ones are prepared and wait for the owner's yes."
@@ -69,6 +69,13 @@ Most of that time is testing and waiting for a free test machine. The old copies
 
 One honest note: the bot did not find this one. We had set that version ourselves, in a place it did not read. It reads it now, and a
 daily check asks whether a fix we are waiting for has been released.
+
+## The rebuilt images that waited for nothing
+
+*Added 28 December 2026.* An image can be built again under the same name, with fixes in it. We had said that such an update may merge itself, like any small one.
+None ever did. The bot checks the three-day wait twice, and for a rebuilt image the second check looks for a date that it never fills in. So it waited for ever, and a
+person merged them. It is a known fault in the bot, still open. We went round it with one rule, and a waiting image merged itself within two minutes. By the bot's own code the first check
+still holds back a new image for three days; we have not yet seen it do so on a live update. [What we learnt from it](lessons.html#20-a-rule-that-was-on-and-never-acted).
 
 ## What this road does not cover
 

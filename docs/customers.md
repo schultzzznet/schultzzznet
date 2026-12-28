@@ -164,12 +164,12 @@ Each line says how far it goes and when it was read.
   finding without a known exploit does not fail that scan; it goes into a ranked list that drives the next update.
 - **Dependency updates** arrive as pull requests from Renovate, an update bot, and pass the same checks as any change.
   Since 2026-11-28 patch and digest updates of ordinary dependencies are set to merge themselves, after a three-day wait
-  and only once every check is green. Security tools, platform infrastructure such as the database and the login
-  service, monitoring, the machines' own pins and anything the owner approves never merge themselves; they wait for
+  and only once every check is green. For digests, which are rebuilt base images, that did not work until 2026-12-28: they waited for a person ([what was wrong](lessons.html#20-a-rule-that-was-on-and-never-acted)). Security tools, platform infrastructure such as the database and the login
+  service, monitoring (except patches of the dashboard, log and trace services since 2026-12-15), the machines' own pins and anything the owner approves never merge themselves; they wait for
   the owner. Security updates are not held back by the schedule, which is every night since 2026-12-15
   (weekly before). The platform's own images are rebuilt and
   re-pinned by the signed delivery pipeline, not by Renovate. The first Renovate update was merged on 2026-12-07, by
-  hand; none had yet been seen merging on its own (read 2026-12-07). The rule is to go up a version: a pin needs a
+  hand; the first one merged itself on 2026-12-08, the first rebuilt image on 2026-12-28. The rule is to go up a version: a pin needs a
   stated reason and an expiry ([How we work](how-we-work.html)).
 - **Vendor images** may run only from a closed list, each fixed to one exact build. Their vendors' signatures are
   checked when they are admitted, in audit mode since 2026-12-03: a failed check is logged, not yet refused

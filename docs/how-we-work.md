@@ -237,7 +237,7 @@ statement of intent with a named check, nothing more.
 | An agent review counts as independent judgement | no. A second identity of the same model family is a second identity, not a second mind |
 | The aggregate gate is required | not on 2026-11-11 (proof B below). *Update 2026-12-13:* required on main since 2026-12-10; the merge train waits for it on the head commit since 2026-12-08 |
 | A merge queue | none on the hosting side. *Update 2026-12-10:* a serial merge train, run by a script, merged pull requests one at a time; what that cost and the thin train that replaces it are in [section 11](#11-fast-and-safe-delivery-on-trunk) |
-| Renovate | *Update 2026-12-13:* **live.** Patches and digests merge themselves on green after a 3-day cooldown; everything else waits for the owner's tick; risky areas carry a needs-owner label. The first self-merge was on 2026-12-08 (an app patch) |
+| Renovate | *Update 2026-12-13:* **live.** Patches and digests merge themselves on green after a 3-day cooldown; everything else waits for the owner's tick; risky areas carry a needs-owner label. The first self-merge was on 2026-12-08 (an app patch). *Update 2026-12-28:* the first digest did, after [a fault](lessons.html#20-a-rule-that-was-on-and-never-acted) |
 | No pinning | policy: go up a version, and a pin needs a stated reason and an expiry |
 
 ### Proof B: the cancelled required check
