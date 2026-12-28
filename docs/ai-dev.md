@@ -53,12 +53,12 @@ flowchart LR
 ```
 
 The last arrow is dashed because it is not wired. Nothing turns a recurring anomaly into a
-backlog item automatically; the author notices it and writes the item (2026-11-26). No Jira link is
-recorded in this loop on the new platform, and the old Jira backlog was retired by the owner on 2026-11-22:
+backlog item automatically; the author notices it and writes the item (2026-11-26). No issue-tracker link is
+recorded in this loop on the new platform, and the old issue-tracker backlog was retired by the owner on 2026-11-22:
 delivery is a pull request, the checks, signed images, and Flux applying the published artifact built from Git.
 The artifact Flux pulls was itself unsigned on 2026-11-26; it is signed since 2026-12-08, and Flux checks that signature since 2026-12-13. Monitoring is built: it was merged on 2026-11-11, and alerts reach a
 chat channel since 2026-11-16. Nothing pages a person, and nothing files an alert as a backlog item. *V1.0 (retired 2026-11-10):*
-the loop also had a Jira item, a code-quality server and auto-deploy for three apps.
+the loop also had an issue-tracker item, a code-quality server and auto-deploy for three apps.
 
 **The rulebook the model reads first.** The platform repository (a new private repository
 since 2026-11-05) carries an `AGENTS.md` of working agreements that every AI session reads

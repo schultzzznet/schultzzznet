@@ -324,8 +324,7 @@ outside the cluster are hardened first.
 the owner's own devices only. Nothing is open to the public. The list below is as it stood on 2026-12-13.
 
 - **Decided 2026-11-17 and 2026-11-18, not built.** The core apps get HTTPS and a name from the VPN service, on one name:
-  first its private route, which only the owner's devices can reach, then its public tunnel (the service calls it
-  Funnel) when anyone else uses the app.
+  first its private route, which only the owner's devices can reach, then its public tunnel when anyone else uses the app.
   No own domain and no own certificate authority.
 - **Used once, as a trial.** On 2026-12-07 the private route served the location app's first trial from the operator
   workstation, in front of a throwaway cluster, on the private network only. The home site has no such route yet. Loc8 is
