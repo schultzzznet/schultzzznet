@@ -161,6 +161,32 @@ app's core merged on 2026-12-10, and its map-first build on 2026-12-13; daily li
 interactive login on the nodes decided on 2026-12-12 (not built); and Flux the one writer of the load balancer's
 cloud provider from 2026-12-14. [Now](now.html) and [Progress](progress.html) carry what moves.
 
+#### The second half of December 2026
+
+Three phone apps moved in, a robot learned to draw, and the owner's own daily use became the test. Written 2026-12-28.
+
+- **2026-12-15.** [Loc8](apps.html), the location app, live at home. Two days later the owner's phones reach it away from home too,
+  encrypted all the way, with a second step at sign-in. Nobody else can.
+- **2026-12-16.** The bench rig [draws](mower.html#it-draws): a heart in 23 seconds, then a portrait one metre tall.
+- **2026-12-18.** [A real robot mower opened](mower.html#the-real-mower-opened-2026-12-18), and its motors measured. A second build is decided
+  the day after; the LEGO rig stays as it is, as the reference.
+- **2026-12-18 to 21.** [Local AI models measured](local-models.html) against a cloud model on our own kind of code.
+- **2026-12-19.** [About 25 other software factories](sdlc.html#beside-other-software-factories-december-2026) read and compared with ours.
+- **2026-12-22.** [Talk](talk.html), the chat app, live at home. The rig draws [a two-metre Santa](grotto.html) in seven minutes, and
+  a page lets a reader [draw for the robot](draw.html).
+- **2026-12-23.** A turn: product work comes before more platform. The platform is there to carry apps, not to be admired.
+- **2026-12-25.** The mower's new direction, [eyes first](mower.html#next-a-real-mower): a camera, wheel counters, a gyro and plain GPS.
+  Loc8 keeps sending from a locked phone in a pocket for a whole walk.
+- **2026-12-26.** Warn gets a new phone app that reads a warning out loud. Talk gets events with a live map. Each app gets
+  [a dot that says whether it works](apps.html#a-dot-that-says-whether-it-works).
+- **2026-12-27.** [Three GPS modes](apps.html#what-one-night-cost-the-battery) in all three apps, and
+  [one ride measured against a bike computer](apps.html#one-ride-against-a-bike-computer).
+- **2026-12-28.** Events in Talk can be planned ahead. The second copy of Loc8's and Talk's backups forgets after 7 days, as the apps
+  promise. Rebuilt base images merge themselves. A date that comes near sends a message and no longer stops every change. An admin page for
+  the three apps is in the cluster and not open yet: settings and counts, never messages or positions. And every page here was read
+  against what really runs. Many were a month old, so the first ones were written again, shorter.
+
+
 The V2.0 repository had {{ rp.commits }} commits on {{ gen_date }} ([status](status.html)). Its own run records stay
 private; [How we work](how-we-work.html) describes them.
 
@@ -182,8 +208,8 @@ two independent axes (what you write, and who applies it), is explained in
 | Self-hosted runners held the admin credentials and the signing key, and hard resets and a full disk took them out. | Jobs that hold a key run on hosted runners, the signing key is limited to the main branch, and home builders get a fresh VM per job and no secrets. | **built** |
 | The daily drift guard ran red from 2026-11-02 to 2026-11-09 and nobody read it. | Monitoring with alert rules from 2026-11-11; alerts reach a chat channel from 2026-11-16, with an outside dead-man's switch on the alert heartbeat. | monitoring **proven** 2026-11-11; alerts to a chat channel **proven** 2026-11-16; paging a person **open** (2026-11-26) |
 
-It is not all forward. In 30 rows of the diff list V1.0 was better (read 2026-11-26), mostly in watching, scanning and surviving a lost
-machine, and most of that is not rebuilt yet: [what V1.0 did better](versions.html#what-v10-did-better).
+It is not all forward. In 19 rows of the diff list V1.0 was still better on 2026-12-28, against 30 on 2026-11-11. Most of the
+watching and scanning is rebuilt, often thinner: [what V1.0 did better](versions.html#what-v10-did-better).
 
 ## How these numbers are made
 
@@ -526,31 +552,8 @@ traversal reached an internal console, verified as a real bypass (found and fixe
 The fix was a URL-decoding traversal rejection ordered *before* the allowlist, which covers the
 encoded variants too. Order matters; a correct rule in the wrong position is not a control.
 
-```haproxy
-# The order of these two blocks IS the control. Reversed, the second one is decoration.
-
-# 1. Reject traversal FIRST. HAProxy matches the RAW path; the router downstream
-#    resolves `../` afterwards — so `/app-one/../internal` matches `path_beg /app-one`
-#    here and still reaches an internal console. url_dec makes one rule cover `../`,
-#    `%2e%2e` and the `..%2f` encoded-slash trick.
-http-request deny deny_status 400 if { path,url_dec -m sub .. }
-
-# 2. Internal surfaces that sit UNDER an allowed prefix. url_dec again, so
-#    %-encoding cannot dodge the match. Still reachable LAN-direct.
-http-request deny deny_status 404 if { path,url_dec -m sub /actuator }
-http-request deny deny_status 404 if { path,url_dec -m sub /swagger-ui }
-http-request deny deny_status 404 if { path,url_dec -m sub /v3/api-docs }
-
-# 3. Only now, the default-deny allowlist.
-acl public_paths path_beg -i /keycloak /app-one /app-two /app-three
-http-request deny deny_status 404 if !public_paths
-```
-
-`/actuator` is worth singling out. `/actuator/health` is mild and `/actuator/info` is
-harmless, but `/actuator/prometheus` returned 622 lines when I looked (the count moved with the
-app version; I did not re-measure it), and their `uri=` labels enumerate the entire API
-surface, every path parameter, every route, which is at least as disclosive as leaving the
-API schema endpoint open.
+Internal pages of an app that sat under a public path were closed the same way, before the list of allowed paths was read.
+One of them, the metrics page, named every address of the app's API: as telling as leaving the API's own description open.
 
 **Two places stated what was public, so they were checked against each other.** The edge
 configuration *enforced* the allowlist; the scanner's classifier *labelled* by it. A verifier
@@ -944,6 +947,10 @@ are retracted here rather than quietly edited:
 - **A cloud and self-hosted runner split.** On 2026-10-09 it did not exist: all CI ran on the estate's own runners. *Update, 2026-11-11:* a split exists
   again, by role, since 2026-11-10: hosted runners for jobs that carry keys, a fresh virtual machine per job on a Linux host at home for
   heavy secret-free jobs. *Update, 2026-11-26:* since 2026-11-12 every job runs at home and a hosted runner is used only where a secret forces it. See the cost table above.
+- **"No single points of failure", "RPO 0, proven" and "Docker Swarm compatible".** The profile page said all three, and that
+  the AI runs inside the cluster. None was true. The databases copied without waiting while the text promised no lost write.
+- **A late heartbeat.** The badge once read `late` while the alerts worked. My first explanation, that another check was overdue,
+  was wrong: the check allowed five minutes for a message sent every five minutes.
 - **Four of thirteen failure domains** was stale at the time (the self-grade of 2026-09-09 said seven of thirteen).
 - **A licence and a security policy.** The compliance page carried an MIT badge while this
   repository had no licence file, and the only security policy lived in a private repository.

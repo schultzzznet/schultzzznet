@@ -7,7 +7,7 @@
 # when a headline figure disagrees with a newer progress.yml or stats.yml, or when the README block is out of step.
 # Each item is one plain sentence; a link names a site page. Nothing here may name a machine, an address, an exact
 # software version, a place where a secret is kept, or how a weakness could be used.
-as_of: "2026-12-28 14:20 UTC"
+as_of: "2026-12-28 20:40 UTC"
 headline:
   - label: "Build-order steps done"
     figure: "steps_done"
@@ -29,6 +29,10 @@ headline:
     also: "14 open"
 done_recently:
   - date: "2026-12-28"
+    text: "The second copy of the location and the chat app's backups now forgets after 7 days, as the apps promise."
+  - date: "2026-12-28"
+    text: "A date that comes near now sends a message to the chat channel and no longer stops every change."
+  - date: "2026-12-28"
     text: "Rebuilt base images now merge themselves once every check is green. That was decided in November, and a fault kept it from ever happening ([what we learnt](lessons.html#20-a-rule-that-was-on-and-never-acted))."
   - date: "2026-12-28"
     text: "The servers of all three phone apps were updated, each right after a fresh backup. In the chat app an event can now be planned ahead."
@@ -40,21 +44,17 @@ done_recently:
     text: "All three phone apps show a dot that says whether they are connected, and in the chat app an earlier event shows your own route, kept on your phone only. The new versions are on the owner's phones."
   - date: "2026-12-26"
     text: "The hazard app can be used away from home, by the owner's own devices only, with a second step at sign-in. It has a new phone app: a report reached the other phone, locked, in 29 and 30 seconds."
-  - date: "2026-12-25"
-    text: "The location app kept sending from a phone in a pocket, on mobile data: 26 positions in 24 minutes, none missing. The test passed in part, because a longer walk and the battery's use were not measured."
-  - date: "2026-12-22"
-    text: "The chat app moved to the home cluster, for the owner's own accounts only. One of its two copies was stopped while messages were flowing, and none was lost. It is not end-to-end encrypted yet."
 running:
+  - text: "Every page here is being read against what really runs, and made shorter. The first pages are done; apps and privacy come next."
+  - text: "The chat app's database is joining the weekly restore test."
   - text: "The chat app is in daily use on the owner's own accounts. Events planned ahead are on the phones and are tried next."
-  - text: "The location app is in daily use by its owner, to find what breaks in real life."
-  - text: "The road-hazard app is being tried by its owner, on two phones."
-  - text: "One admin page for the three phone apps is built and not switched on yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step."
+  - text: "The location app and the road-hazard app are in daily use by their owner, on two phones, to find what breaks in real life."
+  - text: "One admin page for the three phone apps runs at home and cannot be opened yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step."
   - text: "A real robot mower has been opened and measured, and a second test rover is planned around its motors. The first one stays as the reference ([The robot mower](mower.html))."
 waiting_on_owner:
   - text: "Two tests of the road-hazard app: the same hazard said again after driving far away and back, and the notice that the app has stopped, on a real phone."
   - text: "A sensor test on the robot mower's motors, before their controllers are bought."
   - text: "An outside reader for this site, before the quarter ends."
-  - text: "One step at the desk, so that the chat app's database can join the weekly restore test."
 next:
   - text: "The quarter's goals are scored honestly at its end; the delivery-speed figures go on this site first."
   - text: "The waiting software updates are taken one at a time, the low-risk ones first."

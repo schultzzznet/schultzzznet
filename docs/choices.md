@@ -8,7 +8,7 @@ body_read: 2026-11-26
 summary:
   - "**What it is:** for each tool, why it and not the obvious alternative, in three lists: *deferred*, *rejected on principle* (no cloud-only analysis services; the cloud AI models are a deliberate exception) and *rejected on right-sizing* (a named condition would change the answer). A rejection without a reopen-trigger is just an opinion."
   - "**Two triggers fired and were acted on:** GitOps (Flux, reconciling since 2026-11-10; it put back a hand patch the same day) and policy admission (Deny rules live since 2026-11-10, a baseline pod policy in Deny since 2026-11-21, three admission replicas since 2026-11-25, and a live upgrade on 2026-11-20). Both now have two weeks on the new platform."
-  - "**Storage changed:** V1.0's replicated storage is gone; the new one has node-local storage only. Database backups go to a small object store on one machine, with a second copy on the house NAS (2026-11-24); there is no off-site copy. A reviewed trade, not a hidden one; replicated storage is planned again."
+  - "**Storage changed:** V1.0's replicated storage is gone; the new one has node-local storage only. Database backups go to a small object store on one machine, with a second copy on the house NAS (2026-11-24); there is no off-site copy. A reviewed trade, not a hidden one; replicated storage was dropped by decision on 2026-11-26."
   - "**Node access (decided 2026-12-12, accepted 2026-12-13, not built):** no interactive login on the cluster nodes, an Ansible key and one offline emergency key only, every login alerting a chat channel. An API-only node OS (Talos) was turned down: its config is pushed, it leaves K3s. [Below](#node-access-no-login-two-keys-an-alert-on-every-login)."
   - "**Still open (2026-11-26):** no record that a trace has been read on the home cluster, encryption of secrets inside the cluster configured but not read back (2026-11-11), a service mesh deferred, and the 1 to 3 second window at pod start with everything open, found by a probe on 2026-11-10 and not re-run since."
 ---
@@ -58,7 +58,7 @@ Three lists, and the distinction between them is the whole point:
 |---|---|
 | **In use** | **k3s** — 3 embedded-etcd servers and 3 agents, 6 nodes in all, 6 of 6 Ready (read 2026-11-26). The new platform, built on 10 to 11 November 2026, chose k3s again with the same 3 + 3 shape. |
 | Retired | **Docker Swarm** |
-| Considered | upstream Kubernetes (kubeadm), k0s, MicroK8s, Nomad |
+| Considered | upstream Kubernetes (kubeadm), k0s, MicroK8s, a simpler scheduler that is not Kubernetes |
 
 The platform ran on **Docker Swarm first**, for roughly 170 days from the first commit on
 21 December 2025 to its decommissioning on 9 June 2026, and that was the wrong foundation —
@@ -72,9 +72,9 @@ The alternatives, each in one line:
 - **k0s** — genuinely comparable to k3s. Bundled ingress and the backing organisation tipped
   it; this could have gone either way and I would not argue with someone who picked k0s.
 - **MicroK8s** — snap-only, awkward across the mixed distributions on this hardware.
-- **Nomad** — an *excellent* fit for this scale, and rejected for a reason that is honest
+- **A simpler scheduler that is not Kubernetes**: an *excellent* fit for this scale, and rejected for a reason that is honest
   rather than technical: the goal was fluency in the ecosystem the industry actually runs, and
-  that ecosystem is Kubernetes. Nomad would likely have been less work and taught less.
+  that ecosystem is Kubernetes. The simpler one would likely have been less work and taught less.
 
 ---
 
@@ -94,7 +94,7 @@ There is one measured cost. With default-deny, a new pod's first connections can
 
 | | |
 |---|---|
-| **In use** | **The node-local default class only** (1 storage class in the cluster, marked default, read 2026-11-11). Volumes live on one machine's disk. Replicated storage is planned again, and on 2026-11-26 nothing of it is built. |
+| **In use** | **The node-local default class only** (1 storage class in the cluster, marked default, read 2026-11-11). Volumes live on one machine's disk. Replicated storage was dropped by decision on 2026-11-26. |
 | Backup object store | **Garage**, on a small always-on Mac, chosen on 2026-11-07 by a head-to-head spike against the alternatives. Since about 2026-11-24 a second copy sits on the house NAS; there is no off-site copy (2026-11-26). |
 | V1.0 (until 2026-11-10) | **Rook-Ceph** with replicated block storage, and **MinIO** as the object store |
 | Rejected earlier | **Longhorn** |
@@ -125,9 +125,9 @@ predecessor. The two-instance clusters are asynchronous by design. The details a
 [high availability, audited](reliability.md).
 
 Considered and passed on: **Patroni on Kubernetes** (works, but a meaningfully rougher
-interface than a single CR), the **Zalando operator** (excellent and older; lost on
+interface than a single CR), an **older open-source operator** (excellent; lost on
 documentation and velocity), **MySQL/MariaDB** (no reason to run a second relational engine),
-and **MongoDB** (JSONB covers the document use cases). Redis is in the right-sizing table
+and a **document database** (JSONB covers the document use cases). Redis is in the right-sizing table
 below.
 
 One retired: **Patroni**, the pre-Kubernetes database topology, which was retired with the
@@ -140,7 +140,7 @@ orchestrator rather than swapped out on its own.
 | Topic | Candidate | Why not yet |
 |---|---|---|
 | Service mesh | Linkerd / Istio | No need for mTLS between pods or fine-grained traffic policy. Linkerd wins on day-one cost when that changes. |
-| **Secrets** | SOPS + age — **not Vault** | **Done in git, status read 2026-11-11, not re-read since.** Secrets are encrypted in git with SOPS and age, and a check fails any new plaintext Secret. Vault is overkill for a handful of secrets and would itself become a thing to operate. *Inside the cluster:* encryption of secrets at rest in etcd is **configured but not read back**, so this page does not claim it. Rotation of the old values is open. |
+| **Secrets** | SOPS + age, **not a secrets vault** | **Done in git, status read 2026-11-11, not re-read since.** Secrets are encrypted in git with SOPS and age, and a check fails any new plaintext Secret. A vault server is overkill for a handful of secrets and would itself become a thing to operate. *Inside the cluster:* encryption of secrets at rest in etcd is **configured but not read back**, so this page does not claim it. Rotation of the old values is open. |
 | Backups beyond Postgres | Velero | **Unchanged: not used.** Velero matters when *generic* volume backup does, and the rule stays: only what nobody else holds. Caches re-download. |
 | Tracing | OpenTelemetry + Tempo | **Tempo picked. Since 2026-11-13 a trace collector and a Tempo with persistent storage run on the new platform, both scraped, with alerts on dropped spans.** Built. A trace of the reference app's write, with its SQL, was found in CI on a local cluster (2026-11-07 and 2026-11-09); on the home cluster I have no record that a trace has been read, and the restart test and the link from a trace to its logs are not recorded (2026-11-26). The monitoring that would show it runs since 2026-11-11. |
 
@@ -156,23 +156,22 @@ deliberate.
 ## Rejected on principle — cloud-only
 
 A standing constraint: **no third-party analysis service gets source, telemetry or
-repository access beyond the git host itself.** The code is on GitHub and always has been;
-what the constraint rules out is handing it to a SaaS scanner on top of that. The cloud AI models are the deliberate exception: they read the code at development time and a day's alert text at run time, on purpose ([AI in development](ai-dev.md), [operations](aiops.md)).
-Several of the products below are genuinely excellent. The right-hand column mixes what V1.0 did with what the new one does, and says which. That is not the deciding factor, and
-the list exists to make the constraint explicit rather than to disparage them.
+repository access beyond the git host itself.** The code is on a hosted git service and always has been;
+what the constraint rules out is handing it to a hosted scanner on top of that. The cloud AI models are the deliberate exception: they read the code at development time and a day's alert text at run time, on purpose ([AI in development](ai-dev.md), [operations](aiops.md)).
+The left column names kinds of product, not companies. Many of them are excellent; that is not the deciding factor.
 
 Where a row says "idea worth stealing", that is the whole verdict: take the idea, build or
 self-host it.
 
-| Candidate | What is done instead |
+| Kind of product | What is done instead |
 |---|---|
-| **Aikido Security** (all-in-one AppSec) | **V1.0 (until 2026-11-10):** every scanner in its free tier ran self-hosted, aggregated into one findings tracker. Both the scanners and the tracker are gone with that platform, and **not rebuilt yet**. What stands on the new platform (11 November 2026): secret scanning with Gitleaks in the pre-commit and CI path, signing, and admission rules. On 2026-11-26: a weekly vulnerability scan of the running images is built on a branch and not live, and there is no tracker for an inventory of components. |
-| **Socket.dev** (malicious packages) | Idea worth stealing: detect *malicious* rather than merely vulnerable packages. Watch the open malicious-package feeds instead (planned). |
-| **Endor Labs** (reachability-based SCA) | Idea worth stealing: only alert on CVEs on code paths actually executed. A noise-reduction concept to watch for in open tooling. |
-| **GitGuardian** (secret scanning) | The valuable half, *validity-checked* secrets, exists in open tooling (TruffleHog). Rated trial and **not running**; what runs is Gitleaks. |
-| **StackHawk · Escape · 42Crunch** (DAST / API) | Spec-driven testing in-house: the contract fuzzer against the reference app's OpenAPI document runs in the pipeline's local-cluster gate (see [quality](quality.md)). |
-| **Wiz · Sysdig · Datadog** (runtime / cloud security) | Agent-based and cloud-only. The open equivalent was deferred until there is something to triage the output. |
-| **Snyk · Black Duck** (commercial SCA) | The open tooling that covered this on V1.0 is gone; the replacement, a weekly scan of the running images, is **built on a branch, not live** (2026-11-26). A gap, stated as one. |
+| **An all-in-one security suite** | Separate open tools in our own pipeline. Secrets are scanned on every change, images are signed, and admission rules check them. Every image of ours is scanned before it is pushed, and every running image every day since 2026-12-15 ([DevSecOps](devsecops.html)). There is no findings tracker, by choice. |
+| **A scanner for malicious packages** | Idea worth stealing: detect *malicious* rather than merely vulnerable packages. Watch the open malicious-package feeds instead (planned). |
+| **A scanner that checks which code is reached** | Idea worth stealing: only alert on flaws in code paths that actually run. It cuts noise; something to watch for in open tools. |
+| **A hosted secret scanner** | The valuable half, checking whether a found secret still *works*, exists in open tooling (TruffleHog). Rated trial and **not running**; what runs is Gitleaks. |
+| **A hosted tester for running apps and APIs** | Spec-driven testing in-house: the contract fuzzer against the reference app's OpenAPI document runs in the pipeline's local-cluster gate (see [quality](quality.md)). |
+| **A cloud platform for run-time security** | Needs an agent on every machine and works only in the maker's cloud. The open equivalent is deferred until there is something to triage its output. |
+| **A commercial dependency scanner** | An open scanner and a parts list (SBOM) for each image of ours, in the pipeline, plus Renovate for the updates. |
 
 > **A cloud-only scanner or analysis service can inspire something built or self-hosted here. It can never be
 > adopted.** That is a design input, not a limitation to apologise for — but it does mean
