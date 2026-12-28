@@ -1,14 +1,14 @@
 ---
 title: Academy
-tldr_what: "A course in the platform's major components, one module each: the problem it solves, how it works inside, how it is set up here, how it is run, what is proven, and an exercise for a laptop. Three of thirteen modules are written."
+tldr_what: "A course in the platform's major components, one module each: the problem it solves, how it works inside, how it is set up here, how it is run, what is proven, and an exercise for a laptop. Of thirteen modules three are written and two are in draft."
 tldr_why: "It teaches from a real running platform, failures included, rather than a tidy tutorial setup, and every module is built from the same parts so you always know where to look. It names roles, not machines, so it carries over to any small cluster."
-tldr_use: "A structured way to learn modern platform engineering hands-on: read the big picture first, then follow the modules in order, and run each exercise on your own laptop with free tools."
-reread: 2026-11-20
-body_read: 2026-11-20
+tldr_use: "A structured way to learn modern platform engineering hands-on: read the big picture first, then follow the modules in order, and run the exercises on your own laptop with free tools. The three written modules have one."
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
   - "**What it is:** the platform's major components, one module each, explained in depth: what problem each one solves, how it works inside, how it is set up here, and how it is operated day to day."
   - "**How each module is built:** the same parts every time: the problem, the mechanism, our shape, how we operate it, what is proven and what is not (dated, failures included), a hands-on exercise for a laptop, further reading, and from module 4 on graded questions to check yourself."
-  - "**What is written (2026-11-20):** the pilot, three of thirteen modules: the big picture, CI at home, and Flux. The other ten are planned and listed below in reading order; since 2026-12-03 modules 4 (the cluster) and 7 (data) are in draft."
+  - "**What is written (2026-12-28):** three of thirteen modules: the big picture, CI at home, and Flux. Two are in draft: the cluster (4) and data (7), both without an exercise so far. The other eight are planned."
   - "**What it is not:** a manual for this estate. It names roles, not machines, and leaves out addresses, exact versions and anything private, so the mechanisms carry over to any small cluster."
 ---
 
@@ -47,10 +47,10 @@ The order follows a change: from the commit, through the pipeline, into the clus
 | 4 | [The K3s cluster](academy-cluster.html) | Servers and embedded etcd, the API's virtual address, upgrades node by node | draft |
 | 5 | Network and DNS | The pod network, default-deny, DNS on every node (and the 51-second stall that taught us) | planned |
 | 6 | Admission | Policies, audit before refuse, policy reports, the one dated exception | planned |
-| 7 | [Data](academy-data.html) | The Postgres operator, connection poolers, backups and their copies, restore drills | draft |
+| 7 | [Data](academy-data.html) | Three copies of each database, what a commit waits for, how a failover picks the new primary | draft |
 | 8 | Identity | The login service, its database, sessions across replicas | planned |
 | 9 | Observability | Metrics, alerts, logs, traces, probes, and the heartbeat that says the alerting itself is alive | planned |
-| 10 | Secrets | Encrypted secrets in git, key custody, rotation | planned |
+| 10 | Secrets | Encrypted secrets in git, their second copy, key custody, rotation | planned |
 | 11 | Breaking it on purpose | Simulate first, then pull the plug: drills, their referees and their records | planned |
 | 12 | AI in operations | The analyst and the reviewer, how their answers are evaluated, what stays local | planned |
 

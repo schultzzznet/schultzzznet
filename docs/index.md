@@ -9,7 +9,7 @@ summary:
   - "**The apps:** Warn, Loc8 and Talk are in use on two phones, at home and away, by one user: the owner. Nothing is open to the public or for sale. Talk is not end-to-end encrypted yet; that comes before anyone else gets in."
   - "**Direction:** on 2026-12-23 the owner judged that there was too much platform and too little product. Product work comes first now."
   - "**Proven, with limits:** in 17 software failure drills and 7 power-offs no acknowledged write was lost. 15 of the 17 passed; of the power-offs 2 passed, 4 passed in part and 1 failed. Databases of a few megabytes were restored from backup."
-  - "**Not there:** an off-site backup copy, alerts that page a person, scheduled patching of the machines, and an outside user. [The known gaps](#what-is-not-there-yet)."
+  - "**Not there:** a restore from the backup copy outside the house, alerts that page a person, scheduled patching of the machines, and an outside user. [The known gaps](#what-is-not-there-yet)."
   - "**Age:** this cluster was built on 2026-11-10, so no uptime is claimed. V1.0 ran on the same six machines from 2025-12-21 until that day: [History](history.html), and [what changed](versions.html)."
 ---
 {% assign s = site.data.stats %}
@@ -120,9 +120,9 @@ One app's way from an idea to production, and through the years after. The same 
 
 ## Hybrid, on purpose
 
-- **In the cloud:** the frontier AI model, the code host, this site, the few CI jobs that hold a key, and a small hosted model
+- **In the cloud:** the frontier AI model, the code host, this site, the few CI jobs that hold a key, the third copy of the backups, and a small hosted model
   that gives a second answer when the owner asks.
-- **At home:** the cluster and its data, everyday CI, the local model and the backups.
+- **At home:** the cluster and its data, everyday CI, the local model and the first two copies of the backups.
 - **The price:** the code lives with the code host, and the frontier model sees what it is given. Running a copy on a cloud
   cluster is a planned test, never run.
 
@@ -220,8 +220,8 @@ Measured **{{ s.generated_at }}** by a script that reads the running cluster. Ho
 - **{{ db.clusters }} database clusters**, one each for Warn, Loc8, Talk and the login service, with {{ db.instances }}
   instances in all. In the last 24 hours {{ db.backups_24h }} backups completed; {{ db.backups_failed }} of the
   {{ db.backups_total }} on record failed. The latest restore drill was on {{ ev.restore_drill_home_last }}, result
-  {{ ev.restore_drill_home_result }}. A weekly job restores the databases of Warn, Loc8 and the login service; Talk's was
-  restored once, by hand.
+  {{ ev.restore_drill_home_result }}. A weekly job restores the databases of Warn, Loc8 and the login service.
+  Talk's joined on 2026-12-28 and passed its first run, started by hand.
 - **Single points of failure:** {{ ev.single_points_fixed }} proven fixed by a power-off, {{ ev.single_points_open }} open,
   {{ ev.single_points_accepted }} accepted.
 - **The repository** has {{ rp.commits }} commits and {{ rp.adrs }} decision records since 2026-11-05. The one before it had
@@ -234,7 +234,7 @@ this page.
 
 Read 2026-12-28.
 
-- **Backups:** no off-site copy. Two copies are kept, both in the same house. Restores are proven on small databases only.
+- **Backups:** two copies are in the house. There is a third copy outside the house since 2026-11-17, from which no restore has been tried. Restores are proven on small databases only.
 - **Alerts:** they reach a chat channel; nothing pages a person. V1.0's alerts for the cluster's own state store are not carried
   over yet, so trouble there could be seen late; they are owed.
 - **The machines:** no scheduled patching or reboots, and the rule that nobody logs in to a node is decided, not built.

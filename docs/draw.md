@@ -1,13 +1,14 @@
 ---
 title: "Draw for the robot"
 tldr_what: "Draw something, or pick a picture of a drawing, and see how our little bench rig would draw it on the floor: which lines, how big, and about how long. Then hand it in, and a person here decides what gets drawn."
-tldr_why: "A reader asked for a page where you hand in a drawing and the robot takes it from there. This is the first piece of that. The robot already draws; what was missing is the way in."
+tldr_why: "A reader asked for a page where you hand in a drawing and the robot takes it from there. This is that page. The robot could already draw; what was missing was the way in."
 tldr_use: "A pattern for turning a picture into robot strokes in the browser, handing it in without a server of our own, and an honest list of what still has to be built."
-reread: 2026-12-22
-body_read: 2026-12-22
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
   - "**Works now:** draw with a finger or pick a picture, choose a size up to 2 m, watch a sketch of the drive, and hand it in with one button."
   - "**Private until you send it:** the drawing stays in your browser until you press *Send it to the robot*. That opens a form at GitHub, and what you hand in there is public. It needs a free account."
+  - "**It has happened:** a drawing sent in by a reader has been drawn on the floor (December 2026)."
   - "**Not built:** a queue that runs by itself, and the message that says the robot can be put in place."
   - "**On purpose:** a person looks at each drawing and says go. The robot never starts by itself."
 ---
@@ -31,7 +32,7 @@ summary:
 **What works best:** a few long, dark lines on white paper. The robot has one marker, so there are no colours and no
 shading, and a photo of a face turns into a tangle.
 
-**What the numbers are:** the time is a rough estimate, set by the robot's two big drawings so far, and the drive shown is a sketch.
+**What the numbers are:** the time is a rough estimate, worked out from the robot's two big drawings, a portrait and a Santa, and the drive shown is a sketch.
 The robot's own planner picks a better route and rounds off what it cannot steer.
 
 **What happens when you send it:** a form opens at GitHub with your drawing already in it, as a link. Tick the box and press
@@ -49,13 +50,12 @@ the form opens; nobody else sees it before you press *Create*. A very detailed d
 | 5. Look at the drawing, and say go | The person with the robot | **Stays a person's job** |
 | 6. Draw | The robot | **Works** |
 
-No drawing made on this page has been drawn on a floor yet.
+**A drawing sent in by a reader has been drawn on the floor** (December 2026).
 
 **Why not all by itself?** Two reasons. A robot that moves needs someone beside it who has seen that the floor is clear. And a page
 where anyone can hand in a picture will sooner or later get one that nobody wants on their floor.
 
 ## Where the idea came from
 
-A reader [asked for it](https://github.com/schultzzznet/schultzzznet/issues/81) on 2026-12-22, the day the robot drew its Santa.
-The use we like best is an event: the robot has already drawn something, and then it takes requests.
+A reader asked for it on 2026-12-22, the day the robot drew its Santa.
 How it steers, and what it still cannot do, is on [the robot's own page](mower.html).

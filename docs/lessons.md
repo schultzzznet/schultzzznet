@@ -360,7 +360,8 @@ trade here; the principles are what make them the same thing.
 
 The limits stay real, and each is written down with an open item: a simulated power-off of a node holding an ingress replica
 and a database pooler replica failed (new connections failed for up to about 90 seconds against targets of 10 and 30), the
-database backups have one copy on one machine until a second copy has run and been restored from, and larger models wait for
+database backups had one copy on one machine then (2026-12-28: a second copy has been restored from, in part, and there is a third outside the
+house since 2026-11-17, from which no restore has been tried), and larger models wait for
 a GPU. A home lab and a platform can run on the same hardware; the difference is that every limit is written down, dated and
 owned.
 

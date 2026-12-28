@@ -1,21 +1,19 @@
 ---
 title: The apps
-tldr_what: "The apps the platform proves itself against. Four run at home (2026-12-28): Warn (road hazards), Loc8 (location in invite-only groups), Talk (groups, chat, events with a live map and your own route afterwards) and the pipe view (a read-only view of the CI line). Only their owner uses them. A web page for Warn is decided."
-tldr_why: "Each app pushes a slice through every layer, and each state is written as it is: an app that only its owner uses is not called released, and a slice that runs on a test cluster is not called live."
-tldr_use: "A realistic small app set to test a platform with, a sign-in pattern where the app never sees the password, and a web page design that keeps tokens out of the browser and shows strangers only rough positions."
+tldr_what: "The apps the platform carries today, for one user, the owner: Warn (road hazards, said out loud), Loc8 (location in invite-only groups), Talk (groups, chat and events with a live map) and the pipe view (a read-only view of the CI line). What runs, what is measured, what is stored and who can see it."
+tldr_why: "Each app pushes a slice through every layer, and each state is written as it is: an app that only its owner uses is not called released, and none is called end-to-end encrypted before it is."
+tldr_use: "A realistic small set of apps to test a platform with, a sign-in where the app never sees the password, honest battery and GPS measurements, and a support page that is built to see how an app runs and not what is in it."
 reread: 2026-12-28
 body_read: 2026-12-28
-description: The apps on the new platform - hazard warnings, location sharing, messaging, a CI line view and a planned web page - what runs, what is built, what is only designed.
+description: The apps on the new platform - hazard warnings, location sharing, messaging, a CI line view - what runs, what is measured, what is stored and who can see it, and what is only planned.
 summary:
-  - "**Live at home:** Warn, since 2026-12-26 also away from home on the owner's own devices, with a second step at sign-in and a new phone app; and the pipe view, a read-only view of the CI line, since 2026-12-01: the first timed *app in a day*, 6 h 24 min to live."
-  - "**Live at home for its owner only:** Loc8, since 2026-12-15, and since 2026-12-17 also away from home on the owner's own devices, with a second step at sign-in. It opens on a map with your own dot; groups start from Share with someone, and only then are positions sent, to that group. Nobody else has an account, and a power-off drill and more safety checks come before anyone gets one."
-  - "**Live at home for its owner only:** Talk, since 2026-12-22: join a group by invite, chat, and events with a live map, since 2026-12-28 also planned ahead; your own route at an earlier event stays on your phone, unless you share it. Messages are **not** end-to-end encrypted yet; that comes before the first release to others."
-  - "**Decided, not built:** a web page for Warn (2026-12-06): a compiled web app inside Warn's own image, a server session so the browser holds no token, and a public 'nearby' view with rough positions only."
-  - "**New, 2026-12-27:** three GPS modes in all three phone apps, Precise, Normal and Saver, after [one night's measurement](#what-one-night-cost-the-battery). [One ride](#one-ride-against-a-bike-computer) with Talk is measured, in Normal and in Precise; Saver is not measured, nor what the modes save. A dot in each phone app says whether it is connected."
-  - "**What they are not:** a product. None is in an app store, the Android builds are debug-signed, registration is closed. V1.0's apps, screenshots and bugs are on [History](history.html#v10-apps-what-loc8-warn-and-talk-did)."
+  - "**Live at home, for the owner only:** Warn, Loc8 and Talk, on two phones, at home and away, with a second step at sign-in. The pipe view, a page in the browser, since 2026-12-01."
+  - "**Not encrypted end to end:** none of the three. Whoever runs the server can read Loc8's and Talk's messages and positions today. For Talk the encryption is planned, and it comes before the first release to others."
+  - "**What is stored:** Loc8 deletes positions after 7 days. Warn's reports leave the map after 24 hours, but stay in the database with no end date yet. [Who can see what](#what-loc8-and-warn-store-and-who-can-see-it)."
+  - "**One admin page** for the three apps is in the cluster and cannot be opened yet. It will show accounts, groups and counts, [never messages or places](#one-admin-page-and-what-it-cannot-see)."
+  - "**Measured:** [one night](#what-one-night-cost-the-battery) with two apps cost about 3 percent of the battery an hour. On [one ride](#one-ride-against-a-bike-computer) half of the places were within 2.5 m on one phone and 3.8 m on the other. What the GPS modes save is not measured."
+  - "**What they are not:** a product. None is in an app store, the Android builds are debug-signed, and nobody can sign up. V1.0's apps, screenshots and bugs are on [History](history.html#v10-apps-what-loc8-warn-and-talk-did)."
 ---
-{% assign s = site.data.stats %}
-
 # The apps: the load the platform proves itself against
 
 {% include tldr.html %}
@@ -24,48 +22,114 @@ summary:
 
 ![Flutter](https://img.shields.io/badge/client-Flutter-02569B?logo=flutter&logoColor=white)
 ![Warn](https://img.shields.io/badge/Warn-live%2C%20owner%20only-2EA44F)
-![Pipe view](https://img.shields.io/badge/pipe%20view-live%20since%202026--12--01-2EA44F)
 ![Loc8](https://img.shields.io/badge/Loc8-live%2C%20owner%20only-2EA44F)
 ![Talk](https://img.shields.io/badge/Talk-live%2C%20owner%20only-2EA44F)
+![Pipe view](https://img.shields.io/badge/pipe%20view-live%20since%202026--12--01-2EA44F)
 ![Warn web](https://img.shields.io/badge/Warn%20web%20page-decided%2C%20not%20built-lightgrey)
 
-The apps are the load the platform proves itself against. **Warn** maps road hazards that people report, **Loc8**
-shares location inside small invite-only groups, **Talk** is a messenger with groups and live events, and the **pipe
-view** shows the platform's own CI line. Warn, Loc8 and Talk are phone apps: a Flutter
-client for Android and iOS with a Spring Boot service on the platform. The pipe view is already
-a page in the browser, and Warn is to get one too, beside its Flutter apps. Together they push a slice through every layer: identity,
-ingress, database, metrics, a signed image, a client release.
+**Warn** says road hazards out loud. **Loc8** shares your location inside small groups you choose. **Talk** is for groups that
+do things together: chat, and events with a live map. The **pipe view** shows the platform's own CI line in a browser.
 
-**They are not a product, and this page says so first** ([what it would take](saas.html)). None of them is in an app store, and the Android builds are
-signed with a debug key. The clients talk to a private home cluster, so a visitor cannot install one and use it.
-Sign-up is switched off in the settings the login service is built from, so only I can make an account;
-a test from outside is owed before anybody else is let in. V1.0's apps, their screenshots of 2026-10-09 and their bugs are kept on
-[History](history.html#v10-apps-what-loc8-warn-and-talk-did); this page is about V2.0.
+The first three are phone apps for Android and iOS, each with a server on the platform. Together they use every layer:
+sign-in, the way in, database, metrics, a signed image, a phone app.
 
-## What runs, what is built, what is designed (read 2026-12-28)
+**They are not a product.** None is in an app store, and the Android builds are signed with a debug key. Sign-up is switched
+off in the settings the login service is built from, so only the owner can make an account; a test of that from outside is owed before
+anybody else is let in. What it would take to offer one is on [SaaS](saas.html).
 
-| App | State | What that means, 2026-12-28 |
+## What runs, 2026-12-28
+
+| App | Since | What it does today | Owed |
+|---|---|---|---|
+| **Warn** | Server 2026-11-10, new phone app 2026-12-26 | Opens on a map, warns out loud with the phone locked, takes a report in two taps, and says when it does not warn | The same hazard heard again after driving far away and back; its "I have stopped" notice seen on a real phone |
+| **Loc8** | 2026-12-15, away from home since 2026-12-17 | Your own dot on a map, groups you join by a code and a yes, live places, trails, your own history, a chat, admins per group, a pause. It keeps positions while there is no network, and reminds you when it has stopped | A longer walk, one with the Android phone in a pocket, and the reminder seen on a real phone |
+| **Talk** | 2026-12-22 | Groups by invite, chat, events with a live map, planned ahead or with no end time, and your own route afterwards. More on [its own page](talk.html) | An event with more people; a planned event and a shared route tried on the phones |
+| **Pipe view** | 2026-12-01 | The CI line, read only: the train order, what runs, times and reasons for a failure | The owner's first use is recorded in words only |
+| **Warn's web page** | Decided 2026-12-06 | Not built, [below](#the-web-page-next-to-the-flutter-apps-decided-not-built) | All of it |
+
+**All three phone apps** have a dot that says whether they work, three GPS modes and a version number that goes up with every
+change a user would notice. In Loc8 a group sees each member's GPS mode since 2026-12-28, and can suggest another; only the
+person changes it. No app gets anything new before its open checks on real phones are done or dropped (the owner's rule, 2026-12-28).
+
+**What was seen working:**
+
+- **Warn, 2026-12-26:** a report made on one phone reached the other, locked, in 30 and 29 seconds, one time each way. On a drive
+  and through a night both phones got an answer every time they asked.
+- **Warn's server, 2026-11-25:** it answered every request while a machine lost its power.
+- **Loc8, 2026-12-15:** one of its two copies was stopped while messages were flowing, and none was lost.
+- **Loc8, 2026-12-25:** an iPhone, mostly locked in a pocket on mobile data, sent 26 positions in 24 minutes, about 12 of them
+  walking. None was missing.
+- **Pipe view, 2026-12-01:** the first timed *app in a day*, 6 h 24 min from start to live.
+
+**Where Loc8 starts.** V1.0's Loc8 opened on a map. V2.0's first build opened on a list of groups and showed nothing until one was
+shared. Since 2026-12-13 the map comes first again. Your own dot is drawn on the phone and goes nowhere. Positions are sent only
+when you turn sharing on for a group, and the map says who you share with.
+
+**A bug caught before the merge (2026-12-10).** A position stored before sharing was turned on hid the later ones from the check
+that says who arrived at a place. The test on a throwaway cluster found it, and that is why
+[it runs before a merge and not after](how-we-work.html#why-the-kind-gate-stays-before-the-merge).
+
+## What Loc8 and Warn store, and who can see it
+
+Read on 2026-12-28 from the servers' own code. Talk has [a page of its own](talk-privacy.html).
+
+**Neither is end-to-end encrypted.** Everything is encrypted on its way, but the server can read it, and so can the person who
+runs it. Today that is the owner, who is also the only user.
+
+| Loc8 stores | How long | Who sees it in the app |
 |---|---|---|
-| **Warn backend** | **live** at home | Since 2026-12-26 the phones reach it over HTTPS, at home and away, on the owner's own devices only, with a second step at sign-in. The old way in, plain HTTP on the home network, is closed since 2026-12-28; it answers the health checks alone. 2 to 4 replicas, on a three-instance database with a quorum rule for failover since 2026-12-03. Its latest signed build was pinned on 2026-12-28. It answered every request during the power-off drill of 2026-11-25. Its contract is fuzzed in CI |
-| **Warn phone app** (Flutter) | **new** 2026-12-26, for its owner only | Written anew. It opens on a map, warns out loud with the phone locked, takes a report in two taps, and says when it does not warn. Its tests run on every change. On the first day a report made on one phone reached the other, locked, in 30 and 29 seconds, one time each way. On a drive and through a night, both phones got an answer every time they asked. Owed: hearing the same hazard again after driving far away and back, and seeing it say that it has stopped on a real phone; what one night cost the battery is [below](#what-one-night-cost-the-battery). It is on the owner's two phones and in no app store |
-| **Pipe view** | **live** at home since 2026-12-01 | A read-only view of the CI line. It was the first timed *app in a day*: 6 h 24 min from start to live; the record is partial, because the owner's first use is recorded in words only. Updated through 2026-12-12: the train order on top, a section for what is not scheduled, a Now tab, cell times and failure reasons |
-| **Loc8 core** | **live** at home since 2026-12-15, for its owner only | Merged on 2026-12-10 (five slices in one bundle), with three more slices after it: members, leaving and deleting a group, joining by code with the group owner's approval, trails and your own history (positions are kept 7 days). Its own kind gate is green and holds its merges; it caught a real bug before main (below). At home it runs as two copies on two machines: one was stopped while messages were flowing, and none was lost. Its database is in the weekly restore test. Since 2026-12-18 a group's owner can make others admins. Since 2026-12-28 a group shows each member's GPS mode, and one can suggest another; only the person changes it. In one test it kept sending from a phone in a pocket, mostly locked, on mobile data: 26 positions in 24 minutes, about 12 of them walking, none missing. Owed: a longer walk, and the same with the Android phone |
-| **Loc8 phone app** | **in use**, by its owner only | On the owner's two phones, against the home site. There is no release path to anybody else. *Since 2026-12-13 (slice L1):* the app opens on a map, not on a list of groups. Your own dot comes from the phone's GPS while the app is open and is not sent unless you share with a group; groups start from a "Share with someone" sheet (make a group, or join with a code) |
-| **Talk** | **live** at home since 2026-12-22, for its owner only | Join a group by invite, chat, see the members. Since 2026-12-26 also events with a live map: a member starts one, and who joins is seen by the group on the map until it ends. An event has a page of its own, with the map, its chat and who is on the map. When it is over, the page shows your own route, with distance, moving time and average speed. That route is kept [only on your phone](talk-privacy.html#what-the-first-version-does-today-2026-12-28). Since 2026-12-27 that route can be [shared as a file](talk-privacy.html#what-the-first-version-does-today-2026-12-28) with other apps. Since 2026-12-28 an event can also be planned ahead, with an invitation as a line in the group's chat, or have no end time, and its chat closes 24 hours after the end. The owner has tried the events on two phones and they work, on a ride and on a walk; sharing a route and a planned event are not tried yet, and one with more people is owed. Events that repeat, results for the whole group, and friends are not built. Messages and positions are not end-to-end encrypted yet: that design, on the open MLS standard, is recommended and not built, and it comes before the first release to others. Its public page: [Talk](talk.html) |
-| **Warn web page** | **decided** 2026-12-06, **not built** | Below |
+| Your positions, with time and accuracy. No speed, no height. Only while you share with a group and are not paused | 7 days | The groups you share with: the newest one, and your trail of the last 24 hours at most, never from before you turned sharing on. You see your own 7 days |
+| Arrivals at a group's places, and departures | 7 days | The group |
+| Messages | Until you delete your account or the group is deleted. No limit yet | The group |
+| Your name, your groups, a group's places, your present GPS mode | Until you change or delete them | Your groups |
 
-**The bug the location gate caught (2026-12-10).** A position stored before sharing was turned on hid the later ones
-from the geofence check. The kind gate for the location app found it before the merge. A design that ran every kind
-gate after the merge would have let it onto main ([How we work, section 11](how-we-work.html#why-the-kind-gate-stays-before-the-merge)).
+**Deleting your account** in Loc8 deletes your messages, positions, arrivals and the groups you own, for everyone in them. An empty,
+blocked row stays so that nobody can use the account again. The sign-in itself is not deleted by the app yet; that is owed before anybody else gets an account.
 
-**Map first, then groups (slice L1, merged 2026-12-13).** V1.0's Loc8 opened on a map with your own dot and trail before
-you were in any group. V2.0's first build opened on the list of groups and showed nothing until a group's sharing was
-on. A written comparison of the two led to the change: two tabs, the map first. Your dot is drawn from the phone's own
-GPS while the app is open; it goes through no server, no queue and no log. While you share with a group, the same fixes are sent to
-that group, and the map says who you share with. Sharing starts only when you make or join a
-group and turn it on, and the map says who you share with. The phone runs one location stream at a time, so the dot
-and the group sharing cannot fight over the GPS. What this does not prove: anything about value or use by another
-person. Only the owner has used it.
+| Warn stores | How long | Who sees it in the app |
+|---|---|---|
+| A report: the kind of hazard, the place, the time, votes, and your sign-in name | On the map for 24 hours. **Known gap:** the row stays in the database after that, with no end date yet | Everyone signed in sees the hazard. **Known gap:** the reporter's name is not yet kept from other signed-in users |
+| The server's log: your sign-in name, when you make or delete a report and when you delete your account | 7 days | Nobody in the app. The person who runs the server can read it |
+| Where you are | Not stored and not logged | Nobody. The phone asks for warnings from a place rounded to about 1 km, and works out the distance itself |
+
+**Deleting your account** in Warn deletes the sign-in and takes your name off your reports. The reports stay, without a name.
+The log above still has it for up to 7 days, and the backups for longer.
+
+**Backups keep what is deleted for longer.** There are three copies, and the third lies outside the house.
+
+- **Loc8:** the first two copies keep it for about 7 more days, the second one since 2026-12-28.
+- **Warn and the sign-in service:** the first copy keeps 30 days. The second has no end date yet, so the third has none either.
+- **The third copy** lies at a cloud storage provider since 2026-11-17 and is refreshed every hour from the second. What the second copy deletes goes
+  from the third within minutes, and then lies in the provider's bin, which empties itself after about 30 days. **We do not encrypt the files before
+  they go there, so the provider could read them.** That is accepted for now, while the owner is the only user. No restore from this copy has been tried.
+
+So what you delete in Loc8 is out of the app at once or by the limits above, out of the first two copies about a week later, and out of the bin about
+30 days after that.
+
+## One admin page, and what it cannot see
+
+A person who calls for help should get an answer without anybody reading their messages. So there is one page for Loc8, Talk and Warn. It
+runs in the cluster since 2026-12-28 and **cannot be opened yet**; it is switched on step by step. It will be reachable from the
+owner's own devices only, never from the internet. Only the owner will have a role.
+
+| It will show | It will never show, to anybody |
+|---|---|
+| How each app runs: calls, errors, counts | Messages |
+| Accounts: the sign-in name, since when, connected or not. With a reason, also a person's groups | Positions, routes and places |
+| Groups: how many members and how many share. With a reason, also who they are | The names of groups, events and places |
+| Events in Talk: when they are, and how many said yes. With a reason, also who said yes or "Not today" | Who said "Coming" to an event |
+| Settings the server knows, such as a pause | Who reported a hazard |
+
+- **A reason first.** To look at a person, the admin will have to pick a reason. The look will go into a log before the answer comes. Nobody will be able to
+  change a line of it from the page, and lines will be kept for a year.
+- **It will also act:** delete an account or a group, end an event, take a hazard off the map. Before a change it will say what will happen, and want a new reason.
+- **The database will refuse the rest.** The page's answers will be read with a role that may open the listed columns and no others. The
+  rule will have no switch, not even for the owner.
+
+**This is a rule we keep, not yet a lock.** The page will have no way to a message, but whoever runs the server and its database still has one,
+until there is encryption. When it comes there will be no back door: no master key, no recovery key in our hands, no hidden member of a group.
+
+**Not there yet:** a place in each app where you can read who looked at you, and why. It comes before anybody else gets an account.
 
 ## A dot that says whether it works
 
@@ -79,28 +143,26 @@ Since 2026-12-26 each of the three phone apps has a small dot in its top line:
 | **Red**, with a bar | No connection, or the app does not do its job |
 
 Each colour has its own shape, so nobody has to see the colour. A tap says in one sentence what it means. Warn's dot is a grey ring
-when its warnings are turned off. The dot is as honest as the last answer, and no more: when the network goes
-without a word, it can stay green for about half a minute.
+when its warnings are turned off. When the network goes without a word, the dot can stay green for about half a minute.
 
 ## What one night cost the battery
 
 **Measured (2026-12-27).** One Android phone, still and not charging, with Loc8 and Warn both on. In about six and a half hours the
 battery went from 47 to 28 percent, about 3 percent an hour.
 
-**What we learnt.** The phone's own count over 23 hours says that the GPS was on nearly all the time, also when the phone lay still, and
-that it stood for about a third of the use. So the GPS is one third of the problem, not all of it. The other two thirds are not split up yet.
-The two apps also keep the processor awake and ask the network about once a minute.
+**What we learnt.** By the phone's own count the GPS was on nearly all the time, also when the phone lay still, and it stood for about
+a third of the use. The other two thirds are not split up yet. The two apps also keep the processor awake and ask the network about once a minute.
 
 **What we changed.** Three modes, chosen by the person, in all three phone apps since 2026-12-27:
 
 - **Precise:** the GPS never rests.
 - **Normal:** the GPS rests after 5 minutes without movement, and the phone's motion sensor wakes it.
-- **Saver:** it rests after 2 minutes. Warn then reads the GPS less often; Loc8 and Talk ask for rougher places, exact to about 100 m, so a place can be off.
-
-**What a rest costs.** In Warn, in Normal and in Saver, the first warning after a rest can come late: we expect about 5 to 15 seconds, and at worst about 55.
-On a fast road a warning can then be missed. That is an estimate, not measured. Precise has no such wake-up.
+- **Saver:** it rests after 2 minutes. Warn then reads the GPS less often; Loc8 and Talk ask for rougher places, exact to about 100 m.
 
 The GPS stays on as long as one app asks for it, so the hardest setting among the apps in use decides.
+
+**What a rest costs.** In Normal and Saver, Warn's first warning after a rest can come late: we expect about 5 to 15 seconds, and at worst
+about 55. On a fast road a warning can then be missed. That is an estimate, not measured. Precise has no such wake-up.
 
 **What this does not show.** It is one phone and one night. The iPhone is not measured. How much the modes save is a guess until
 the same night is measured again, and that number comes here, also if it is a poor one.
@@ -116,56 +178,45 @@ the same night is measured again, and that number comes here, also if it is a po
 | Worst | 45 m | 75 m |
 | Distance; the bike computer says 19.9 to 20.0 km | 19.5 km | 20.0 km |
 
-**What it shows.** Three devices agree within a few metres, and Normal is enough for a ride. The iPhone also gave a few places 300 to 500 m off, for about five
-seconds; four such places are left out of its numbers, and one of the Android phone's, and the app now leaves such jumps out of the route.
+**What it shows.** Three devices agree within a few metres, and Normal is enough for a ride. The iPhone also gave four places 300 to 500 m
+off, within about five seconds. They are left out of its numbers, as is one of the Android phone's, and the app now leaves such jumps out of the route.
 
-**What it does not show.** Which one is right: a bike computer has an error of its own under trees. It does not compare the phones or the modes either, because each
-phone ran another mode, and it was one ride. The battery was not measured.
+**What it does not show.** Which one is right: a bike computer has an error of its own under trees. It does not compare the phones or the
+modes, because each phone ran another mode, and it was one ride. The battery was not measured.
 
 ## The web page next to the Flutter apps (decided, not built)
 
-*Decided by the owner on 2026-12-06. Nothing is built. The design may start now; the code waits until Loc8's first slice
-has a written record of use. On 2026-12-13 that record does not exist: the owner has used Loc8 on a test cluster, but
-Loc8's design page still marks slice 0.*
+Decided on 2026-12-06: Warn gets a page in the browser, beside its phone app. Nothing is built, and it has no date. It comes after the work
+that is open on the phone apps.
 
-Warn is to get a web page in the browser, beside its Flutter apps:
-
-- **Built with React and TypeScript, compiled into Warn's own image.** Same origin as the API, so there is no
-  cross-origin setup and no new service to run.
+- **Part of Warn itself.** Written in React and TypeScript, and served from Warn's own image. No new service to run.
 - **The browser holds no token.** Sign-in happens on the server, and the browser keeps only a session cookie.
-- **An open "nearby" view for anyone.** Positions snapped on the server to a 100 m grid, with no reporter, no description
-  and no ids; the asked-for centre is snapped to a 1 km grid and never stored.
-- **A map** from open map data for the owner at first, then the platform's own map tiles.
-- **One dated exception** to the rule that every hop carrying user data is encrypted: the first slice may run on Warn's
-  plain-HTTP name at home, carrying only the snapped centre and the public reply. It was to end the day Warn moved to
-  HTTPS under [the public-entrance plan](platform.html#the-public-entrance-private-first-public-later). *Update 2026-12-26:* Warn has moved,
-  and the page is not built yet, so it should not need the exception.
-
-**What it does not prove yet.** Anything: it is a design. It is listed so that the order of work is visible.
+- **An open "nearby" view for anyone.** Hazards are snapped to a 100 m grid, with no reporter, no description and no ids. The place you ask
+  about is snapped to 1 km and never stored.
 
 ## How they sign in
 
-The mobile apps work the same way, and none has a password field. The planned web page differs on purpose: the server signs in, and the browser keeps only a session cookie (above).
+No app has a password field. The three phone apps work the same way:
 
-- **Hosted login.** The app opens the identity provider's own page in the system browser
-  and receives a code back (OAuth 2.0 authorisation code with PKCE). **The app never sees
-  your password.** "Create account" is the same call with a registration hint.
-- **Tokens (V1.0's settings, 2026-10-09; the new realm's token lifespans are not recorded yet).** Held in the platform keychain (iOS Keychain, Android Keystore-backed
-  storage). The access token lasts an hour. The offline refresh token lasts 30 days from
-  last use, so a phone that is opened at least once a month stays signed in.
-- **One refresh at a time.** A burst of failing requests triggers a single refresh, and a
-  request that got a 401 is replayed once if that refresh succeeds. Refresh tokens rotate,
-  and a double refresh could invalidate the session.
-- **Only a rejected refresh token signs you out.** This is the part that was wrong on V1.0; how it was found and fixed
-  is [lesson 12](lessons.html#12-the-bug-that-signed-people-out-and-the-wrong-diagnosis-that-explained-it).
+- **Hosted login.** The app opens the login service's own page in the system browser and gets a code back (OAuth 2.0
+  authorisation code with PKCE). **The app never sees your password.** A second step is asked for since the apps can be used away from home.
+- **Tokens stay in the phone's own safe** (iOS Keychain, Android Keystore). How long they last is not written down for V2.0 yet.
+- **One refresh at a time.** Many failing requests start a single refresh, and each is tried once more when it succeeds.
+- **Only a rejected refresh token signs you out.** V1.0 had this wrong; how it was found is
+  [lesson 12](lessons.html#12-the-bug-that-signed-people-out-and-the-wrong-diagnosis-that-explained-it).
+
+## Known gaps
+
+- **No end-to-end encryption** in any of the three. Planned for Talk first.
+- **Warn's votes** are not tied to an account, so a count cannot be trusted yet.
+- **Loc8's alerts** for arrivals reach an iPhone only while the app is open.
+- **Warn's reporter name** is not yet kept from other signed-in users, and it stands in the server's log for 7 days. It must be gone from other people's phones
+  and from the log before anybody else gets an account.
+- **Deleted data in backups** has no end date for Warn and the sign-in service.
+- **The backup copy outside the house** is not encrypted by us, which is accepted for now, and nobody has restored from it.
+- **Nobody but the owner has used any of them,** so nothing here says that they are useful to somebody else.
 
 ## Where this fits
 
-How these apps sit beside the other workloads (the embedded image, the mower and rover work, printing and the killer app that does not exist yet) is on [Applications of the platform](applications.html).
-
-The apps are the workload, and [the platform](platform.md) is the point. They are why the
-database failover mattered, why [the incident](incident.md) had somewhere to land, and why
-a synthetic traffic generator (V1.0; [History](history.html#v10-on-the-home-page-what-it-ran-measured-and-corrected) describes it)
-had real endpoints to hit. That
-generator is gone, and no standing load runs on the new cluster (read 2026-12-13). Warn, Loc8, Talk and the pipe view live
-in the new private repository; V1.0's Talk code stays in the old one.
+The apps sit beside the robots, the embedded image and the printed parts on [Applications of the platform](applications.html). They run on
+[the platform](platform.html), and they are why its failovers and restores matter: something real depends on them.

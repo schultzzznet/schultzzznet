@@ -1,15 +1,16 @@
 ---
 title: "Academy: Flux and GitOps"
-tldr_what: "Module 3 of the Academy: how a merged commit becomes the state of the cluster. A workflow packs the configuration into an OCI artifact and Flux in the cluster pulls it and applies about two dozen Kustomizations in order."
+tldr_what: "Module 3 of the Academy: how a merged commit becomes the state of the cluster. A workflow packs the configuration into an OCI artifact and Flux in the cluster pulls it and applies it, one Kustomization per concern, in order."
 tldr_why: "Seen working, not just configured: a hand patch put back by Flux within minutes, and a DNS change live 34 seconds after its merge. It also lists every path Flux does not own, from the hosts to five objects made by hand."
 tldr_use: "A working GitOps layout to compare with yours, a list of push paths that quietly survive a GitOps move, and a laptop exercise for the same loop."
-reread: 2026-11-20
-body_read: 2026-11-20
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**What it is:** how a merged commit becomes the state of the cluster. A workflow packs the site's configuration from the commit into an OCI artifact; Flux in the cluster polls for it and applies about two dozen Kustomizations in a declared order, with pruning on and health checks."
+  - "**What it is:** how a merged commit becomes the state of the cluster. A workflow packs the site's configuration from the commit into a signed OCI artifact; Flux in the cluster polls for it, checks the signature and applies its Kustomizations in a declared order, with pruning on and health checks."
   - "**Seen working (dated):** a hand patch to a tenant quota was put back by Flux within minutes (2026-11-10, seen by accident, not a planned test); a cluster DNS change was applied 34 seconds after its merge, and the K3s DNS add-on, a second writer, was removed and stayed gone across four server restarts (2026-11-20)."
-  - "**What Flux does not own:** the hosts, Flux itself, the four operators the bootstrap script installs with Helm, and five objects made by hand. Each is a push path, listed below."
-  - "**Open (2026-11-20):** the artifact is not signed and is read through a moving tag (signed since 2026-12-08, checked by Flux since 2026-12-13); the drift guard is built but nothing runs it daily (daily since 2026-12-12); rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
+  - "**What Flux does not own:** the hosts, Flux itself, and five objects made by hand at the start. Each is a push path, listed below. The four operators came under Flux on 2026-11-30 and 2026-12-01."
+  - "**Closed since November:** the artifact is signed (2026-12-08) and checked by Flux (2026-12-13); the drift guard runs every day (2026-12-12)."
+  - "**Open (2026-12-28):** an older signed artifact can still be served; rollback by revert has not been rehearsed on the live site; there is no staging site, only the kind gate."
 ---
 
 # Academy 3: Flux and GitOps
@@ -32,10 +33,8 @@ GitOps answers this with one rule: **git is the only way a change reaches the cl
 what git declares, applies it, removes what left git, and puts back what someone changed by hand. Two things follow from that:
 
 - **The pipeline holds no cluster credential.** CI ends at an artifact in a registry, and nothing outside the cluster can call
-  into it. That does not make a stolen CI token harmless: the publish job's token can write the package, and because the
-  artifact is unsigned and read through a moving tag, whoever can push it decides what the cluster applies (see "Not proven,
-  or open" below). *Update 2026-12-14:* no longer true for the package alone: it is signed since 2026-12-08 and Flux
-  checks the signature since 2026-12-13, so writing the package without the CI key is not enough.
+  into it. A stolen CI token that can write the package is not enough either: the artifact is signed since 2026-12-08, and Flux checks
+  the signature since 2026-12-13. Until then, whoever could push the package decided what the cluster applied.
 - **The cluster can be rebuilt from git**, as far as git reaches. The parts git does not reach are the honest limit of the
   rule, and this module lists them.
 
@@ -44,8 +43,8 @@ the integrity of the source become the security boundary. Both are discussed bel
 
 ## How it works
 
-There are three moving parts: a publish step in CI, Flux's **source-controller**, and Flux's **kustomize-controller**. Since
-2026-11-30 a fourth, the **helm-controller**, holds the four charts (below). Nothing else of Flux is installed here: no
+There are four moving parts: a publish step in CI, Flux's **source-controller** and **kustomize-controller**, and since
+2026-11-30 its **helm-controller**, which holds the four operator charts. Nothing else of Flux is installed here: no
 notification controller, no image automation.
 
 ```mermaid
@@ -60,11 +59,11 @@ sequenceDiagram
   A->>M: pull request, required checks, squash merge
   M->>P: push to main that touches what the site reads
   P->>P: pack the commit, render every folder, refuse plaintext secrets
-  P->>R: push artifact tagged with the commit, then move the site tag
+  P->>R: push artifact tagged with the commit, sign it, then move the site tag
   loop every 2 minutes
     S->>R: resolve the site tag to a digest
   end
-  S->>S: new digest, so download, verify checksum, store
+  S->>S: new digest, so check signature, download, verify checksum, store
   S-->>K: new artifact revision
   K->>K: build each path, decrypt secrets, substitute site values
   K->>C: server-side apply as field manager kustomize-controller
@@ -76,12 +75,12 @@ commit with `git archive`, never from a working copy, so only committed content 
 checks that a reconciler reading git directly could not do in advance: every folder the site points at must render with
 `kubectl kustomize`, and no file in the site's secrets folder may hold a plaintext value. A tree that fails either is never
 published. It then runs `flux push artifact`, which packs the tree as an OCI artifact tagged with the commit and records the
-revision as `main@sha1:<commit>`, and moves a tag named after the site to that new artifact. The workflow runs only on main,
-on a hosted runner, and holds one credential: its own short-lived token, scoped to write packages. Its first five runs took 20 to
+revision as `main@sha1:<commit>`, signs it, and moves a tag named after the site to that new artifact. The workflow runs only on main,
+on a hosted runner. Its first five runs took 20 to
 28 seconds each (2026-11-10/11).
 
 **2. Source.** One `OCIRepository` object in the cluster names the artifact and the site tag. Every two minutes the
-source-controller asks the registry which digest the tag points at. If the digest is new, it downloads the artifact, checks it
+source-controller asks the registry which digest the tag points at. If the digest is new, it checks the artifact's signature against our public key, downloads it, checks it
 against its digest, stores it inside the cluster, and records the new revision in its status. A registry address plus a digest
 names exactly one set of bytes, so the cluster always knows which commit it is running.
 
@@ -119,31 +118,30 @@ last state it had, took about 80 seconds to notice the cut, and told nobody, bec
 ### Why an OCI artifact and not git
 
 Flux can read a git repository directly. This site reads an artifact instead. The reasons, as written in the decision record
-for the site's delivery (still proposed, so not yet accepted by the owner):
+for the site's delivery (accepted by the owner on 2026-12-07):
 
-- **No git credential in the cluster.** The cluster holds only a read-only package token: a classic token whose one scope is
-  reading packages, so it can read every package of the account, not just this one. A git source would need a deploy key that
-  can read the whole private repository.
+- **No git credential in the cluster.** The cluster holds only a read-only package token. It is wider than this one package, a
+  known gap. A git source would need a deploy key that can read the whole private repository.
 - **The cluster never reads a moving branch.** It reads a published artifact, built from one commit, that has already rendered and
   passed the plaintext-secret check.
 - **Only what the site needs.** The artifact holds the platform folder, the site folders and each app's deploy folders, not the
   whole repository with its scripts and history.
 - **One shape for test and live.** The kind gate in CI publishes the same kind of artifact to a throwaway registry, so it
-  rehearses the same two controllers, the same artifact path and pruning. It does not rehearse the live order: the kind site
+  rehearses the same artifact path and pruning. It does not rehearse the live order: the kind site
   is still one Kustomization with no `dependsOn`.
 
-The cost is a second hop that can fail (the registry), and the weakness named in the next section: the tag is moved, and nothing
-signs or verifies the artifact.
+The cost is a second hop that can fail (the registry), and one weakness: the tag still moves, so an older signed
+artifact could be served again (open).
 
 ## Our shape
 
 - **The cluster:** three servers with embedded etcd and three laptop agents, running K3s ([Platform](platform.html)).
-- **Flux:** the source-controller and the kustomize-controller, one replica each, installed by a bootstrap script from the owner's
+- **Flux:** the source-, kustomize- and helm-controller, one replica each, installed by a bootstrap script from the owner's
   workstation. Flux does not manage itself.
 - **One source:** an `OCIRepository` polling the site tag every two minutes, with a read-only package token.
 - **The root Kustomization, `site`:** applied by hand once at bootstrap. It points at the site's `site` folder, which is a list
-  of files, one Kustomization per concern. On 2026-11-20 git declares 22 of them below `site`; the live count is on the
-  [status page](status.html). Every one has `prune: true`. Leaf entries re-apply every five minutes and retry after one.
+  of files, one Kustomization per concern. The live count, {{ site.data.stats.reconciler.kustomizations }} on {{ site.data.stats.generated_at | slice: 0, 10 }},
+  is on the [status page](status.html). Every one has `prune: true`. Leaf entries re-apply every five minutes and retry after one.
 - **Secrets:** encrypted in git with SOPS and age, decrypted by kustomize-controller with a key held in a Secret that the
   bootstrap creates. There is one secrets Kustomization per namespace, with `wait: false`. That split came from a real deadlock on
   the first bring-up (2026-11-10): one shared secrets unit waited for a namespace whose pods waited for the secrets.
@@ -151,6 +149,8 @@ signs or verifies the artifact.
   in git. They live in a ConfigMap made at bootstrap and reach manifests through `postBuild` substitution.
 
 ### The order
+
+*The picture is the site of 2026-11-20. The other apps have joined since, in the same pattern.*
 
 The site folder lists every entry, but that list sets no order. Each entry names what it needs in `dependsOn`, and Flux starts it
 only when those are Ready. An arrow below reads "is needed by".
@@ -174,7 +174,7 @@ Three entries show the pattern well:
   `deletionPolicy: Orphan`, and its objects refuse pruning, so deleting the Kustomization by mistake leaves DNS running.
 - **`operators`** applies almost nothing. It exists for its `healthChecks`: it is Ready when the admission engine, the certificate
   manager, the Postgres operator and the ingress controller are all available. Everything below waits for it. The operators
-  themselves are installed outside Flux, by one of the push paths below.
+  themselves are Helm charts that Flux's helm-controller holds since 2026-11-30; before that they were installed by hand.
 - **`platform-core`** applies a small set of objects into a canary namespace, with pruning on. It is the reconciler's own smoke
   test on the live site: if this one is Ready, Flux can apply and prune.
 
@@ -185,14 +185,14 @@ only what depends on it.
 ### What Flux does not own: the push paths
 
 Anything that reaches the cluster by any route other than Flux pulling the artifact is a push path. Each is a place where git is
-not the only way in. The list, read from the bootstrap runbook and the delivery decision record on 2026-11-20:
+not the only way in. The list, read on 2026-11-20 and brought up to date on 2026-12-28:
 
 | Push path | What it writes | How often | Status |
 |---|---|---|---|
 | The host layer (playbooks run from the workstation) | The machines, K3s and its config, and K3s's own manifests folder | Every host change | **open:** a pull timer on each host is decided, not built |
-| The bootstrap script | Flux itself (until 2026-11-30 also four Helm releases: admission engine, certificate manager, Postgres operator, ingress controller; Flux's helm-controller holds them since 2026-11-30 and 2026-12-01); and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every Flux upgrade | **built** for the charts: a chart bump merged in git is applied by Flux (all 4 Ready, read 2026-12-04); **open** for Flux's own version |
-| Hand-made objects at bootstrap | The age key Secret, the registry pull Secret, the site-values ConfigMap, the load-balancer range, and the `site` source and root Kustomization | Bring-up; a change to them in git does nothing until re-applied | **built**; recorded in a decision record that is still proposed, not accepted; nothing compares them with git |
-| K3s's manifests folder | The load balancer's cloud provider, also applied by Flux; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **open** on 2026-11-20: two writers. *Update 2026-12-14:* Flux is the one writer of the cloud provider; the host layer writes only the address range (held over a K3s restart) |
+| The bootstrap script | Flux itself; and, before Flux exists, the cluster DNS folder (applied server-side under Flux's own field manager name, so Flux takes it over cleanly) and the ingress namespace | Bring-up, and every Flux upgrade | **built**; Flux's own version is pinned nowhere in git (**open**) |
+| Hand-made objects at bootstrap | The age key Secret, the registry pull Secret, the site-values ConfigMap, the load-balancer range, and the `site` source and root Kustomization | Bring-up; a change to them in git does nothing until re-applied | **built**, and accepted as the smallest possible start |
+| K3s's manifests folder | The load balancer's address range; also the bundled metrics server and local storage provisioner, kept on purpose | Every K3s server start | **built**. Until 2026-12-14 it also wrote the load balancer's cloud provider, which Flux writes too |
 | Drills by hand | Scratch databases and temporary network policies during a restore drill | Per drill, deleted after | **built**, by procedure |
 
 The publish workflow is not on this list: it pushes to the registry, never to the cluster.
@@ -212,10 +212,10 @@ every writer, but it does not stop it. The cases met here:
   server-side apply; remove K3s's ownership label from the Service, because K3s deletes an add-on's objects by that label; disable
   the add-on in K3s's config and restart the servers one at a time, the one holding K3s's own lease last; restart once more to see it
   stay gone. It stayed gone across four server restarts. It has not yet been through a K3s upgrade.
-- **The load balancer's cloud provider (open on 2026-11-20; closed 2026-12-14).** The host layer drops it into K3s's manifests folder, because the cluster needs it
-  before Flux exists. Flux then applies a hardened copy. On 2026-11-11 the live Deployment had two field managers, `k3s` and
+- **The load balancer's cloud provider (closed 2026-12-14).** The host layer dropped it into K3s's manifests folder, because the cluster needed it
+  before Flux existed. Flux then applied a hardened copy. On 2026-11-11 the live Deployment had two field managers, `k3s` and
   `kustomize-controller`. On the first bring-up the two copies carried conflicting rollout strategies; the fix made both valid,
-  rather than removing a writer. One owner is still to be chosen. *Update 2026-12-14:* chosen and applied. Flux alone
+  rather than removing a writer. Since 2026-12-14 there is one: Flux alone
   writes the cloud provider; the host layer's file holds only the address range. It was rehearsed on K3s in a throwaway
   cluster first and held over a K3s server restart on the home site.
 - **An autoscaler and `replicas` (built).** If git sets `replicas` and an autoscaler owns the count, every re-apply resets the
@@ -226,16 +226,17 @@ every writer, but it does not stop it. The cases met here:
 
 ### The drift guard
 
-Flux puts back what git declares. It cannot see an object git never mentions, and it does not see the operators or itself. The
-drift guard is a separate, read-only script that compares the live cluster with git. It reports six kinds of finding:
+Flux puts back what git declares. It cannot see an object git never mentions, and it does not see itself. The
+drift guard is a separate, read-only script that compares the live cluster with git. It runs every day since 2026-12-12, and a finding raises
+an alert:
 
 | Finding | Meaning |
 |---|---|
 | `live-only` | A live object with no owner that no path in git names: made by hand, or left behind |
 | `flux-orphan` | Flux made it, git no longer names it: pruning is off or failed |
-| `helm-drift` | A Helm release runs another chart version than the pin in git |
+| `helm-drift`, `helm-state` | A Helm release runs another chart version than the pin in git, or is failed or suspended by hand |
 | `unrendered` | A path a Kustomization names does not render offline: a hole in the guard |
-| `unreadable` | A kind the guard's identity could not list: also a hole in the guard |
+| `unreadable`, `unlisted-kind`, `unchecked-kind` | A kind the guard's identity could not list, or that nobody has reviewed yet: also a hole in the guard |
 | `stale-allow` | An allowlist entry past its end date, or one that matches nothing |
 
 Two design choices keep it honest. It never prints "no drift" after a partial read: exit 0 means no finding, 1 means findings, 2
@@ -289,8 +290,11 @@ Kustomization stays not Ready and retries every minute. On V1.0 a bad manifest h
 reverted. Two limits: a revert does not undo a database migration that already ran, and the emergency path (pointing the source
 at the previous commit's artifact by hand) is itself a change outside git and has not been rehearsed.
 
-**Upgrade Flux and the operators.** Today both are a script change and a re-run from the workstation. The Flux version in the
-cluster is whatever the command line there is; the drift guard prints it, nothing pins it.
+**Upgrade an operator.** Change the chart's version in git and merge; Flux applies it. Until 2026-11-30 this was a script run by hand, and a
+version merged in git never reached the cluster by itself.
+
+**Upgrade Flux.** Still a re-run of the script from the workstation. The version in the cluster is whatever the command line there is;
+the drift guard prints it, nothing pins it.
 
 **Limits to keep in mind.** A merged change is live within minutes, with the reconciler's rights, and there is no staging site.
 The kind gate in CI rehearses Flux on the kind site's folders, not the live site's. For the live site's folders the checks before
@@ -318,32 +322,31 @@ the cluster sees them are static: the repository's own checks pass, every folder
   `FluxKustomizationNotReady` in Alertmanager.
 - **2026-11-20, live:** the K3s DNS add-on was removed as a second writer and stayed gone across four server restarts; one step was
   applied 34 seconds after its merge.
+- **2026-12-13, live:** Flux checked the artifact's signature before applying it. The day before, on kind, it refused an unsigned and a
+  wrongly signed artifact and kept the last good one.
+- **2026-12-13, 14 and 15, live:** the daily guards, the drift guard among them, were all green. On 2026-12-14 a run was skipped on purpose
+  and its alarm fired on time.
 
 **Failures, kept on the record:**
 
 - **2026-11-06, on kind:** with its registry cut off, Flux kept enforcing the last state and nobody was told. The alerts above
   exist because of that run.
-- **2026-11-20:** one change-over step was merged in the same command that read the previous step's baseline, so two failed
-  lookups were seen only after the next step was already live. Flux applied it 34 seconds later. The rule since: read the referee,
-  then merge.
+- **2026-11-20:** a change-over step was merged before the previous step's result had been read
+  ([the story](lessons.html#16-read-the-referee-before-you-merge-the-next-step)).
 
 **Not proven, or open:**
 
-- **The artifact is not signed and is read through a moving tag.** Whoever can move that tag decides what the cluster applies, and
-  Flux verifies nothing. The preferred fix is to sign the artifact in CI and have Flux verify it (**open** on 2026-11-20).
-  *Update 2026-12-14:* done. Signed by digest in CI since 2026-12-08; Flux on the home site verifies it since 2026-12-13.
-  The tag still moves, so a signed older artifact could still be served; that is open.
+- **The tag still moves.** An older artifact is signed too, so it could be served again and Flux would apply it (**open**). That the
+  live site refuses an unsigned artifact is shown on kind only.
 - **Merge protection is thin.** A pull request and the required checks are needed, but 0 approvals are required, and every merge
   is under one human login (**open**). A bad merge is live within minutes with the reconciler's rights.
 - **Each Flux controller is one replica.** While its node is down, no change, restore or containment goes through git; running
   apps keep running. The single-point register lists it, with the choice between a second replica and accepting one still open
   (**open**).
-- **Flux, the operators and the bootstrap objects are outside Flux** (the push paths above). "What would git alone bring back?"
+- **Flux itself and the bootstrap objects are outside Flux** (the push paths above). "What would git alone bring back?"
   fails for them (**open**).
-- **The drift guard runs by hand.** A daily run needs an identity that can list every kind but not read Secrets, and a place to run
-  it; both are a decision not yet made (**planned**). Its alert has not reached a person.
 - **No prune test on the live site is on record**, and no gate removes a tenant to prove its namespace survives (**open**).
-- **Rollback by revert has not been rehearsed on the live site** (**open**).
+- **Rollback by revert has not been rehearsed on the live site** (**open**). Going back by tag was shown on kind on 2026-12-12.
 - **One alert covers both a suspended and a broken entry**; its labels say which, but no test has yet had a suspended entry that
   was Ready before. No Flux alert has been seen to fire on the live site: it was pending, not firing, in the power-off drills of
   2026-11-19 (**open**).
@@ -355,7 +358,7 @@ About 20 minutes on a laptop with Docker, [kind](https://kind.sigs.k8s.io/), kub
 [flux command line](https://fluxcd.io/flux/installation/). You build the same loop as above: an artifact in a registry, a source,
 a Kustomization with pruning, and then you break it.
 
-**1. A cluster, a registry beside it, and the two controllers.**
+**1. A cluster, a registry beside it, and two of the three controllers.**
 
 ```sh
 kind create cluster --name gitops-lab
@@ -445,7 +448,7 @@ Question to take away: in step 4, what would a second controller writing the sam
   [Kustomization](https://fluxcd.io/flux/components/kustomize/kustomizations/) references, including `dependsOn`, health checks,
   pruning and decryption.
 - Flux's guide to [OCI artifacts](https://fluxcd.io/flux/cheatsheets/oci-artifacts/), including how to sign and verify them with
-  cosign, which is the open item above.
+  cosign, as this module does.
 - Flux's guide to [SOPS](https://fluxcd.io/flux/guides/mozilla-sops/) and the [SOPS project](https://getsops.io/).
 - Kubernetes [server-side apply](https://kubernetes.io/docs/reference/using-api/server-side-apply/): field managers and conflicts.
 - [OpenGitOps principles](https://opengitops.dev/).

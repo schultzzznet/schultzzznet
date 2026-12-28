@@ -48,7 +48,7 @@ drills:
     dates: "2026-11-10 to 2026-12-16"
     run: 4
     passed: 4
-    what: "A database restored from its backup store alone into a scratch cluster. Megabytes, not a full-size restore. Since 2026-12-09 a weekly job does it by itself: the first two weeks passed for two databases, and are one record here. The location app's database passed its first run on 2026-12-16. The chat app's database is not in the weekly job yet; its first backup was restored once by hand, on 2026-12-22. Not counted here, because it ran off the cluster: a restore by hand on 2026-11-24 from the same store and its copy passed in part. The newest backup restored in full; an older one stopped early at a log file the store listed but could not serve, since put back."
+    what: "A database restored from its backup store alone into a scratch cluster. Megabytes, not a full-size restore. Since 2026-12-09 a weekly job does it by itself: the first two weeks passed for two databases, and are one record here. The location app's database passed its first run on 2026-12-16. The chat app's joined on 2026-12-28 and passed its first run, started by hand; its first backup was restored once by hand, on 2026-12-22. Not counted here, because it ran off the cluster: a restore by hand on 2026-11-24 from the same store and its copy passed in part. The newest backup restored in full; an older one stopped early at a log file the store listed but could not serve, since put back."
   - kind: "Power-off rehearsals"
     short: "rehearsals"
     where: "simulated"
