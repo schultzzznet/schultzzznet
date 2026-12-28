@@ -1,14 +1,15 @@
 ---
 title: Product practice
-tldr_what: "How the platform decides what is worth building before it builds it: every app feature gets a four-risk box (value, usability, feasibility, viability) and is built in thin slices, the first of which runs end to end on a real phone. The product layer of the product production platform."
-tldr_why: "Most homelab platforms stop at delivery, which is the easy half. Here a check fails the build if a design page has an empty risk cell, and from the second slice on, the value and usability cells must say what a real person's use showed. The first design is at slice 0, and the page says so."
-tldr_use: "A lightweight way to put product discovery into a repository: a four-row table you can copy into any design doc, a slice rule that tests the riskiest part first, and a check that stops the table being filled in once and forgotten."
-reread: 2026-11-27
+tldr_what: "How we decide what is worth building before we build it. Every app feature answers four risks (value, usability, feasibility, viability) and is built in thin slices, tried on a real phone."
+tldr_why: "Shipping safely is the easier half. Here a check fails the build when a design page leaves a risk empty. The page also shows what the method missed: the apps are in daily use, and their design pages still say not tested."
+tldr_use: "A light way to put product discovery into a repository: a four-row table to copy into any design page, a slice rule that takes the riskiest part first, and a check that keeps the table filled in."
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**What it is:** two rules adopted on 2026-11-17. Every app design page carries a four-risk box (value, usability, feasibility, viability: who judges, the cheapest test, the result). Every feature is built in thin slices, and the first one runs end to end on a real device before anything is built behind it."
-  - "**What enforces it (built):** a check that fails a design page with an empty or placeholder risk cell, and from slice 2 on refuses \"not tested\" for value and usability. It checks the form, not that a result is true. The rule that a record of each slice's use comes before the next slice merges has no check yet (open)."
-  - "**Where it stands, 2026-11-26:** one design page uses it, live updates for the location app. It is at slice 0: nobody has used a live update yet. Feasibility passed on the server side in throwaway clusters (two runs on a home CI machine failed); the phone side, value and usability are not tested."
-  - "**What it is not:** proof of product success. There are no users and no market; the reference apps test the method, not demand. A proposal to make this the front end of a gated software factory is written and not accepted."
+  - "**Product work comes first now.** On 2026-12-23 the owner judged that there was too much platform and too little product."
+  - "**Two rules since 2026-11-17:** every app design answers four risks, and every feature is built in thin slices, the first one end to end on a real device."
+  - "**Where it stands, 2026-12-28:** Loc8 and Talk are in daily use and Warn is being tried, by one person, the owner. Use has already changed them. Whether anyone else wants them is not tested."
+  - "**What a script checks:** that no risk is left empty, not that a result is true. That a slice is tried before the next one starts is a rule without a check."
 ---
 
 # Product practice: deciding what is worth building
@@ -17,52 +18,34 @@ summary:
 
 {% include in-short.html %}
 
-A platform that ships anything reliably is only half of a product production platform. The other half is deciding what to ship,
-and finding out early when the answer is wrong. This page describes that half as it is practised here. It is the youngest
-part of the platform, and every statement carries one of the site's four words: **proven**, **built**, **planned** or **open**.
+Delivery answers "can we ship it safely?". It does not answer "should we?". A platform judged on deploys and uptime alone can get
+very good at shipping things nobody uses. So the rules here start before any code, on the design page.
 
-## Why a platform needs a product layer
-
-Delivery answers "can we ship it safely?". It does not answer "should we?". A platform judged only on deploys, drills and
-uptime can get very good at shipping things nobody uses. Platform engineering guidance warns against exactly this
-("build it and they will come") and judges a platform by whether the work on it succeeds. So the platform's rules reach one
-step further back than the pull request: into the design page, before any code exists.
+That was easier to write than to do. On 2026-12-23 the owner judged that there was too much platform and too little product.
+Product work comes first now. The aim is a killer app: one app worth running as a product for years. It is not found yet.
 
 ## Dual track: discovery and delivery
 
-**Discovery just became cheap. Delivery still has to be solid.** Cagan's case for discovery rests on prototypes being
-cheap, and in September 2025 he wrote that AI tools have brought the cost of live-data prototypes "way down", "truly game
-changing for serious product creators", while such prototypes are "not for building actual products"
-([The purpose of prototypes](https://www.svpg.com/the-purpose-of-prototypes/)). A platform where a proven slice becomes a
-real product, signed, traced, backed up and drilled, is the other half, and together they make proper discovery and
-delivery affordable for one person or a small team.
+**Discovery just became cheap. Delivery still has to be solid.** In September 2025 Marty Cagan wrote that AI tools have brought
+the cost of live-data prototypes, a thin working slice in front of real users, "way down", and that such prototypes are "not for
+building actual products" ([The purpose of prototypes](https://www.svpg.com/the-purpose-of-prototypes/)). The platform is the
+other half: a slice that earns its place is built properly, signed, traced, backed up and drilled. Here it is one person with AI agents; how much they add is not measured
+([The loop](sdlc.html#the-surgical-team-with-agents)).
 
-**The surgical team, again.** In *The Mythical Man-Month* (1975), Fred Brooks described the surgical team, after Harlan
-Mills: one chief programmer does the core work, with a small crew in support. AI agents now fill much of that crew, so a
-product team can shrink toward that size and spend more of its time on the problem to solve, and less on how to solve it,
-which the AI does more of, through the same checks as anyone. Here it is one person with AI agents. Whether it holds for a
-small team, and how much it adds, is not measured.
+Two tracks, not two teams ([Dual-Track Agile](https://www.svpg.com/dual-track-agile/)):
 
-The whole lifecycle as one loop, with every role of the surgical team and who fills it here: [The loop](sdlc.html).
-
-Two tracks, not two teams ([Dual-Track Agile](https://www.svpg.com/dual-track-agile/)): discovery quickly finds what is
-worth building, and delivery builds it so it can be released and kept. What is practised and what is only the aim, read
-2026-11-27:
-
-| Idea | After | Here | Status |
+| Idea | After | Here | Status, 2026-12-28 |
 | --- | --- | --- | --- |
 | Four big risks answered before building | Cagan | the four-risk box on every design page, checked by a script | practised since 2026-11-17 |
-| Thin slices: earliest testable, usable, lovable | Kniberg; Kniberg and Cockburn | slice labels, the riskiest part first, on a real phone | practised; one design, at slice 0 |
-| Feasibility prototype | Cagan | a throwaway trial app proved the live-update path on throwaway clusters | practised (2026-11-17 and 19) |
-| User and live-data prototypes | Cagan | a thin slice in front of outside users, with usage and variant events measured | aim; the usage and variant events are not built, and no outside user has seen a slice |
+| Thin slices: earliest testable, usable, lovable | Kniberg; Kniberg and Cockburn | the riskiest part first, on a real phone | practised, on three phone apps |
+| Feasibility prototype | Cagan | a throwaway trial app proved live updates on throwaway clusters | practised (2026-11-17 and 19) |
+| User and live-data prototypes | Cagan | a thin slice in front of outside users, with their use measured | aim; no outside user has seen a slice |
 | Outcomes over output | Cagan, *Empowered* | every app names, before building, the measure that will say it worked | aim; a rule since 2026-11-27, nothing built |
-| Build to learn, then build to earn | Cagan | a training system now, the killer app later | the stance of the whole platform |
-| AI as a colleague, not a tool | Kniberg, *Generative AI in a Nutshell* | a frontier model writes, the checks referee, every change through the same gates | practised; its effect on output not measured |
+| AI as a colleague, not a tool | Kniberg, *Generative AI in a Nutshell* | a frontier model writes, the checks referee | practised; its effect on output not measured |
 
 ## The four-risk box
 
-Every app design page carries, near the top, one line that says which slice a person has last used, and a table with one row
-per risk. The four risks are Marty Cagan's:
+Every app design page carries a table with one row per risk. The four risks are Marty Cagan's:
 
 | Risk | The question |
 | --- | --- |
@@ -71,8 +54,7 @@ per risk. The four risks are Marty Cagan's:
 | **Feasibility** | Can it be built on this platform, with what we have? |
 | **Viability** | Does it work for the rest of the business: cost, the launch gates, the law? |
 
-Each row names **who judges** the risk, **the cheapest test** that would show the answer, and **the result**. The template
-you can copy:
+Each row names who judges the risk, the cheapest test that would show the answer, and the result. The template to copy:
 
 ```text
 **Slice:** 0 (nothing has been used yet)
@@ -87,71 +69,70 @@ you can copy:
 | **Viability** | ... | ... | ... |
 ```
 
-The point of "who judges" is that each risk has an owner who is not the code. The point of "cheapest test" is that a risk is
-tested with the least work that could answer it, which is rarely the full feature.
+Each risk is judged by a person or a referee, never by the code itself. The cheapest test is the least work that could give the
+answer, which is rarely the full feature.
 
 ## Slices: the riskiest part first, on a real device
 
-A feature is built in thin vertical slices, each running end to end, after Henrik Kniberg's account of the minimum viable
-product and the "elephant carpaccio" exercise. Three rules:
+A feature is built in thin slices, each running end to end, after Henrik Kniberg's account of the minimum viable product and
+the "elephant carpaccio" exercise.
 
 1. **The first slice runs end to end on a real device** and tests the risk the feature exists to take, before anything is
-   built behind it. For live updates in the location app that means one event published by one server and received on a real
-   phone attached to another, before the outbox, failover and geofence work.
-2. **Each slice is labelled testable, usable or lovable.** Kniberg's "lovable" includes "willing to pay for", which a
-   household reference app cannot test, and the label says so rather than claiming it.
-3. **A record of what the slice's use showed comes before the next slice merges.** The next step is decided by what a person
-   did, not by the plan.
+   built behind it.
+2. **Each slice is labelled testable, usable or lovable.** Kniberg's "lovable" includes "willing to pay for". An app with one
+   user cannot test that, and the label says so.
+3. **What people did decides the next step, not the plan.** Since 2026-12-28 an app gets no new slice while it has checks
+   on a real phone still open. Repairs always go in.
 
 ## What enforces it, and what does not
 
-- **Built:** a check runs on every change and fails a design page whose risk table has an empty cell, or a placeholder
-  (`...`, `TBD`, `TODO`) where a result should be. So a page copied from the template fails until it is written.
-- **Built:** "not tested" is an allowed result at slice 0 or 1. From slice 2 on, the value and usability results must say what
-  a person's use showed, and "not tested" fails. The box cannot be filled in once and left.
-- **Built:** the check has a test that plants each fault and proves the check refuses it.
-- **Open:** the check reads the form of the table, not whether a result is true. A person still has to read it.
-- **Open:** the rule that a record of a slice's use comes before the next slice merges has no check yet.
+- **Built:** a check fails a design page whose risk table has an empty cell or a placeholder. From slice 2 on, "not tested" fails
+  too for value and usability. The check has a test that plants each fault.
+- **Open:** the check reads the form, not the truth. On 2026-12-28 the main design pages of Loc8 and Talk still said slice 0 and
+  "not tested", while both apps were in daily use. The check passed them.
+- **Open:** no check holds the next slice until the last one has been tried.
 
-## Where it stands, 2026-11-26
+## Where it stands, 2026-12-28
 
-One design page uses the box so far: live updates for the location app (later also for the warning and messaging apps). It is
-at **slice 0**: nobody has used a live update yet.
+Loc8 and Talk are in daily use on the owner's phones, and Warn is being tried. The owner is the only user of all three. What that
+use changed:
 
-| Risk | Who judges | Cheapest test | Result, 2026-11-26 |
-| --- | --- | --- | --- |
-| **Value** | the owner | a week of the app's chat between two real accounts, one on a phone carried for real, then a geofence alert | not tested; one person on two devices tests use, not value between two people, and the page says so |
-| **Usability** | the owner, on a phone | 30 minutes of a throwaway screen on cellular, with a Wi-Fi to mobile handover and a sign-in token rollover | not tested |
-| **Feasibility** | the AI model, with an outside referee | the server side on a throwaway cluster, then the phone slice | server side passed on throwaway clusters (2026-11-17 and 2026-11-19); two runs on a home CI machine failed on 2026-11-19, on timing under limited CPU (open); phone side not tested |
-| **Viability** | the owner | answer four written questions before any real location data is held | not tested; how long locations are kept and how deletion reaches the backups are decided, not built |
+| What use showed | What changed |
+| --- | --- |
+| Loc8 opened on a list of groups, and showed nothing until you shared | It opens on a map with your own dot (2026-12-13) |
+| Installing a new version stopped Loc8 without a word, and positions were lost | Each app shows [a dot that says whether it works](apps.html#a-dot-that-says-whether-it-works) (2026-12-26) |
+| One night with Loc8 and Warn on cost about 3 percent of the battery an hour | [Three GPS modes](apps.html#what-one-night-cost-the-battery) (2026-12-27); what they save is not measured |
 
-The table is copied, simplified, from the private design page. It is published to show the method working on a real design,
-including that three of its four results are still "not tested".
+The four risks for the three apps together:
+
+| Risk | What we know | What we do not know |
+| --- | --- | --- |
+| **Value** | The owner uses them | Whether anyone else would. One person with two phones tests use, not value between two people |
+| **Usability** | The owner finds his way | Whether a newcomer does, without help |
+| **Feasibility** | At home, one of two copies of Loc8 and of Talk was killed under ten live streams; no acknowledged message was lost (2026-12-15 and 22). A phone in a pocket sent 26 positions in 24 minutes, none missing (2026-12-25) | A longer walk, and an event with more people |
+| **Viability** | Loc8 keeps positions for 7 days | Cost and the law for other people's data. Nobody else gets in before Talk is end-to-end encrypted, the terms are written and the launch gates are passed |
 
 ## What this is not
 
-- **Not proof of product success.** There are no users and no market. The reference apps test the method, not demand.
-- **Not a full discovery practice.** Interviews, prototypes for many users and a product team are out of reach for one person;
-  this is the part that fits in a repository and can be checked.
-- **Not yet the front of a software factory.** A decision record proposes that the four-risk box becomes the "approve the
-  spec" gate of one delivery line for every change, with review routed by risk. It is proposed (2026-11-22), not accepted,
-  and none of it is built.
+- **Not proof of product success.** There is one user and no market.
+- **Not a full discovery practice.** There are no interviews and no prototypes in front of many users. This is the part that fits
+  in a repository and can be checked.
+- **Not a gate for every change.** A proposal of 2026-11-22 makes the four-risk box the first gate of one delivery line. It is
+  not accepted, and none of it is built.
 
 ## Read next
 
-- [Applications of the platform](applications.html): the products the platform is meant to carry, and what is proven for each.
-- [The reference apps](apps.html): the three apps this practice is first used on.
+- [The apps](apps.html): what each does, what is measured and what is owed.
+- [Applications of the platform](applications.html): everything the platform is meant to carry.
 - [How we work](how-we-work.html): the delivery half, change by change.
+- [What it would take to offer an app as a service](saas.html).
 
 ## Sources
 
-- Marty Cagan, [The four big risks](https://www.svpg.com/four-big-risks/), [The purpose of prototypes](https://www.svpg.com/the-purpose-of-prototypes/)
-  and [Build to learn vs build to earn](https://www.svpg.com/build-to-learn-vs-build-to-earn/).
+- Marty Cagan, [The four big risks](https://www.svpg.com/four-big-risks/) and
+  [The purpose of prototypes](https://www.svpg.com/the-purpose-of-prototypes/).
 - Henrik Kniberg, *Making sense of MVP* (2016), and Henrik Kniberg and Alistair Cockburn, *Elephant carpaccio* (2013): thin
   slices, and earliest testable, usable and lovable product.
 - Marty Cagan, [Dual-Track Agile](https://www.svpg.com/dual-track-agile/) and
   [Empowered](https://www.svpg.com/books/empowered-ordinary-people-extraordinary-products/).
-- Fred Brooks, *The Mythical Man-Month* (1975), the chapter "The Surgical Team".
 - Henrik Kniberg, [Generative AI in a Nutshell](https://leanpub.com/ainutshell) (a video, then a book).
-- DORA, [Platform engineering](https://dora.dev/capabilities/platform-engineering/): judging a platform by the success of the
-  work on it, not by its features.
