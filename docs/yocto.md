@@ -20,12 +20,12 @@ summary:
 
 {% include in-short.html %}
 
-![Yocto](https://img.shields.io/badge/Yocto-6.0%20LTS%20(wrynose)%2C%20as%20built%202026--10-0A64A4?logo=yoctoproject&logoColor=white)
+![Yocto](https://img.shields.io/badge/Yocto-an%20LTS%20line%2C%20as%20built%202026--10-0A64A4?logo=yoctoproject&logoColor=white)
 ![RAUC](https://img.shields.io/badge/RAUC-signed%20A%2FB%20update-4B8BBE)
 ![rollback](https://img.shields.io/badge/live%20rollback-demonstrated%20on%20hardware-2EA44F)
 ![sbom](https://img.shields.io/badge/SBOM-CycloneDX%2C%20as%20built%202026--10-blueviolet)
 ![findings](https://img.shields.io/badge/CPE%20matching-0%20%E2%86%92%20100%20%E2%86%92%2046%20(first%20build%2C%20Jul%202026)-critical)
-![Raspberry Pi](https://img.shields.io/badge/target-Pi%203%20B%2B-A22846?logo=raspberrypi&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/target-Raspberry%20Pi-A22846?logo=raspberrypi&logoColor=white)
 
 A custom Yocto layer that boots on a Raspberry Pi 3 B+, takes **signed A/B updates over the
 air** with a live rollback proven on hardware, and produces a bill of materials for
@@ -36,11 +36,11 @@ dinner; the supply-chain discipline around it does not know that. Getting the la
 work is where the interesting engineering is, because the obvious implementation produces a
 beautiful dashboard that reports nothing.
 
-**State of the rig, as of 2026-10-09 (see the box above for what has happened since):** release 2026.09.1 on Yocto 6.0 LTS (wrynose), running
+**State of the rig, as of 2026-10-09 (see the box above for what has happened since):** our September 2026 release, on a Yocto LTS line, running
 slot A with both slots good, last over-the-air update 2026-09-01. The layer has
 {{ site.data.stats.hardware.yocto_commits }} commits (from [the status page](status.md)); the
 repository is private, so there is nothing to link. Most of the numbers below are from the
-**first build, July 2026, on the previous LTS (scarthgap, 5.0)**, and each says so. I have not
+**first build, July 2026, on the LTS line before it**, and each says so. I have not
 re-measured them on the current line, and where a figure could not be re-measured I have left
 it as a dated figure rather than refreshing it by guesswork.
 
@@ -153,7 +153,7 @@ and the i.MX 8M Nano), each saying whether it can do A/B boot, how far secure bo
 whether it is proven on hardware. Only one is proven: the Pi 3 B+, with a rollback on hardware on
 2026-08-30. (The split and the profiles are on an unmerged branch; see the update above.)
 
-**What the move to the 6.0 release taught us.** The old all-in-one download was retired; 6.0 comes
+**What the move to a newer Yocto line taught us.** The old all-in-one download was retired; the new line comes
 as three separate parts. The vulnerability check was replaced by a new one, and our own bill of
 materials scripts needed no change. Two old habits became errors. The base image was a clean build
 of 5,080 tasks. Earlier, on 2026-08-29, two releases sharing the same folders broke the nightly build
@@ -360,12 +360,12 @@ covering the base utilities and covering the cryptography, C library and HTTP st
 
 ### The result
 
-On the first build (2026-07-05, scarthgap, 83 components), adding CPEs took the finding count
+On the first build (2026-07-05, 83 components), adding CPEs took the finding count
 from **zero** to about **100**. Same image, same scanner, same day. The only thing that
 changed was whether the components could be identified. (An earlier version of this page also
 gave a critical/high split for those 100. I can find no record of where it came from, so it
 is gone.) Later snapshots, same method: the hardened July image was 118 components and 56
-findings; the 2026.09.1 SBOM has 123 components. I did not read current finding counts for
+findings; the September 2026 SBOM has 123 components. I did not read current finding counts for
 this revision.
 
 ---
@@ -429,7 +429,7 @@ filesystem format with no write path, so a reboot returns the root filesystem to
 by construction. State that must survive (the SSH host keys and the clock, for instance)
 lives on a separate data partition.
 
-It is also small. On the July 2026 scarthgap build the hardened image was **35 MB against
+It is also small. On the July 2026 build the hardened image was **35 MB against
 164 MB** for the default; I have not recorded sizes for the current line. That is a security
 property before it is a bandwidth one, since everything absent cannot be vulnerable, and it
 matters because each A/B slot has a hard size ceiling. On the default image, fitting a
@@ -492,7 +492,7 @@ been run on the unit yet, so nothing is built, flashed or booted.** No board def
 
 | What | Number |
 |---|---|
-| Tasks in a build | about 3,524 for the first image (5.0 line); 5,080 for the 6.0 base; 5,411 for the A/B image; 5,282 for the bundle |
+| Tasks in a build | about 3,524 for the first image (the older line); 5,080 for the base on the newer line; 5,411 for the A/B image; 5,282 for the bundle |
 | Source mirror | 18 to 22 GB; pushing 19 GB again takes about 3.5 minutes |
 | Build cache | 24.6 GB |
 | Git sources | 38 clones, 6.1 GB, the kernel alone 5.6 GB; they could not be mirrored until a setting told the build to pack them |
@@ -539,8 +539,8 @@ arguments through on this hardware. The device booted perfectly and the update t
 reported both slots healthy. But the kernel command line no longer carried the active-slot
 marker or the panic-reboot setting, so userspace could not tell which slot it was on and
 **the automatic rollback was gone**: signed updates, verified bundles, working boots, and no
-safety net. Only a serial console showed the truth. On the 5.0 line the bootloader is
-therefore pinned, with the reason recorded. On the 6.0 line the stock, newer bootloader works,
+safety net. Only a serial console showed the truth. On the older Yocto line the bootloader is
+therefore pinned, with the reason recorded. On the newer line the stock, newer bootloader works,
 proven on hardware by the same rollback test on 2026-08-30. So the fault was one specific
 release of the bootloader, and the mechanism is still unknown.
 
@@ -562,11 +562,11 @@ safe surgical repair: wipe and rebuild. (Sources restore from the mirror; the ta
 cache is served in place, so it shares the build host's fate.)
 
 **A rollback proof is not an update proof (2026-08-30 to 2026-09-01).** After the move to the
-6.0 line, the A/B rollback test passed while every real install failed. The bundles were
+newer line, the A/B rollback test passed while every real install failed. The bundles were
 signed and the update tooling reported healthy, but its status command never reads the signing
 keyring, so a keyring path that did not resolve (a relative-path fix landed 2026-09-01) broke
-installation without showing up anywhere the test looked. Release 2026.09.0 was withdrawn;
-2026.09.1, streamed from the artefact repository onto the inactive slot, is the first one
+installation without showing up anywhere the test looked. That release was withdrawn;
+the next one, streamed from the artefact repository onto the inactive slot, is the first one
 where an update was actually proven. Related, found in the same stretch: the bundle had been
 signed with the upstream layer's public demo key, because a default in the layer
 configuration beats a recipe's weak assignment. Same shape as the cache and the empty
