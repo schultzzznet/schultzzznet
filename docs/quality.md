@@ -1,18 +1,20 @@
 ---
 title: Testing, quality gates, and grading our own maturity
-tldr_what: "What actually stops a change from merging on the platform, read from the code host's own settings, and how the platform scores its maturity: against written objectives, with a generated count of rules built, partly built and not built."
-tldr_why: "The protection on main was tested on a throwaway branch, not on main itself, and the page says so. The old self-grades (a 3.47 radar, a 2.72 portfolio) are kept, dated, and explicitly not counted as current."
-tldr_use: "A way to measure platform maturity that a script can recount, and a reminder to read your merge rules back from the API rather than trusting the settings screen."
-reread: 2026-12-14
-body_read: 2026-11-26
+tldr_what: "What stops a change from merging on the platform, how the tests prove themselves, and how the platform grades its own maturity: against written objectives, with counts of what is built, partly built and not built."
+tldr_why: "The counts are not flattering: 4 of 133 rules are fully built, and the platform gives itself 2.37 of 5. A thing that is built but was never seen working earns nothing."
+tldr_use: "A way to measure platform maturity that a script can recount, and a reminder to read your merge rules back from the code host rather than trusting the settings screen."
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**What stops a merge (read from the hosting API, 2026-11-08):** the main branch is protected: a pull request, two named checks, linear history, administrators bound. Proven on 2026-11-08 on a throwaway branch; main's own was not tested. Then only those two checks were required; since 2026-12-10 the aggregate `ci-gate` is the third, and through it the location app's kind gate holds that app's merges."
-  - "**Maturity is scored against objectives, not a ladder:** the generated status of 2026-11-26 counts 12 build-order steps (2 done, 2 done on a local cluster, 5 partly, 2 not started, 1 gated) and 110 rules (3 built, 20 partly, 87 not built). See [Progress](progress.html)."
-  - "**Old grades are dated, not current:** the 3.47 radar, the 2.72 portfolio, the ladder and the 3-of-5 second opinion belong to V1.0 (2026-08-06 to 2026-10-18) and moved to [History](history.html#v10-self-grades-the-ladder-the-radar-and-the-portfolio) on 2026-12-14."
-  - "**Not built yet:** mutation testing, a load generator, blue/green and canary. There is no record that a trace has been read. The cluster was built on 2026-11-10, so nothing here is an uptime claim."
+  - "**What stops a merge (2026-12-28):** a pull request and three required checks, for administrators too. One of the three waits for the app's own tests and for the test cluster of the part that was touched. No second person approves: there is one maintainer."
+  - "**Contract tests** throw made-up but legal input at Warn while it runs. They found eight real faults when they were added, all fixed. Loc8 and Talk do not have them yet."
+  - "**The grade:** 2.37 of 5 on 2026-12-08, where only what was seen working counts. On 2026-12-26, 4 of 133 rules were built, 33 partly and 96 not. The quarter is scored in January. V1.0's grades are on [History](history.html#v10-self-grades-the-ladder-the-radar-and-the-portfolio)."
+  - "**Not built:** mutation testing of the apps, a load generator, a version that goes back by itself, and crash reports from the phones. A third backup copy lies outside the house since 2026-11-17; no restore from it has been tried."
 ---
 
 {% assign s = site.data.stats -%}
+{% assign p = site.data.progress -%}
+{% assign c = p.counts -%}
 
 # What actually gates a merge, and how the platform scores itself
 
@@ -20,37 +22,39 @@ summary:
 
 {% include in-short.html %}
 
-![gates](https://img.shields.io/badge/main-protected%20%C2%B7%20PR%20%2B%202%20required%20checks-2088FF?logo=githubactions&logoColor=white)
+![gates](https://img.shields.io/badge/main-protected%20%C2%B7%20PR%20%2B%203%20required%20checks-2088FF?logo=githubactions&logoColor=white)
 ![contract](https://img.shields.io/badge/API%20contract%20fuzzing-8%20real%20faults%20found%20and%20fixed%20when%20added-8A2BE2)
-![register](https://img.shields.io/badge/rules%20built-3%20of%20110%20as%20of%202026%E2%80%9111%E2%80%9126-orange)
+![register](https://img.shields.io/badge/rules%20built-{{ c.rules_built }}%20of%20{{ c.rules_total }}%20on%20{{ p.as_of | replace: "-", "--" }}-orange)
 
-A gate nobody can fail is decoration. This page is the other side of
-[the security gate table](devsecops.md): what stops a merge for a *quality* reason, what only
-advises, and, because a platform that measures everything else and exempts itself would be
-worth less than one that doesn't, how it scores its own maturity, weaknesses included.
-
-**Which platform this page describes.** On 2026-11-10 V1.0 was torn down and a new one was brought up in a new repository on 2026-11-10 and 2026-11-11. This page was read in full against it on 2026-11-26. Statements about the new one carry a date and a status word: *proven*, *built*, *planned* or *open* (defined once on [how we work](how-we-work.html)). Everything from before is under a heading that says **V1.0**, with its own date, and is never presented as current. When this paragraph was written on 2026-11-11, the generated counts of the new repository's decision records, run records, workflow files and test methods were **not measured yet** ([how figures are measured](status.md)). The register in the maturity section below is the only count used here.
+A gate nobody can fail is decoration. The security gates are on [DevSecOps](devsecops.html); this page is about the ones that
+stop a change for its quality, and about how we grade ourselves. V1.0 means the old platform, retired on 2026-11-10.
 
 ---
 
-## What stops a merge: the new platform (read 2026-11-08, proved on a throwaway branch; aggregate-gate finding 2026-11-10)
+## What stops a merge
 
-Unlike V1.0, **the server now refuses**. Read from the hosting API on 2026-11-08 and shown on a throwaway branch:
+The server refuses, for everybody, the owner included:
 
-- a **pull request is required** to change main, with **two named checks** required to pass (the main check job and an objectives-line check) and the branch must be up to date with main (turned off 2026-12-09, see the update below);
-- **zero approvals** are required (one maintainer), but **administrators are bound** by every rule, including the owner;
-- **history is linear**, and squash is the only merge method;
-- there is **no merge queue**.
+- a change to main without a **pull request**;
+- a pull request without **three green checks**: the main check, the line that names the objectives it touches, and one that
+  sums up all the others (`ci-gate`);
+- anything but one squashed commit on a straight history.
 
-*Update 2026-12-10:* the up-to-date rule was turned off on 2026-12-09 for speed, and a serial merge train, run by a script, had taken the place of a merge queue. On 2026-12-10 I decided the next shape: every check runs before the merge, the two required checks stay required and the app tests, image scan and manifest render are to become required; the touched area's local-cluster (kind) gate stays before the merge too, the full set of kind gates runs on the newest main commit after it, and a promotion gate moves the live site only to an all-green commit. *Update 2026-12-13:* `ci-gate` became the third required check on 2026-12-10, and the location app's kind gate now holds that app's merges; the rest of the design is **planned**; it is on [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk).
+`ci-gate` is green only when every check the change needs is green. That includes the tests of the app that was touched, and a run on a
+throwaway test cluster (a kind gate) for the platform and for each of the three apps. It never counts a cancelled check as a pass.
+Some gates still only advise, such as the ones for the live stream trial, the AI model and other makers' signatures.
 
-**On 2026-11-11 only two checks were required: the main check job and the objectives-line check.** An aggregate gate job exists. It runs always and fails if any check it needs failed, was cancelled or did not run. It was not a required check until 2026-12-10. A test on 2026-11-10 ("proof B") found why it cannot simply be switched on: after a runner fallback one commit carries two results, a red one from the cancelled run and a green one from the re-dispatched run, and the **red result wins**, so the pull request stays blocked until the original run is re-run in full. The watchdog has to change first. It became the third required check on 2026-12-10; whether the stale-red case can still hold a merge has not been re-tested. Since 2026-11-12 every pull request job runs at home, one throwaway VM per job. Zero approvals are still required on 2026-11-26: one human login authors and merges, and a proposal for review routed by risk (the owner plus a reviewer agent with its own identity) is proposed, not built.
+**What it does not do.** Nobody has to approve: one person writes and merges with one login. A review by risk, with a second
+reviewer that is not the author, was accepted on 2026-11-23 and is not built. The merges go through one queue, run by a script. The full set of
+test clusters on main after each merge, with only an all-green commit going live, is **planned**
+([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 
-**The consequence, stated plainly.** On 2026-11-26 the local-cluster gate (which carries the contract fuzzing), the app build and test, and the aggregate gate were **advisory**. *Update 2026-12-14:* the aggregate gate is required since 2026-12-10, and through it the location app's kind gate holds that app's merges. A red test in the reference app, or a broken manifest the required checks do not cover, can still be merged on green required checks. Making the app tests, the image scan and the manifest render required checks is decided and **planned** ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
+**How we know.** The rules were tried on a throwaway branch on 2026-11-08; main's own were read, not attacked. In the first six days 76 of 77
+commits went through a pull request. `ci-gate` became required on 2026-12-10. It had waited a month for one reason: after a cancelled run the old red result
+wins over the new green one ([Proof B](how-we-work.html#proof-b-the-cancelled-required-check)). Whether that can still hold a merge
+has not been tried again.
 
-**The result in practice (2026-11-11):** 76 of the first 77 commits, in the first six days of the repository, went through a pull request. Status: **proven** on 2026-11-08 for the rules as read; not seen over time, because six days is not a track record.
-
-**V1.0 (until 2026-11-10).** Branch protection could not be enforced on that repository's hosting plan (the API refused the request, checked 2026-10-09), so "blocking" meant red by convention and nothing on the server stopped a direct push. That was a weaker thing than a gate, and this page had said "blocks" unqualified until the 2026-10-09 retraction. The new repository is in a different position, which is why the rule above exists at all.
+**V1.0** could not enforce any of this on its hosting plan. Red was a convention, and this page said "blocks" until it was corrected on 2026-10-09.
 
 ---
 
@@ -58,136 +62,129 @@ Unlike V1.0, **the server now refuses**. Read from the hosting API on 2026-11-08
 
 ```mermaid
 flowchart LR
-  subgraph FAST["Fast lane: every push and PR"]
+  subgraph FAST["Fast: every pull request"]
     A["compile · unit tests<br/>formatting · static checks<br/>secret scan · documentation checks"]
   end
-  subgraph KIND["Local-cluster gate: per change"]
-    B["a throwaway cluster is built<br/>contract fuzzing against the OpenAPI<br/>backup and restore through git"]
+  subgraph KIND["Heavier: only the part that changed"]
+    B["a throwaway cluster is built<br/>sign-in, contract tests,<br/>pods killed under load"]
   end
-  subgraph SLOW["Nightly slow lane: planned, not built"]
-    C["mutation testing<br/>dependency sweep"]
+  subgraph SLOW["Nightly mutation tests: planned"]
+    C["change the code on purpose,<br/>see whether a test notices"]
   end
-  FAST --> M["minutes"]
-  KIND --> N["longer, advisory today"]
+  FAST --> M["holds the merge"]
+  KIND --> M
 ```
 
-*Update 2026-12-10:* the same idea now shapes delivery as a whole. I decided on 2026-12-10 that the heavy kind gates run by path before a merge (only the area a change touches) and in full on main after it, with a promotion gate in front of the live site; no rule is loosened to get there (**planned**, [How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
+Some checks are too slow for every change, and a slow line makes changes bigger. So the quick ones run always, and the heavy ones
+only where something changed.
 
-The split exists because the thorough version of some checks is too slow to run on
-every commit without destroying the feedback loop that makes small, frequent changes safe.
-The idea survives the move: a fast lane on every push, a heavier gate on a throwaway local cluster, and a slow lane for what is too expensive for either. **The slow lane does not exist yet.** Status, 2026-11-26: **no job runs mutation testing** on the new repository (the reference app's build file carries the plugin; no workflow calls it), so it is **planned**. Dependency updates are configured (Renovate) but held for the owner's approval, so there is no running sweep either (open).
+**The slow lane does not exist yet.** No job runs mutation tests on the apps. On V1.0 they ran at night and never stopped a merge: the scores were 28, 37
+and 39% (2026-08-26) against floors of 25, 35 and 35%, and six of the last eight nights were red (2026-10-09). Test coverage has not been measured on the
+new platform. On V1.0 one service had 44.7% and passed, and one had 67.6% and failed, because the gate looked at new code only (2026-08-10).
 
-**V1.0 (until 2026-11-10), kept as history.** Mutation testing ran nightly against per-app floors of 25, 35 and 35%, never blocked a pull request, and the job was red on six of the last eight scheduled nights as of 2026-10-09 (the recorded scores were 28, 37 and 39%, dated 2026-08-26). Coverage on a read of the old dashboard on 2026-08-10 had one service at 44.7% and clearing its gate and the one at 67.6% failing, on new-code rules: the gate working as designed. None of those figures describe the new platform, and **the new reference application's own test suite has not been counted in them**. Its coverage is **not measured yet**.
+Updates of what we build on have a lane of their own: patches and rebuilt images merge themselves once every check is green, and the rest waits for a person
+([how an update gets in](update.html)).
 
 ---
 
 ## The contract-testing story, and the trap inside it
 
-Every backend publishes an OpenAPI specification, and a property-based tester throws
-generated, spec-legal inputs at the *running* service and checks the response matches what
-the spec promises, not just that the endpoint returns something.
+Each backend has a written contract (OpenAPI). A tool makes up input that the contract allows, throws it at the *running* service,
+and checks that each answer is one the contract promised.
 
-**On the new platform (2026-11-10 move review):** contract fuzzing against the reference app's OpenAPI document is part of the local-cluster gate, which is advisory (see above). When the fuzz was added (about 2026-11-07 to 2026-11-08) it **found eight real faults** in the reference app's contract, and they were fixed. One further fault, a repeated query parameter that the contract forbids but the app accepts, was found in a later CI run on 2026-11-08 and was **open** with no owner when last read (2026-11-11). Status: **proven** (2026-11-08) to find faults; whether eight is most of them is unknown. That is the value of the exercise: a hand-written specification describes intent, and a service under generated input shows what it does.
+**Now:** Warn's contract is tested this way on its test cluster, and since 2026-12-10 that holds a merge. When it was added (2026-11-07 to 08) it **found eight real
+faults**, all fixed. A ninth, a small one, was still open when last read (2026-11-11). For Loc8 and Talk a
+test holds the contract to the code; the made-up input is owed for Loc8 and not built for Talk.
 
-**V1.0 (2026-09 to 2026-10), the instructive part.** The first real run there had 132 documented operations and 496 conformance findings, 8 of them server errors. Precisely zero operations carried an explicit response-code annotation, so every response type was auto-derived from a method signature, which only describes the success path. Most findings were the tool correctly saying *"you never told me this endpoint could return this,"* not defects. That is a trap with a wrong exit and a right one:
+**V1.0, the instructive part.** The first run covered 132 operations and gave 496 findings, of which 8 were server errors. Not one operation said which
+errors it could return, so most findings only meant "you never told me about this answer".
 
-- **The wrong fix** is annotating every documented status code until the tool stops complaining, which launders a handful of real defects into a sea of newly "documented" ones and teaches the next reader that the noisy baseline was always normal.
-- **The right fix** is annotating the small number of shared exception-handler classes that produce the error responses, which fixes the specification for every endpoint behind them and leaves the genuine defects visible.
+- **The wrong fix** is to write down every status code until the tool is quiet. It hides the few real faults, and the next reader thinks the noise was normal.
+- **The right fix** is to describe the few shared places that produce the errors. That corrects every operation behind them and leaves the real faults visible.
 
-The lesson was carried to the new gate: read what a finding says before counting it.
+Read what a finding says before you count it.
 
 ---
 
-## Load, autoscaling, and the difference between reacting and deciding
+## Load, going back, and breaking things
 
-**Status, 2026-11-26: there is no load generator on the live platform** (V1.0's in-cluster generator went with it), so no live load figure exists and none is claimed. A scored load test exists on a throwaway local cluster: its one record (2026-11-11) is **partial**, because its baseline was taken on a busy machine. A small standing load against the reference app was decided on 2026-11-22 and is **planned**. Autoscaling is horizontal pod autoscaling on CPU: 2 autoscalers existed when read from the API on 2026-11-11 (cluster DNS and the reference app), reacting to CPU only; cluster DNS runs on every node since 2026-11-20, and the autoscaler count has not been re-read since. Nobody has loaded them to see that they scale, so the status is **built**.
-
-**Progressive delivery is the other side of the same honesty.** Deployments are a plain rolling update. **Rollback now means a git revert**: the in-cluster reconciler (Flux, installed since 2026-11-10) puts back whatever git says, so a hand-run rollout undo would be reverted by the reconciler. That is a cleaner rule than V1.0's, where a manual rollback did not touch git and the next deploy would reinstate the bad version; it is also less drilled: a revert through git was shown on a local cluster before the real one, and **not yet exercised on a live failure** (2026-11-11, not re-checked since). **Blue/green and canary rollout with automatic analysis are not built.**
-
-**Chaos (2026-11-26):** there is **no scheduled failure injection** on the real platform; it is **planned**. Failures are injected by hand, as drills: 17 software failure drills on 2026-11-16 and 17 (15 passed, none lost an acknowledged write), and power-off drills of worker machines on 2026-11-19 and 2026-11-25. Each scenario is rehearsed on a simulated home-shaped cluster before it runs live (rule since 2026-11-20). The drills are on [high availability, audited](reliability.md).
+- **Load.** Nothing puts load on the live platform, so there is no figure for what it can carry. One scored test on a test cluster (2026-11-11) passed in
+  part, because its baseline came from a busy machine. A small standing load is planned.
+- **Scaling.** {{ s.cluster.hpas }} parts scale by themselves on processor use ({{ s.generated_at | date: "%Y-%m-%d" }}). Nobody has loaded them to see it.
+- **Going back** means undoing the change in git; Flux then puts the old state back. It was shown on a test cluster. There is no record of it on a live failure.
+- **A version that is watched and goes back by itself** is planned. Two full environments side by side were decided against (2026-12-10).
+- **Failures on purpose** are done by hand, not on a schedule: {{ p.drills[0].run }} software drills and {{ p.drills[1].run }} power-offs on the live site, with {{ p.drills[0].passed }} and {{ p.drills[1].passed }} passed. No acknowledged write was lost
+  ([High availability](reliability.html)).
 
 ---
 
 ## A gap closed by refusing to close it
 
-Not every open item on the roadmap is a thing waiting to be built. One of the more useful
-entries was a **rejection**.
+On 2026-08-10 we turned down a tool that keeps a cluster equal to git: it solved problems of many teams, and there was one person. The refusal had
+a condition for looking again: a second maintainer, or settings seen to drift. They drifted twice, on 2026-09-29 and 2026-10-03. The question was opened again on 2026-10-24, and Flux has
+run since 2026-11-10 ([the whole story](choices.html#the-worked-example-argocd-and-flux-a-reopened-decision)).
 
-A cluster-state reconciler that continuously re-applies the git-declared state was evaluated and turned down on 2026-08-10 **on principle, not deferred**, because the problems it solves (several teams stepping on each other's changes, pull-based reconciliation across many operators) did not exist at single-maintainer scale. The rejection carried its own reopen condition, written down: **a second maintainer arriving, or configuration observed drifting in practice.** The second half was met more than once (pin drift on 2026-09-29, a DNS deployment disagreeing with git on 2026-10-03), and the decision was reopened on 24 October 2026.
-
-**Outcome, 2026-11-10: the Flux decision is made and Flux is installed.** It runs on the new platform, pull-based, with prune on, and the 2026-12-01 decision date was met early. The history stays because the lesson is unchanged: a decision without a stated trigger to revisit it is procrastination wearing a decision's clothes, and a trigger that fires without anyone looking is not much better. Status: **built**, and reconciling since 2026-11-10; the live Ready count changes with every merge, so it is on [the status page](status.html) and not here. The one failure I saw on 2026-11-11 was the new monitoring tenant (see the gaps below). See [the choices page](choices.html#the-worked-example-argocd-and-flux-a-reopened-decision).
-
----
-
-## Assertions that the documentation is not lying
-
-Documentation rots silently. Nothing errors when a diagram describes a topology that changed
-six weeks ago, and the person best placed to notice is the one who already believes the
-diagram.
-
-**V1.0 (until 2026-11-10):** a single command lived in the old repository that re-derived claims from the live system (inventory against the node list, pinned versions against what was running, the public-edge allowlist, four scheduled jobs). Its last recorded count on 2026-10-09 was 49 assertions with 48 holding. That command did not move.
-
-**On the new platform (2026-11-11):** documentation is asserted against the inventory by **check scripts** run in the pull-request checks, and a **generated status page** states what the checks found. Status: **built**. On 2026-11-11 the checks were days old and had not yet caught a lie that a person did not find first, so they were not yet seen to be good at it; that has not been re-counted since.
-
-One check on V1.0 is worth describing, because building it taught more than running it. The
-delivery pipeline signed every image and verified the signature before deploying, but nothing checked whether the images **actually running right now** were signed. Four lessons fell out, and they apply to the new checks too:
-
-**Verify the thing, not the label.** The obvious implementation verifies the image tag. A tag can be overwritten, so that proves something about whatever it points to *now*. The check resolved each container's actual digest and verified that.
-
-**A check that has never failed is not known to work.** It was mutation-tested: pointed at the wrong signing key to confirm everything was reported unsigned, then pointed back. Both directions, or it is decoration.
-
-**An inert check is worse than an absent one.** If the tool or the key is missing, the check *fails loudly* rather than skipping. A green line that means "I didn't look" is indistinguishable from one that means "I looked and it's fine".
-
-**The first result was wrong, and reporting it would have caused a fire drill.** The initial run said every first-party image was unsigned: a tooling default demanded a public transparency-log entry that offline key-based signing never produces. **Reading the actual error instead of the exit code was the difference between a correct finding and an alarming false one.**
+A refusal without such a condition is only putting it off. A condition nobody watches is not much better.
 
 ---
 
-## Grading our own maturity: the new platform
+## Checks that the documentation is not lying
 
-The new platform is **not scored on the old ladder**. It is scored against its own objectives and key results, and **that page is still a draft with no start date**, so there is no headline index to publish and none is invented. The objectives page was still a draft on 2026-11-26. What exists is a generated register, the status file of 2026-11-26, that counts what has actually been done:
+Pages rot without a sound. Nothing fails when a diagram shows what changed six weeks ago. So check scripts compare the pages with the inventory on every pull
+request, and a script writes the status page. That does not catch everything: on 2026-12-28 readers found many pages here a month behind, this one too.
 
-| Register | Count | Breakdown |
+V1.0 had one command for it: 48 of 49 claims held on 2026-10-09. It did not move. Its most useful check asked whether the images **running right now** were signed, and it taught
+four things:
+
+- **Check the thing, not its label.** A tag can be moved. Look up the exact build that runs, and check that.
+- **A check that never failed is not known to work.** Give it the wrong key and see everything go red. Then give the right one back.
+- **A check that cannot look must fail.** "I did not look" and "all is well" may not have the same colour.
+- **Read the error, not only the exit code.** The first run called every image unsigned. The tool had looked for an entry in a public log that our kind of signing never makes.
+
+---
+
+## Grading our own maturity
+
+**Counts, from the platform's own status page ({{ p.as_of }}):**
+
+| What | Count | Of which |
 |---|---|---|
-| Plan steps | 12 | 2 done, 2 done on a local cluster only, 5 partly, 2 not started, 1 gated |
-| Rules (the written-down requirements) | 110 | 3 built, 20 partly, 87 not built |
-| Run records | 136 | 100 pass |
+| Steps of the build order | {{ c.steps_total }} | {{ c.steps_done }} done, {{ c.steps_done_on_kind }} on a test cluster only, {{ c.steps_partly }} partly, {{ c.steps_not_started }} not started, {{ c.steps_gated }} waits for a condition |
+| Rules under the objectives | {{ c.rules_total }} | {{ c.rules_built }} built, {{ c.rules_partly }} partly, {{ c.rules_not_built }} not |
+| Run records | {{ c.records }} | {{ c.records_pass }} pass, {{ c.records_partial }} in part, {{ c.records_fail }} fail, {{ c.records_note }} notes |
 
-Read honestly: **the platform is early.** On 2026-11-26 three of 110 rules are fully built, and most of what the earlier pages call "built" is a first version, days or a few weeks old. Of the 136 run records, 100 pass; 23 record a fail and 2 are notes, and the rest did not pass either. They are counted rather than hidden. The December 2026 re-grade was the previous repository's plan and does not apply: **no dated re-grade of the new platform is scheduled until the objectives page has a start date** (open).
-
----
+**The grade: 2.37 of 5 on 2026-12-08,** against a proposed target of 4.24. Only what was seen working counts; merged is not enough. We grade ourselves, so take it as a
+list of what to prove next. The quarter's goals are active since the same day. The quarter ends on 2026-12-31 and is scored in January.
 
 ## Self-grades of V1.0 (2026-08-06 to 2026-10-18)
 
-*Moved on 2026-12-14.* The ladder, the 3.47 radar, the 2.72 portfolio and the 3-of-5 second opinion are kept whole and
-dated on [History](history.html#v10-self-grades-the-ladder-the-radar-and-the-portfolio). None of them is a grade of
-the new platform.
+They were largely judgement, not proof, so they do not compare with the grade above. They are kept whole on
+[History](history.html#v10-self-grades-the-ladder-the-radar-and-the-portfolio).
+
+---
 
 ## Honest gaps
 
-Status as of 2026-11-26, on the new platform unless stated.
+Those above, and these (2026-12-28):
 
-- **No job runs mutation testing, and dependency updates are held** for the owner's approval (2026-11-26; planned and open). V1.0 had both as advisory jobs.
-- **The aggregate gate job is deliberately not a required check yet**, and neither are the local-cluster gate or the app build and test (advisory). Proof B (2026-11-10) found that a red result from a cancelled run wins over a green re-run; the fix was open on 2026-11-11 and the gate is still not required on 2026-11-26. Branch protection itself is proven only for the rules as read.
-- **Rollback is a git revert**, shown on a local cluster, not used on a live failure as of 2026-11-11 (not re-checked). Blue/green and canary are not built.
-- **No load generator on the live platform** (2026-11-26), so no capacity figure; a scored test on a local cluster is partial, and autoscaling is built.
-- **Tracing is built.** A trace backend runs, and a trace collector in front of it is merged and applied with it (read from git 2026-11-26). There is no record that a trace has been read, and the trace-to-log link and a restart test are not recorded. The monitoring tenant was merged on 2026-11-11. Its first live run (2026-11-11) failed on a missing-namespace defect in the node exporter manifests, the fix landed the same day, and at 07:00 UTC its pods were Running. Metrics run on two replicas since 2026-11-19, and alerts reach a chat channel since 2026-11-16, watched by one outside dead-man's switch; nothing pages a person (2026-11-26). The alert-rule and dashboard counts are not on this page.
-- **Admission is enforced, not yet fully tested.** The earlier gap, "signing is verified in the pipeline, not at admission", is **no longer true**: admission rules run in Deny mode since 2026-11-10, the baseline pod policy since 2026-11-21, on three admission replicas since 2026-11-25. What is not shown on the home site is a negative test for every rule (2026-11-26); an unsigned image of our own was refused there on 2026-11-20, in dry runs. The artifact the reconciler pulls was unsigned on 2026-11-26; it is signed since 2026-12-08 and verified by Flux on the home site since 2026-12-13.
-- **The rebuild was by playbook, in order, with a person watching.** It was not a hands-off rebuild, and has been done once on real hardware (2026-11-10). K3s moved to a newer minor release on 2026-11-18, node by node, by playbook. The local rehearsal on a throwaway cluster covers **one distribution only**, so a result from it says little about the differences between the real machines.
-- **Backups have no off-site copy** (2026-11-26). They go to an object store on one small always-on machine, with a second copy on the house NAS since about 2026-11-24. Restore drills passed on 2026-11-10 (app database) and 2026-11-15 (login database), and on a throwaway cluster on 2026-11-22; one on 2026-11-24 passed in part, when an older backup stopped silently at a log segment the store listed but could not serve (the segment was put back).
-- **No client-side crash reporting**, unchanged.
-- **Identity:** the login service runs on two replicas on its own three-instance database since 2026-11-15, and account deletion through it is live since 2026-11-16. It is reachable only inside the house, and nothing is public (2026-11-26), so it is not a production claim.
+- **The backup copy outside the house is untested.** This third copy exists since 2026-11-17, and no restore from it has been tried. A weekly test restores the databases of Warn, Loc8 and the sign-in service; the last
+  passes on record are of 2026-12-16. Talk's joined on 2026-12-28 and passed its first run, started by hand. Only the newest backup is tested: on 2026-11-24 an older one stopped early.
+- **Not every refusal was seen at home.** An unsigned image was refused there (2026-11-20, in dry runs). One signed with a wrong key was refused on a test cluster only.
+- **Monitoring failed at its first start** on the live cluster (2026-11-11), because a namespace was missing. It was fixed the same day.
+- **Traces are collected, and there is no record that anybody has read one.**
+- **Nothing pages a person.** Alerts reach a chat channel, and an outside watchdog notices when they stop.
+- **The rebuild was not hands-off.** It was done once on the real machines (2026-11-10), by scripts, with a person watching. The rehearsal covered one kind of
+  Linux only.
+- **No crash reports from the phone apps.** We learn of a crash when somebody says so.
 
 ---
 
 ## Read next
 
-- **[DevSecOps, end to end](devsecops.md)**: the security half of the gate table this page's
-  quality half sits beside.
-- **[AI in development](ai-dev.md)**: the same no-exemption principle applied to who, or
-  what, proposed the change in the first place.
-- **[High availability, audited](reliability.md)**: where the rollout and failover claims in
-  this page are exercised for real, not just described.
-- **[Live status](status.md)**: the counted figures, with the command that produced each.
+- **[DevSecOps](devsecops.html)**: the security half of the gates.
+- **[AI in development](ai-dev.html)**: the same gates, whoever or whatever wrote the change.
+- **[High availability](reliability.html)**: the failure drills, one by one.
+- **[Status](status.html)**: the counted figures, with the method beside each.
 
 ---
 

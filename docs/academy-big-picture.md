@@ -3,14 +3,14 @@ title: "Academy: the big picture"
 tldr_what: "Module 0 of the Academy: the whole road of one change, from a pull request to an object running in the cluster, through CI at home, an artifact built from main, Flux pulling it, admission checking it and a drift guard."
 tldr_why: "Six blank machines became a running site in one supervised session, and a merge reaches the cluster in about 3 to 10 minutes with no inbound path and no cluster credential in the pipeline. It also says where it is not fully GitOps yet."
 tldr_use: "The map to read before any other module, and an exercise that builds the same pull-based loop on your laptop with kind and the flux command line in about 20 minutes."
-reread: 2026-11-20
-body_read: 2026-11-20
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**What it is:** the whole road of one change, from a pull request to an object running in the cluster: CI at home, merge on green, an OCI artifact built from main, Flux pulling it in order, admission checking what arrives, and a drift guard and dated records closing the loop."
-  - "**Why the cluster pulls:** the house has no inbound path, and a pipeline that holds no cluster credential cannot leak one. Merge to running takes about 3 to 10 minutes (seen 2026-11-10/11); the publish step itself took 18 to 28 s."
-  - "**Proven:** the pull path since 2026-11-10; six blank machines to a running site in one supervised session (2026-11-10); a hand edit put back by Flux (2026-11-10, once, by accident); two hand-run drift guard reads of the live site, the second finding no drift in 631 live objects (2026-11-14)."
-  - "**Not fully GitOps yet:** hosts, the first install, operator changes and the K3s upgrade of 2026-11-18 are still pushed from the operator's workstation. The artifact was unsigned and read through a moving tag (open on 2026-11-20; signed since 2026-12-08 and checked by Flux since 2026-12-13). The aggregate CI check was not required (required since 2026-12-10)."
-  - "**How to use it:** read this module first, then follow the twelve others in order. The exercise at the end builds the same loop on a laptop with kind and the flux command line."
+  - "**What it is:** the whole road of one change, from a pull request to an object running in the cluster: CI at home, merge on green, a signed OCI artifact built from main, Flux pulling it in order, admission checking what arrives, and a daily drift guard closing the loop."
+  - "**Why the cluster pulls:** the house has no inbound path, and a pipeline that holds no cluster credential cannot leak one. Merge to running takes about 3 to 10 minutes (seen 2026-11-10/11)."
+  - "**Proven:** the pull path since 2026-11-10; six blank machines to a running site in one supervised session (2026-11-10); a hand edit put back by Flux (2026-11-10, once, by accident); the drift guard green every day on 2026-12-13, 14 and 15; the artifact's signature checked before anything is applied (2026-12-13)."
+  - "**Not fully GitOps yet:** the hosts, Flux itself, a handful of start objects and the K3s upgrades are still pushed from the operator's workstation. The four operators come from git through Flux since 2026-11-30. An older artifact or image can still replace a newer one."
+  - "**How to use it:** read this module first, then follow the others in order. The exercise at the end builds the same loop on a laptop with kind and the flux command line."
 ---
 
 # Academy 0: the big picture
@@ -74,11 +74,11 @@ Three reasons, in order of weight.
    workflows on 2026-11-11).
 3. **Pull has a memory.** A pusher applies once and forgets. A puller applies the same state every few minutes, so a stale
    checkout or a hand patch cannot quietly win. A stale checkout on someone's laptop no longer decides anything: what applies
-   is the artifact the moving tag points at, built from a commit on main.
+   is the signed artifact the moving tag points at, built from a commit on main.
 
 Pull does not make trust disappear. It moves it. In push the thing to protect is the runner and the laptop. In pull it is the
-merge right and the artifact: whoever can merge to main, or write the package the controller reads, decides what the cluster
-runs. Keep that in mind for the "open" items below.
+merge right and the signing key: whoever can merge to main decides what the cluster runs. Writing the package alone is not enough since
+2026-12-13, because Flux checks its signature first. Keep that in mind for the "open" items below.
 
 ### What pull does not stop: going backwards
 
@@ -93,7 +93,7 @@ stale checkout. Two ways remain, and nothing orders either (open):
   gate, and it merges. Nothing compares it with what is running.
 
 Both are visible after the fact (git history, the workflow's runs), which is more than the old platform had. Neither is
-refused before it happens. Signing the artifact and pinning it by digest per release are the stated next steps (open).
+refused before it happens: an older artifact is signed as well as the newest one, so the signature check of 2026-12-13 does not help here (open).
 
 ### The road of one change
 
@@ -107,12 +107,12 @@ flowchart LR
   end
   main["main<br/>squash merge on green"]
   subgraph hosted["Hosted runners, main only"]
-    pub["publish<br/>render, refuse plaintext,<br/>push artifact, move tag"]
+    pub["publish<br/>render, refuse plaintext,<br/>push artifact, sign it,<br/>move tag"]
     sign["build and sign<br/>the app image"]
   end
   reg[("registry")]
   subgraph cluster["Cluster, no inbound path"]
-    src["source controller<br/>polls every 2 min"]
+    src["source controller<br/>polls every 2 min,<br/>checks the signature"]
     ks["kustomize controller<br/>applies in order, prunes"]
     adm{"admission"}
     run["running objects"]
@@ -133,30 +133,32 @@ Step by step, with what each part is for and what happens when it fails:
 
 1. **The pull request.** Every change, by a person or an AI agent, starts as a branch and a pull request. The description
    carries one line saying which of the platform's objectives the change touches. That line is checked by a workflow that takes
-   its script and the list of objectives from the base commit and reads the live description. Since 2026-11-12 the workflow
-   file itself comes from the pull request, so a pull request can edit the job that judges it. That is an accepted trade-off
-   for a private repository with one author, where the edit shows in the diff (open).
+   its script and the list of objectives from the base commit and reads the live description. It is a
+   help for honest authors, not a wall against a dishonest one. For a private repository with one author that is accepted, and an
+   edit shows in the diff.
 2. **The checks.** Pre-commit hooks run on the laptop and again in CI: a secret scan over the whole history, linters, and the
    repository's own check scripts, each with a self-test that plants the fault it looks for and must go red. A check that has
-   only ever been green is not yet evidence it can go red.
+   only ever been green is not yet evidence it can go red. Dates that come near left this step on 2026-12-28: they warn through the daily
+   guards instead of stopping every change.
 3. **The kind gate.** For a change to anything the cluster reads, CI builds a throwaway one-node cluster with kind, installs
    the same admission and tenant rules, publishes the commit's tree to a local registry, and lets Flux apply it. Then it
    asserts behaviour, not status: a hand edit is reverted, an added object appears, a removed object is pruned, an unsigned
-   image is refused, the reference app answers its contract, a backup is restored. It is slow: about 31 to 43 minutes at home,
-   median about 36, in the 18 green pull-request runs from 2026-11-17 to 2026-11-20 (read from the workflow runs on
-   2026-11-20). [Module 1](academy-ci.html) is about where it runs and why.
+   image is refused, the reference app answers its contract, a backup is restored. It is the slow part: a median of about 36 minutes in November and 21 since
+   2026-12-11, when an image mirror and a package cache came to stand beside it (23 runs, read 2026-12-16).
+   [Module 1](academy-ci.html) is about where it runs and why.
 4. **ci-gate.** One last job that fails if any job this change needed failed, was cancelled or did not run. It exists so that
-   a path filter that skips a gate cannot be mistaken for a pass. It is designed to be the one required check. It is
-   deliberately **not** required yet (open; see "Proven and not proven").
-5. **Merge on green.** Squash merges only, linear history, and the branch must be up to date with main before it merges. That
-   last rule is why a push to main runs no checks: the merged tree is exactly the tree the pull request proved.
+   a path filter that skips a gate cannot be mistaken for a pass. It is a
+   required check since 2026-12-10, beside the checks and the objectives line.
+5. **Merge on green.** Squash merges only, linear history. Until 2026-12-09 a branch also had to be up to date with main, so the
+   merged tree was exactly the tree the pull request had proved. That rule was turned off for speed. Two changes that are each
+   green can now meet on main untested together. The answer is decided and not built: the full gates run on main itself, and
+   the cluster only follows a commit that passed ([How we work, section 11](how-we-work.html#11-fast-and-safe-delivery-on-trunk)).
 6. **Publish.** On a merge that touches what the cluster reads, a workflow on a hosted runner takes the tree from the commit
    with `git archive` (never from a working copy), renders every folder the site points at, refuses to go on if any Secret
    file is plaintext (after its own self-test proves it still catches planted plaintext), and pushes the tree as an OCI
-   artifact tagged with the commit. Then it moves the site's tag to that artifact. Its only credential is the workflow's own
-   token, scoped to write packages. App images are built and signed in a separate job, with a signing key that only main can
+   artifact tagged with the commit. Since 2026-12-08 the artifact is signed. Then the site's tag moves to it. App images are built and signed in a separate job, with a signing key that only main can
    use.
-7. **Pull.** In the cluster, the source controller polls the tag every 2 minutes and stores the artifact. The kustomize
+7. **Pull.** In the cluster, the source controller polls the tag every 2 minutes, checks the signature and stores the artifact. The kustomize
    controller applies it as a set of Kustomizations, each re-applied every 5 minutes, with prune on. They depend on each other:
    operators first, then the base, then admission policies, then the load balancer and ingress, then the tenants. Secrets are
    decrypted in the cluster, one unit per namespace. [Module 3](academy-flux.html) covers the order and why it is shaped that
@@ -172,7 +174,7 @@ Step by step, with what each part is for and what happens when it fails:
 
 ### The same change, in time
 
-End to end, the slow part is the proof, not the delivery. The kind gate takes about half an hour or more at home. After the merge, the
+End to end, the slow part is the proof, not the delivery. The kind gate takes about 20 minutes at home. After the merge, the
 publish step takes 18 to 28 s, the source controller notices the new digest within its 2-minute poll, and the Kustomizations
 apply in dependency order; merge to running was about 3 to 10 minutes on 2026-11-10/11. Every 5 minutes after that, each
 Kustomization applies the same state again, which is what puts a hand edit back.
@@ -185,12 +187,12 @@ The design only counts if each failure has a known behaviour.
 | --- | --- | --- |
 | A check or the gate goes red | Nothing merges, if the failing check is required. Three checks are required since 2026-12-10 (the checks bundle, the objectives line and the aggregate `ci-gate`, which needs every other job), so a red job in the pull request run blocks | The pull request page |
 | The home CI hosts are down | There is no hosted fallback. Jobs wait in the queue (up to 24 hours) and nothing merges | The runner liveness alert; alerts for queue age and all hosts down are not built yet (open) |
-| The publish step fails | The cluster keeps running the last artifact. Nothing new arrives | The workflow run; no alert |
+| The publish step fails | The cluster keeps running the last artifact. Nothing new arrives | The workflow run, and an e-mail at best. It does not reach the chat channel yet (open) |
 | The registry or the internet is down | The source controller keeps the last artifact it stored. The kustomize controller keeps applying it, so drift is still reverted to the last known state | Seen on a throwaway cluster on 2026-11-06: about 80 s to notice, and it told nobody. A rule for a source that is not Ready is written now (built), not yet seen firing on a real cut |
 | A Kustomization cannot apply | It reports not Ready; those that depend on it wait. Running workloads keep running | A rule fires after 15 minutes not Ready or suspended (built; seen firing on a scratch cluster on 2026-11-11 with its delay cut to one minute, and pending during the power-off drills of 2026-11-19) |
 | A pod's image is unsigned or off the list | Admission refuses the pod; the old pods keep serving | The refusal is in the ReplicaSet's events, and the Kustomization goes not Ready when its health check times out (not yet seen on the live site; the kind gate shows the refusal) |
 | A person edits a managed object by hand | Put back at the next apply | Flux records an event. The person loses their change |
-| A person creates an object git never mentions | Flux does not see it | Only the drift guard, run by hand (two live reads so far) |
+| A person creates an object git never mentions | Flux does not see it | The drift guard, every day since 2026-12-12. A finding raises an alert |
 
 A pull system is quiet when it breaks. It keeps doing the last right thing. That is good for the workloads and bad for the
 operator, which is why the alerts on the controller itself matter more here than they did with push.
@@ -201,14 +203,13 @@ How it is set up here, by role.
 
 - **The cluster.** K3s on six machines: three servers with embedded etcd that also run workloads, and three laptop agents. The
   API is reached through a floating virtual address, never through one node.
-- **The controller.** Flux, with its source and kustomize controllers, and since 2026-11-30 its helm controller for the four
-  operator and ingress charts. No image automation.
-  Image automation was left out on purpose: a bot that writes image tags back into git is a second writer.
-- **The source.** One OCI artifact in a registry, built from main. A throwaway kind site in CI reads the same tree, so the gate
+- **The controller.** Flux, with its source, kustomize and helm controllers. The helm controller came on 2026-11-30, for the four
+  operator and ingress charts. No image automation: a bot that writes image tags back into git is a second writer.
+- **The source.** One signed OCI artifact in a registry, built from main. A throwaway kind site in CI reads the same tree, so the gate
   rehearses what the live site runs.
 - **CI.** Since 2026-11-12 every pull request job runs at home, one fresh VM per job, behind an allow-list proxy, with no
-  secret inside and no route to the home network: the kind gate on the two iMac CI hosts, small jobs on those and an old
-  laptop. There is no hosted fallback: if the home hosts are down, jobs wait and nothing merges. The few jobs that hold a key or a write token
+  secret inside and no route to the home network: the kind gate on two old desktops, small jobs on those, an old laptop and a
+  small desktop. There is no hosted fallback: if the home hosts are down, jobs wait and nothing merges. The few jobs that hold a key or a write token
   (publish, image build and signing) run on hosted runners, on main only.
 - **Admission.** Kyverno, with a signature policy for first-party images and a digest-pinned list for vendor images.
 - **Secrets.** SOPS with age: ciphertext in git, decrypted by the controller in the cluster.
@@ -229,16 +230,14 @@ yet**:
 | Layer | How it changes today | Why | Status |
 | --- | --- | --- | --- |
 | Hosts: operating system, firewall, K3s install | Ansible playbooks pushed from the operator's workstation, `--check --diff` first | The pull alternative, a timer on each host running `ansible-pull` from main, is decided in a decision record and not built. It needs a deploy key and an identity per host, and its own stated cost is that a bad merge reaches every host within one interval | playbooks proven 2026-11-10 (six machines); timer **planned** |
-| Flux itself and the operators (admission engine, certificate manager, database operator, ingress) | A bootstrap script runs Helm and `flux install`, once | A controller cannot install itself first. The operators were left out of Flux for now | **built**; the script ran once, 2026-11-10. Operator changes since then are hand Helm upgrades from the workstation (for example the database operator's second replica, 2026-11-15) |
-| Flux's own version | Whatever the workstation's flux command line installed | Flux does not manage itself here. Its version is pinned nowhere in git; the drift guard prints it and nothing compares it | **open** |
+| Flux itself | A bootstrap script runs `flux install` from the workstation | A controller cannot install itself first. Its version is pinned nowhere in git; the drift guard prints it and nothing compares it | **built**; the version is **open** |
 | A handful of objects Flux needs to start: the decryption key, the registry read token, site settings, the load-balancer range, the first source and the root Kustomization | By hand, once | They carry what Flux needs before it can pull | **built**; ran once |
 | K3s upgrades | A playbook run from the workstation, one node at a time | On 2026-11-18 it moved the cluster one minor version and passed every gate, and for about two hours the nodes ran a version git did not yet name. The run record says partial: nine minutes after the last gate passed, a pod the gates did not check was crash-looping on a network policy gap, and the host check at the new version did not complete. A decision record proposes upgrade plans in git, applied by Flux through system-upgrade-controller | play ran once, 2026-11-18 (partial); Flux path **planned** |
 | The always-on Mac (the ops agent, an alert sender) | Playbook and script, pushed | It is outside the cluster, so Flux cannot reach it | **built**, pushed by design |
 
-One consequence was worth spelling out, and it is now closed. Until 2026-11-30 a Renovate bump to an operator's chart version
-landed in git and never reached the cluster, because nothing reconciled those charts. Since 2026-11-30 and 2026-12-01 Flux's
-helm controller holds all four (4 of 4 Ready, read 2026-12-04). The drift guard still compares each Helm release with its pin
-in git.
+**What left this table.** The four operators (admission engine, certificate manager, database operator, ingress) were installed by hand
+with Helm until 2026-11-30. A new chart version could land in git and never reach the cluster, and nobody was told. Since then
+Flux's helm controller holds all four. A new version is now an ordinary pull request.
 
 ## How we operate it
 
@@ -247,12 +246,11 @@ along with the time spent on it. This was learned live on 2026-11-10, when quota
 during the first bring-up were put back within minutes and the fix had to be redone in git.
 
 **Release an app version.** The image is built and signed on main. Today a person then copies the signed digest into the
-tenant entry in a second pull request. That hand-off is manual and nothing orders digests (open). V1.0's "a deploy rolled the
-cluster back" lesson has no rule yet on this platform ([going backwards](#what-pull-does-not-stop-going-backwards), above).
+tenant entry in a second pull request. That hand-off is manual, and nothing orders the digests (open, [going backwards](#what-pull-does-not-stop-going-backwards), above).
 
 **Roll back.** `git revert` the change, merge, wait for publish and the next poll. Flux does not roll back a failed rollout; it
-reports not Ready and leaves the decision to a person. The procedure is written and has not been rehearsed on the live site
-(open, as of the 2026-11-11 comparison).
+reports not Ready and leaves the decision to a person. The procedure is written. Moving back to an older signed artifact was shown on
+a throwaway cluster on 2026-12-12; a rollback on the live site has not been rehearsed (open).
 
 **Stop the controller in an incident.** `flux suspend kustomization <name>`, fix in git, then `flux resume`. A suspension is
 recorded, and one that must outlast a day is renewed in writing. The not-Ready alert's rule covers suspension (built). On a
@@ -263,9 +261,10 @@ minute. A suspension of a Ready Kustomization has not been shown to raise it (op
 unit's state and the revision it applied. The live count is on the [status page](status.html), not here, because a number
 written into prose ages. Alerts reach a chat channel on the owner's phone (the path proven end to end on 2026-11-16, with an
 off-site dead-man's switch that noticed a silenced heartbeat in about 10 minutes). Nothing pages through silent mode, waits for
-an acknowledgement or escalates (open, by the owner's choice for now).
+an acknowledgement or escalates (open, by the owner's choice for now). An all-clear message can be missed, so an alert may look open after it is
+solved (open).
 
-**Find drift git cannot see.** The drift guard runs read-only against the live site and reports live-only objects, orphans Flux
+**Find drift git cannot see.** The drift guard runs every day, read-only, against the live site and reports live-only objects, orphans Flux
 made, Helm releases off their pins, and any kind it could not read, because "I could not look" must never read as "no drift".
 
 **Rebuild from blank.** On 2026-11-10 six blank machines became a Ready K3s site by playbook, and Flux built everything else from
@@ -286,27 +285,27 @@ exist yet). [How we work, section 10](how-we-work.html#10-failure-scenarios-simu
 - A hand edit put back by Flux on the live site, 2026-11-10. Once, on one object, by accident; not a deliberate test. The kind
   gate tests revert and prune on purpose on every pull request that touches what the site reads.
 - The routine path needs no operator machine (2026-11-11).
-- The drift guard has read the live site by hand: on 2026-11-11 (no finding, after the allowlist was written) and on
-  2026-11-14 (no drift, 631 live objects of 87 kinds). Both runs used an admin credential, not the read-only identity a daily
-  job would use.
+- The drift guard, daily since 2026-12-12 with a read-only identity of its own, among the live guards. All guards were green on
+  2026-12-13, 14 and 15, and a skipped run raised its alarm on time on 2026-12-14. (By hand it had read 631 live objects
+  without drift on 2026-11-14.)
+- The artifact signed since 2026-12-08, and its signature checked by Flux before anything is applied, since 2026-12-13.
+- Updates that merge themselves on green: Renovate since 2026-12-08, for rebuilt images since 2026-12-28
+  ([why not before](lessons.html#20-a-rule-that-was-on-and-never-acted)). More: [how an update gets in](update.html).
 - The alert path to a person's phone, through chat, once, on 2026-11-16.
 
 **Not proven, with the failures:**
 
-- **The artifact is not signed, and Flux verifies nothing on it.** It is read through a moving tag. Whoever can write that
-  package, or merge to main, decides what the cluster runs. Admission checks images, not the artifact. Signing it and verifying
-  it in Flux, or pinning a digest, is the stated next step (open). *Update 2026-12-14:* signed by digest since 2026-12-08, and Flux on the home site checks the signature before it applies anything since 2026-12-13. The tag still moves; whoever can merge to main still decides what is signed.
-- **ci-gate was not a required check until 2026-12-10** (required since). On 2026-11-10 a test on a throwaway ruleset showed that after the CI fallback, a
-  cancelled run's red result won over a green re-run, and the pull request stayed blocked 28 minutes after the green result
-  existed. So two other checks are required, and a red job outside them does not block a merge by itself. The fallback itself
-  was removed on 2026-11-12. It stayed not required until the owner made it the third required check on 2026-12-10; the test has
-  not been re-run against the new setup (open).
+- **Older can replace newer.** The artifact is still read through a moving tag, and an older signed one is as valid as the newest. That
+  the live site refuses an unsigned artifact has been shown on a throwaway cluster only.
+- **The merged tree is not always the tested tree** since 2026-12-09 (step 5 above).
+- **ci-gate took a month to become required.** On 2026-11-10 a test on a throwaway ruleset showed that a cancelled run's red result won
+  over a green re-run, and the pull request stayed blocked 28 minutes after the green result existed. It is required since 2026-12-10; the
+  test has not been run again on the new setup (open).
 - **Merges need 0 approvals.** The owner reads important changes, and a reviewer identity for an agent is planned. Branch
   protection on main itself has never been tested by a refused merge; a throwaway ruleset was.
-- **The drift guard runs daily since 2026-12-12**, among seven live guards; each failing guard raises an alert, and a missed run raised its alarm on time on 2026-12-14. A clean daily drift result is still owed. *On 2026-11-20: two live reads by hand, no daily job.*
-  V1.0's daily guard ran red from 2026-11-02 to 2026-11-09 and nobody read it, so a guard without delivery is worth little.
-- **Renovate acts since 2026-12-08** (live): patches and digests merge themselves on green, and everything else waits for the owner's tick. *Update 2026-12-15:* every night instead of on Mondays, and minor updates of the apps' Java libraries and patches of the dashboard, log and trace services now merge themselves too ([how an update gets in](update.html)). *Update 2026-12-28:* digests did not merge themselves until this day ([why](lessons.html#20-a-rule-that-was-on-and-never-acted)). *On 2026-11-20 it was configured and not yet seen acting.*
-- **The edges are pushed** (hosts, bootstrap, operators, K3s upgrades): the table above.
+- **A failed scheduled job, or a failed publish, does not reach the chat channel yet** (open). V1.0's daily guard ran red from 2026-11-02
+  to 2026-11-09 and nobody read it, so a guard without delivery is worth little.
+- **The edges are pushed** (the hosts, Flux itself, K3s upgrades): the table above.
 - **The kind gate fails for its own reasons too.** On 2026-11-09 five gate runs in 83 minutes, on two branches, gave one green
   and four reds in four different places (the backup drill, a latency check, the fuzz test, the site build). The backup drill's
   red was put down, from the logs and not proved, to a race in the gate's own script, which was then changed. Each needed its own diagnosis, and a re-run is
@@ -316,8 +315,7 @@ exist yet). [How we work, section 10](how-we-work.html#10-failure-scenarios-simu
 
 **The proof culture, in four rules.** A claim lands as a measurement, with a date. A failed run gets a record too, and a record
 is never edited to turn a fail into a pass. A test counts only once it has been seen to fail on purpose. And a referee that is
-read after the decision is not a referee: on 2026-11-20 a step was merged in the same command that read the previous step's
-referee, and the rule became "read the referee, then merge".
+read after the decision is not a referee ([the slip that taught us](lessons.html#16-read-the-referee-before-you-merge-the-next-step)).
 
 ## Try it yourself
 
@@ -327,7 +325,7 @@ removed object, and keeps going when its source disappears. You need Docker, [ki
 in place of `kind` in steps 1 and 7. About 20
 minutes.
 
-**1. A cluster, a registry it can reach, and Flux with the same two controllers as here.**
+**1. A cluster, a registry it can reach, and Flux with two of the three controllers used here.**
 
 ```bash
 kind create cluster --name academy
@@ -447,22 +445,9 @@ the `live` tag, and what stops them? What does the cluster run if two people pub
 
 ## Further reading
 
-**The learning path.** The modules follow the change in this page's order:
-
-1. [CI at home](academy-ci.html): one fresh VM per job, the two pools, the gate, merge on green.
-2. Supply chain: SBOMs, the scan and its triage, signing, the signature checked again at admission (planned).
-3. [Flux and GitOps](academy-flux.html): the artifact, Kustomizations in order, drift, what Flux does not own.
-4. The K3s cluster: servers and embedded etcd, the API's virtual address, upgrades node by node (planned).
-5. Network and DNS: the pod network, default-deny, DNS on every node and the 51-second stall (planned).
-6. Admission: policies, audit before refuse, policy reports (planned).
-7. Data: the Postgres operator, poolers, backups and their copies, restore drills (planned).
-8. Identity: the login service, its database, sessions across replicas (planned).
-9. Observability: metrics, alerts, logs, traces, probes, the heartbeat (planned).
-10. Secrets: SOPS and age, key custody, rotation (planned).
-11. Breaking it on purpose: simulate first, then power-off drills, and records as proof (planned).
-12. AI in operations: the analyst, the reviewer, evaluation, what stays local (planned).
-
-The full list with its state is on the [Academy](academy.html) page.
+**The learning path.** Next come [CI at home](academy-ci.html) and [Flux and GitOps](academy-flux.html). Two more modules are in draft:
+[the K3s cluster](academy-cluster.html) and [data](academy-data.html). The full list, with what is still planned, is on the
+[Academy](academy.html) page.
 
 **On this site.**
 

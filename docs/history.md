@@ -183,7 +183,7 @@ Three phone apps moved in, a robot learned to draw, and the owner's own daily us
   [one ride measured against a bike computer](apps.html#one-ride-against-a-bike-computer).
 - **2026-12-28.** Events in Talk can be planned ahead. The second copy of Loc8's and Talk's backups forgets after 7 days, as the apps
   promise. Rebuilt base images merge themselves. A date that comes near sends a message and no longer stops every change. An admin page for
-  the three apps is in the cluster and not open yet: settings and counts, never messages or positions. And every page here was read
+  the three apps is in the cluster and cannot be opened yet. It will never show messages or places. And every page here was read
   against what really runs. Many were a month old, so the first ones were written again, shorter.
 
 

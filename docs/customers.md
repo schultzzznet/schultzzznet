@@ -4,12 +4,12 @@ description: "Security notices, known issues with their fix plans, how updates a
 tldr_what: "The page for anyone who uses what this platform builds: dated security notices, known issues with their fix plans, how updates arrive, and how to report a problem. There are no customers yet; the page exists so the answers are ready when the first one comes."
 tldr_why: "Customers ask the same things: is my data safe, what is broken and when is it fixed, what should I update, and who do I tell. Here each answer is dated and says planned, in progress or fixed, like the rest of the site."
 tldr_use: "A pattern for a customer page started before the first customer: numbered notices and known issues, each with a status word and a next-update date, drawn from one checked data file, and no detail of an open weakness."
-reread: 2026-12-22
-body_read: 2026-12-07
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**What it is:** started 2026-12-07, before there are any customers. No app on this platform is released; the three phone apps can be used away from home, by their owner's own devices only. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
+  - "**What it is:** started 2026-12-07, before there are any customers. No app is released; Warn, Loc8 and Talk are used by their owner only, and none is end-to-end encrypted yet. Each security notice (SN-nnn) and known issue (KI-nnn) has a number that is never reused, a status word and a dated history, drawn from one data file a check holds to the page."
   - "**Notices:** SN-002, a post-quantum readiness review (2026-12-07), **planned**, nothing for anyone to do; SN-001, High-severity findings in a TLS library inside internal tools (2026-12-06), **fixed**: two of our images since 2026-12-06 and a third component since 2026-12-17, confirmed by a scan of everything that runs on 2026-12-22."
-  - "**Known issues,** KI-001 to KI-009, 3 **in progress** and 6 **open**: losing one machine can still stop an app for a while, a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts reach a chat channel and page nobody, and there is no off-site backup copy. Each has its plan and a link."
+  - "**Known issues,** KI-001 to KI-009, 4 **in progress** and 5 **open**: losing one machine can still stop an app for a while, a database failover took about 74 s against a 30 s target, only the newest backup is shown to restore, alerts reach a chat channel and page nobody, and the off-site backup copy is untested. Each has its plan and a link."
   - "**Updates:** every image of ours is scanned before it is signed, our images pinned to one exact build are scanned again every day, and so is every running image since 2026-12-15 (weekly before); a fixed High or Critical finding fails unless a dated loan accepts it. Recent upgrades were rehearsed on a test cluster first. No response time or certification is promised."
   - "**Following and reporting:** each item has a public issue titled with its number, comments locked so only the owner posts (since 2026-12-07). Following an issue or using a form needs a free account where the repository is hosted. A problem with a known issue or the site goes in a public form; a security problem, or anything about a security notice, only through the private route its security policy names."
 ---
@@ -28,8 +28,8 @@ its effect and its plan.*
 
 ## What this page is
 
-There are no customers yet. No app on the platform is released and none is in an app store. Loc8, Warn and Talk can be used away
-from home, but only by their owner's own devices ([the apps](apps.html), read 2026-12-27). The point of the platform is to make an app and
+There are no customers yet. No app on the platform is released and none is in an app store. Warn, Loc8 and Talk run for one
+user, their owner, on two phones, at home and away ([the apps](apps.html), read 2026-12-28). The point of the platform is to make an app and
 keep it running for years. When that app has users, they will want to know what is wrong, what is being done about it,
 and what they should do. This page is where that goes, so it is in place before anyone asks.
 
@@ -41,6 +41,15 @@ to it instead of repeating it.
 **How often it is reviewed.** When a notice is added or changes status. Apart from that, the site's own guard fails the
 build if this page's summary has not been checked again within 45 days, or its body within 60, so it cannot quietly go
 stale.
+
+## Who can see your data
+
+As of 2026-12-28, with one user, the owner:
+
+- **None of the apps is end-to-end encrypted yet.** The server can read messages and positions. For Talk the encryption is planned, and nobody else gets in
+  before it is there.
+- **An admin page for support** cannot be opened yet. It will never show messages or places ([its limits](apps.html#one-admin-page-and-what-it-cannot-see)).
+- **What is kept, for how long, and what goes when you delete your account** is on [Compliance](compliance.html), app by app, with what is missing.
 
 ## Numbers, and how to follow an item
 
@@ -159,7 +168,7 @@ Each line says how far it goes and when it was read.
 - **Every image of ours that runs is scanned again every day,** with that day's vulnerability database, and its
   signature is checked again, so a flaw published after an image was built shows up the next day. **Every image that
   runs,** vendor images included, is scanned in the cluster every day since 2026-12-15 (once a week before). Both scans found real problems on their first
-  runs, on 2026-11-29; the fixable ones were fixed the same day ([Now](now.html)). A vendor image's High or Critical
+  runs, on 2026-11-29; the fixable ones were fixed the same day ([one of them in full](near-miss.html)). A vendor image's High or Critical
   finding without a known exploit does not fail that scan; it goes into a ranked list that drives the next update.
 - **Dependency updates** arrive as pull requests from Renovate, an update bot, and pass the same checks as any change.
   Since 2026-11-28 patch and digest updates of ordinary dependencies are set to merge themselves, after a three-day wait
@@ -171,18 +180,18 @@ Each line says how far it goes and when it was read.
   hand; the first one merged itself on 2026-12-08, the first rebuilt image on 2026-12-28. The rule is to go up a version: a pin needs a
   stated reason and an expiry ([How we work](how-we-work.html)).
 - **Vendor images** may run only from a closed list, each fixed to one exact build. Their vendors' signatures are
-  checked when they are admitted since 2026-12-03. Refusing an image that fails the check is the next step
-  ([Now](now.html), [DevSecOps](devsecops.html)).
+  checked when they are admitted since 2026-12-03. A failed check is only reported so far; refusing the image is the next step
+  ([DevSecOps](devsecops.html)).
 - **Upgrades are rehearsed before they run live, more and more.** The Kubernetes minor upgrade of 2026-11-18 was dry-run
   first; it went through in part, and a network policy gap showed after it. The edge router and the admission engine
   are installed and upgraded from git, each rehearsed on a test cluster first (2026-12-01), and the recent database
   changes were tried on a test cluster first (2026-12-02 and 2026-12-03). Since 2026-11-20 the rule is that a failure
   scenario is rehearsed on a simulated cluster before it runs live; the nightly suite on a cluster shaped like home is
-  planned, not built ([Lessons](lessons.html), [How we work](how-we-work.html), [Now](now.html)). The order of work is
+  planned, not built ([How we work](how-we-work.html)). The order of work is
   build, then break, then upgrade: an upgrade runs only on a cluster that has survived losing a machine
   ([Progress](progress.html)).
-- **Not there yet.** Updates of the machines' operating systems on a fixed schedule are planned
-  ([The estate](index.html), [Compliance](compliance.html)).
+- **Not there yet.** Updates of the cluster machines' operating systems on a fixed schedule are planned
+  ([Compliance](compliance.html)).
 
 ### What users should do
 
@@ -234,6 +243,6 @@ Each page carries its own dates and says what is proven and what is not.
 | Are the numbers real? | [Status](status.html): figures read off the running platform by a script, with the method beside each one. A guard fails the build when they are more than three weeks old. |
 | Where does the work stand? | [Progress](progress.html): the build order, the drills and the single points of failure, as counts on a stated day. |
 | How are changes made, checked and recovered? | [How we work](how-we-work.html): how changes are made, checked, approved, broken on purpose and recovered, each marked proven, built, planned or open. |
-| What about the law: GDPR, the EU Cyber Resilience Act, licences? | [Compliance](compliance.html): graded against a stated target in public, including where it falls short. Account deletion in the login service is live since 2026-11-16. |
+| What about the law: GDPR, the EU Cyber Resilience Act, licences? | [Compliance](compliance.html): graded against a stated target in public, including where it falls short. It says for each app what goes when an account is deleted, what was seen working, and what is missing. |
 | How is AI used, and what data may leave? | [Alerting and monitoring](aiops.html): the operations agent reads the platform and acts on nothing. Since 2026-12-07 the owner can ask a small hosted model for a second answer, one chosen question at a time; nothing is sent automatically. Before anything leaves, a filter in code replaces addresses and removes versions, and secrets, raw log lines and questions about login data never go out; the agent never reads the login service's logs. Hard caps hold the spend, and every call is logged. |
 | How is AI used to build it? | [AI in development](ai-dev.html): AI-written changes walk through the same checks as anyone's, and merge only when the owner asks. |

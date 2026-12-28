@@ -31,17 +31,17 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-28 20:40 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-28 21:20 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
 **Running now:**
 
 - Every page here is being read against what really runs, and made shorter. The first pages are done; apps and privacy come next.
-- The chat app's database is joining the weekly restore test.
+- The chat app's database joined the weekly restore test on 2026-12-28 and passed its first run, started by hand.
 - The chat app is in daily use on the owner's own accounts. Events planned ahead are on the phones and are tried next.
 - The location app and the road-hazard app are in daily use by their owner, on two phones, to find what breaks in real life.
-- One admin page for the three phone apps runs at home and cannot be opened yet. It shows accounts and how the apps run, and can delete an account or a group. It never shows messages or places, and each look at a person is logged. It is switched on step by step.
+- The admin page for the three phone apps cannot be opened yet. It will never show messages or places ([its limits](https://schultzzznet.github.io/schultzzznet/apps.html#one-admin-page-and-what-it-cannot-see)).
 - A real robot mower has been opened and measured, and a second test rover is planned around its motors. The first one stays as the reference ([The robot mower](https://schultzzznet.github.io/schultzzznet/mower.html)).
 
 **Waiting on the owner:**
@@ -82,7 +82,8 @@ Earlier claims that were false are listed on [History](https://schultzzznet.gith
 ## What is not there yet
 
 - **Zero loss is not promised.** No drill on the current cluster lost an acknowledged write, but that is a result, not a
-  guarantee. There is no off-site backup copy: the second copy sits on a NAS in the same house. Point-in-time recovery and a
+  guarantee. There is a third backup copy outside the house since 2026-11-17, from which no restore has been
+  tried. Point-in-time recovery and a
   total-loss restore are untested.
 - **Not highly available throughout.** The register of single points holds 30 rows: 15 accepted, 1 fixed and 14 open. A row is
   fixed only when a machine is switched off and the app goes on. [Reliability](https://schultzzznet.github.io/schultzzznet/reliability.html)

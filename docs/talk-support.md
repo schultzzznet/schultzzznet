@@ -1,16 +1,16 @@
 ---
 title: "Talk: support"
-description: "Help for Talk, a planned private group messenger: joining, tracking, deleting your data, losing a phone, and how to reach a person. Written before the app exists."
-tldr_what: "The support page for Talk, a planned private messenger for groups. It says how joining, tracking and deleting will work, and where to ask for help. A first version is used by its owner only, so most answers are what is planned."
-tldr_why: "An app store listing needs a support address from day one. This page is written before the app exists, and says plainly that it is planned, so nobody reads a promise as a feature."
-tldr_use: "A place to find what to do when you cannot join, want to stop being tracked, want your data or want it gone. The same page is the support link of the app's store listing."
-reread: 2026-12-27
-body_read: 2026-12-27
+description: "Help for Talk, a group messenger in the making that only its owner uses so far: joining, being on the map, deleting your data, losing a phone, and how to reach a person. Each answer says what works today and what is planned."
+tldr_what: "The support page for Talk, a messenger with a live map for groups. Only its owner uses it so far, so this page is ready before the first user is. Each answer says what works today and what is planned."
+tldr_why: "An app in a store needs a place to ask for help from its first day. This one is written early and keeps today and the plan apart, so nobody reads a promise as a feature."
+tldr_use: "Find out how to join a group, get off the map, delete your data, or reach a person."
+reread: 2026-12-28
+body_read: 2026-12-28
 summary:
-  - "**Status, 2026-12-27:** a first version of Talk runs, for its owner only. The answers below describe how the app is designed to work. When it exists, each answer is re-read against the app and dated."
-  - "**Contact:** email support@schultzzz.net for help; a problem with the site or a question can also go through the public forms named on the Customers' corner page. A security problem goes only to the private route that page names, never by this address."
-  - "**What you can do yourself, as designed:** leave a group, leave out one event, stop tracking, delete your own track, report a message, block a person, download your data and delete your account, all inside the app."
-  - "**Limits:** with end-to-end encryption we cannot read your messages, so we cannot recover them if you lose every phone without the recovery key, and we cannot see a report's text unless it is sent to us."
+  - "**Status, 2026-12-28:** Talk runs for its owner only. You cannot install it yet."
+  - "**Contact:** support@schultzzz.net for help. A security problem goes only through the private route on the Customers' corner page, never to this address."
+  - "**What you can do yourself today:** leave a group, get off the map, delete a message, your route or your account."
+  - "**Planned, not built:** end-to-end encryption, a recovery key, reporting a message, blocking a person, downloading your data."
 ---
 
 # Talk: support
@@ -19,64 +19,46 @@ summary:
 
 {% include in-short.html %}
 
-**Status, 2026-12-27: a first version of Talk runs, for its owner only.** The answers below describe how the app is designed to work, so you can see
-what to expect. They are not yet a description of an app you can install. See [the Talk page](talk.html).
-
 ## How to reach a person
 
-- **Email:** support@schultzzz.net. Say which phone and which version of the app you use, and what you did. Never put a password,
-  a recovery key or security details in an email.
-- **A problem with this site, or a question:** the public forms linked from the [Customers' corner](customers.html).
-- **A security problem:** only through the private route named in the Customers' corner. Do not use the email address for it.
-- A message is read by a person. No answering time is promised, and none is claimed.
+- **Email:** support@schultzzz.net. Say which phone and which version of the app you use, and what you did. Never put a password, a recovery key or security
+  details in an email.
+- **This site, or a question:** the public forms linked from the [Customers' corner](customers.html).
+- **A security problem:** only through the private route named there.
+
+A person reads each message. No answering time is promised.
 
 ## Joining a group
 
-- **You need an invite.** Talk is invite-only. Someone in the group shows you a QR code or sends you a link. Scan it or tap
-  it; there are no codes to type.
-- **It does not work?** Ask for a fresh invite: an invite can expire. Check that the app is up to date.
-- **An account** is made by joining. No phone number, no national identity number and no email address is asked for.
+- **You need an invite.** Someone in the group shows you a QR code or sends you a link. There are no codes to type.
+- **It does not work?** Ask for a new invite. One lasts up to 30 days, and a new one replaces the old.
+- **Your account:** today the owner makes each one, and nobody can sign up. *Planned:* an account made by joining, with no phone number, email address or national identity number.
 
-## Tracking
+## Being on the map
 
-- **When am I tracked?** Only when an event of a group is live, and only if you agreed once, for that group, to be tracked
-  while an event is live. You can switch that off for the group at any time in the group's settings, or leave one
-  occurrence out.
-- **It stops by itself** at the end time of the occurrence.
-- **Phone settings** control whether the app may use your location in the background. Talk asks for it with a plain
-  explanation. You can use the chat without it.
+- **When am I on it?** Only while an event of the group is on, after you said yes for that group, and after you opened Talk during the event.
+- **How do I stop?** Tap "Not me today" for one event. In My account you can take your yes back for the whole group. You can still use the chat and see the map.
+- **Does it stop by itself?** Yes, when the event ends. An event with no end time goes on until somebody ends it; Talk asks you every 4 hours.
+- **Why was I not told of an event?** There are no push messages. A phone hears of a planned event only when Talk has been open since it was planned.
+- **I cannot write in an event's chat.** It closes 24 hours after the event. Write in the group's chat.
 
-## Your results and your track
+## Your route and your data
 
-*Today (2026-12-27):* the first version shows only your own route at an earlier event. It is kept on your phone, and *Delete my
-route* on the event's page removes it. The rest of this section is the design.
+- **Your route** at an earlier event is on your phone only, and *Delete my route* on the event's page removes it. The server deletes the places it was sent after 7 days.
+- **Delete my account** is in My account. [What goes, what stays and for how long](talk-privacy.html#deleting-your-account).
+- *Planned:* results for the whole group, where you will be able to delete your own, and *Download my data*.
 
-- After an event, your track and numbers are kept in the group's encrypted history, which only the group's members can read.
-- You can delete your own track from the result page. The group owner can delete a result of the group.
-- How long results are kept is not final. Proposed: until you or the group owner delete them.
+## A message that should not be there
 
-## Your data
-
-- **Download my data:** in the app's settings. The file is made on your phone from what it can read, and it is only sent
-  anywhere if you send it. The server's part of the file lists what it knows about you: your account, devices, group
-  memberships, and the times and sizes of what you sent.
-- **Delete my account:** in the app's settings. This removes what the server holds about you. Copies already on other
-  members' phones stay on those phones, as with any end-to-end encrypted messenger.
-
-## Reporting and blocking
-
-- **Report a message:** press and hold it. The messages you pick are sent, decrypted from your phone, to the group's admins.
-  In a chat with one other person, who has no admin, the report goes to the person who runs Talk.
-- **Block a person:** from their profile. They cannot start a chat with you.
-- Reports about unlawful or harmful content are answered; no answering time is promised until one is measured.
+- **Today:** you can delete your own messages. The group's owner and admins can delete any message and take a person out of the group.
+- *Planned:* you will be able to report a message to the group's admins, and to block a person. In a chat of two, the report will go to the person who runs Talk.
 
 ## Losing a phone
 
-- Each phone has its own keys. A new phone joins by re-scanning an invite or by restoring from your recovery key, which you
-  are asked to save when you start.
-- **If you lose every phone and have no recovery key, the history cannot be read again.** We cannot help with that: we
-  never had the key. This is the price of end-to-end encryption.
+- **Today:** sign in on the new phone. The server has the messages of up to the last 30 days. Older ones, and your routes, were only on the lost phone.
+- *Planned, with the encryption:* a recovery key, which you save when you start. If you then lose every phone and the key, nobody will be able to bring your
+  messages back, and neither will we. That will be the price of the encryption.
 
 ## Privacy
 
-What is collected, and why: [the privacy page](talk-privacy.html), a draft until the app exists.
+What the server can read today, and what it will no longer read later: [the privacy page](talk-privacy.html), a draft.

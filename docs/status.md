@@ -8,7 +8,7 @@ reread: 2026-12-28
 body_read: 2026-12-28
 summary:
   - "**What it is:** the one page where the figures come from a script, with the method beside each. It is a snapshot, not a feed, and it says nothing about uptime: the cluster dates from 2026-11-10."
-  - "**Restore drills pass, on small databases:** a weekly job restores the databases of Warn, Loc8 and the login service. Talk's was restored once by hand (2026-12-22) and is joining the job. A restore by hand on 2026-11-24 passed only in part. No off-site copy and no total loss has been tried."
+  - "**Restore drills pass, on small databases:** a weekly job restores the databases of Warn, Loc8 and the login service. Talk's joined on 2026-12-28 and passed its first run, started by hand. A restore by hand on 2026-11-24 passed only in part. No restore from the third copy, outside the house since 2026-11-17, and none after a total loss has been tried."
   - "**Failure drills:** 15 of 17 software drills passed (2026-11-16 and 17). Of 7 power-offs up to 2026-12-03, 2 passed, 4 passed in part and 1 failed. No acknowledged write was lost ([Progress](progress.html#drills))."
   - "**Single points of failure:** 30 rows, 15 accepted, 1 fixed and 14 open. The fixed one is cluster DNS, by a power-off on 2026-11-25."
   - "**Known gaps:** a new pod is open for 1 to 3 seconds before its network rules apply (probe failed 2026-11-10), and alerts reach a chat channel but wake nobody."
@@ -98,7 +98,7 @@ A record shows one test on one day, not that the system keeps passing.
 - **Restore.** Latest drill on record: {{ s.evidence.restore_drill_home_last }}, **{{ s.evidence.restore_drill_home_result }}**. Since 2026-12-09 a
   weekly job restores databases into a scratch cluster and compares them with the live ones. The first, by hand: Warn's in
   about 60 seconds (2026-11-10), the login service's in 81 seconds, 13 MB (2026-11-15). Not shown: real size,
-  point-in-time recovery, an app running on the restored database, a total loss, an off-site copy.
+  point-in-time recovery, an app running on the restored database, a total loss, the third copy, outside the house since 2026-11-17.
 - **Host layer.** Rehearsed {{ s.evidence.host_rehearsal_date }}, **{{ s.evidence.host_rehearsal_result }}**: three virtual machines to a
   cluster in 4 minutes 11 seconds, after failed runs that exposed four defects. Not shown: real machines, or a node failure.
 - **Failure drills.** Counts and results are on [Progress](progress.html#drills). On 2026-11-19 a power-off stalled cluster DNS for

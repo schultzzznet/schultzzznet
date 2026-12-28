@@ -274,7 +274,8 @@ the survivor is the one that drops?
   restored on 2026-11-15, one restore ran on a throwaway cluster on 2026-11-22, and one on
   2026-11-24 passed only in part: an older backup stopped silently at a write-ahead-log segment
   the object store listed but could not serve, and the segment was put back. A second copy of
-  the backups sits on the house NAS since about 2026-11-24; there is no off-site copy. In the
+  the backups sits on the house NAS since about 2026-11-24, and (*added 2026-12-28*) there is a third copy outside
+  the house since 2026-11-17, from which no restore has been tried. In the
   software failure drills of 2026-11-16/17, a database primary failover took 48.6 seconds, then
   27.9 seconds after a fix to the connection pooler, and no acknowledged write was lost.
 - **Service levels:** I had **no record of an enforced SLO** on the new platform on 2026-11-11; the fault injector's

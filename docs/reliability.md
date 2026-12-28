@@ -10,7 +10,7 @@ summary:
   - "**Single points:** 30 rows, 15 accepted, 1 fixed and 14 open. The fixed one is cluster DNS, by a power-off on 2026-11-25. A point on an app's own path is never accepted, and only a power-off makes a row fixed."
   - "**The biggest finding:** two DNS replicas looked highly available and stalled lookups for 51 s when a machine lost power (2026-11-19). The fix, DNS on every node, is live since 2026-11-20 and proven by the power-off of 2026-11-25."
   - "**The biggest gap:** when the machine of a database primary dies, writes stop for about 74 s against a 30 s target (2026-12-03). None of 4,612 acknowledged writes was lost."
-  - "**Backups:** a weekly job restores the databases of Warn, Loc8 and the login service and compares each with the live one. Talk's was restored once by hand and is to join. There is no off-site copy yet."
+  - "**Backups:** a weekly job restores the databases of Warn, Loc8 and the login service and compares each with the live one. Talk's joined on 2026-12-28 and passed its first run, started by hand. There is a third copy outside the house since 2026-11-17, from which no restore has been tried."
 ---
 {% assign ev = site.data.stats.evidence %}
 {% assign ob = site.data.stats.observability %}
@@ -46,7 +46,7 @@ From a phone to a write. Warn, Loc8 and Talk are built the same way; each has it
 | Connection pooler | 2 per app database, on two machines; the login service connects directly | the other pod | writes back within 10 s | pod kill proven; power-off missed the target |
 | App databases and login database | 3 instances each, on three machines | a standby | 30 s, no committed write lost | Warn's: no write lost, target missed at a power-off. Login's: pod kill proven. Loc8's and Talk's: built |
 | Database operator, backup plugin | 2 each | the other | 30 s | operator proven by pod kill; plugin missed |
-| Backup store | 1, copied hourly to a NAS in the same house | nothing | at most 5 minutes of data lost | accepted |
+| Backup store | 1, copied hourly to a NAS in the house, and from there to a copy outside it | nothing | at most 5 minutes of data lost | accepted |
 
 A write counts only when a second instance has it too. Since 2026-12-03 for Warn, 2026-12-09 for the login service, and from the
 first day for Loc8 and Talk, a standby is promoted only when no acknowledged write can be missing from it.
@@ -118,15 +118,16 @@ machines at once; a power cut of the whole site and the cold start after it; a n
 | 2026-12-15 | Loc8's first backup, by hand | pass: 62 s |
 | 2026-12-16 | Loc8's, first run of its weekly job, started by hand | pass: 354 s, equal to the live database |
 | 2026-12-22 | Talk's first backup, by hand | pass: 76 s, almost no data in it |
+| 2026-12-28 | Talk's, first run of its weekly job, started by hand | pass: 360 s, equal to the live database, almost no data in it |
 
 **The weekly restore drill** takes the newest nightly backup, restores it into a scratch cluster, compares it with the live
-database, checks it for corruption and deletes it. It covers Warn, Loc8 and the login service; Talk is to join. These are
+database, checks it for corruption and deletes it. It covers Warn, Loc8, the login service and, since 2026-12-28, Talk. These are
 megabytes, not a full-size restore. The count of 4 above leaves out V1.0's restores, the one of 2026-11-24, which ran off the
 cluster, and the first ones of Loc8 and Talk, by hand.
 
-**Two copies run, both in one house:** the store, and a NAS that pulls from it every hour with a read-only key. Since 2026-12-28 the NAS keeps 7 days of
-Loc8's and Talk's backups; Warn's and the login service's it keeps for good. **Open:** an off-site copy, a restore to a chosen
-moment, and a restore after a total loss.
+**Three copies.** Two are in the house: the store, and a NAS that pulls from it every hour with a read-only key. Since 2026-12-28 the NAS keeps 7 days of
+Loc8's and Talk's backups; Warn's and the login service's it keeps for good. There is a third copy outside the house since 2026-11-17, from which no restore has been tried
+([who could read it, and how long it keeps](compliance.html#deleting-by-age)). **Open:** a restore from that copy, a restore to a chosen moment, and a restore after a total loss.
 
 ---
 
