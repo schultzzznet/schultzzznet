@@ -52,7 +52,7 @@ Most of the trouble below comes from that.
 | Two copies of the system | The kernel is doubled too, so the choice is made before Linux runs, by the board's own boot loader |
 | A way back | A new copy is on trial. If it crashes, hangs, or cannot be reached over the network, the board must return to the old one with nobody there |
 | Card and SSD | The disk has another name on each. The system finds out at every start which one it runs from |
-| Wi-Fi by itself | The same signed image goes on every robot, so the password can never be in it. It is typed once, reaches one card, and moves to a place only the system can read |
+| Wi-Fi by itself | The same signed image goes on every robot, so neither the name of the network nor its password is in it. Both are typed once, reach one card, and move to a place only the system can read |
 | Proof | The finished image is opened and checked before anybody writes it to a card |
 
 ## One evening to the next
