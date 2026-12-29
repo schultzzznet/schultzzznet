@@ -190,6 +190,13 @@ expect and check for.
 
 ---
 
+## One hard job, start to finish
+
+The best example so far (2026-12-29): a Linux image of our own for a new robot computer, across three machines, started on the real board at
+the first try. [The whole story](one-image.html), with six mistakes and what caught each.
+
+---
+
 ## Local models against a cloud model, on our kind of code (December 2026)
 
 *Added 2026-12-21; measured 18 to 21 December 2026.* Can a model that runs at home do real engineering work here? Three tests
