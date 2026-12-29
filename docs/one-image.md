@@ -9,6 +9,7 @@ summary:
   - "**The job:** a bootable Linux image for a Raspberry Pi 5, with two copies of the system, a way back after a bad update, and Wi-Fi that joins by itself. Built with Yocto, which compiles all of it from source."
   - "**The result (2026-12-29):** it started on the real board at the first try, just under 20 hours after the first line was committed, a night included. Nearly three hours later it ran from the SSD, also at the first try."
   - "**The method:** try the whole thing on a stand-in first. The AI chose that by itself, and the owner calls it the strongest part of the story."
+  - "**The learning:** the larger gain is not speed. It is the jobs that would never have been started."
   - "**The mistakes:** seven are listed, with what caught each. One cost the owner two long waits."
   - "**Not proven yet:** an update with its way back on this board, the camera, and an image for the Pi 4. It is not \"fully secure\", and the page says what is missing."
 ---
@@ -72,6 +73,34 @@ what stood in writing: the code, the tests, the notes, and a list of what a real
 
 ---
 
+## And a second computer inside
+
+The robot has two computers. The Raspberry Pi runs Linux and does the thinking. A small chip, an ESP32, will drive the motors: it runs its own
+firmware on a real-time system (FreeRTOS), because a motor must stop in time, also when Linux is busy or has crashed.
+
+So one robot needs two builds, by two different tool chains, and they must fit together:
+
+| | Raspberry Pi 5 | ESP32 |
+|---|---|---|
+| Runs | Linux, built from source with Yocto | Firmware on a real-time system |
+| Its job | Seeing, planning, network, updates | Motors, sensors, and stopping in time |
+| How new software gets in | A signed package over the Wi-Fi | Through the Pi, over USB |
+
+On the first robot one signed package carries both, and the Pi writes the chip's firmware at every start, so the two are always in step
+([how that works](robot-software.html)). The new robot has other wiring, and its real firmware waits for measurements on its motors. Until then the
+image leaves the chip alone, on purpose: the wrong firmware could switch the wrong pin.
+
+**Its first words.** The same evening the owner asked for something small: let the blue light on the chip morse "hello world".
+Written, tested without the chip, built on the Mac, sent over the Wi-Fi to the Pi and from there into the chip:
+
+```
+.... . .-.. .-.. ---   /   .-- --- .-. .-.. -..
+```
+
+The AI read the same words over USB, every 17.7 seconds, just as the arithmetic said. It could not see the light. The owner could: it blinks.
+
+---
+
 ## Seven mistakes, and what caught them
 
 | The mistake | What caught it |
@@ -106,6 +135,21 @@ it cannot see that a card is in the wrong slot.
 
 **What stayed with the person.** What to build. What may be erased. Every password. The hardware. And asking "twice, on two different cards?",
 which was the clue.
+
+## The real change: what is worth starting
+
+> It would have taken me months, if I had ever completed it. In fact I would probably never have considered it at all.
+>
+> *The owner, the same evening*
+
+The time saved is the smaller half. **The larger half is the list of things nobody would have started**: too big, too complicated, too many
+things to learn first. That list is now worth reading again.
+
+Marty Cagan puts it as knowing what has [only just become possible](https://www.svpg.com/the-most-important-thing/): that is where the best
+options come from. In the words of his [four risks](product.html#four-risks), AI has lowered one, whether we can build it. It says nothing about
+whether anybody wants it, can use it, or will pay for it. Those three now decide more, not less, because "too hard" is a weaker excuse.
+
+So the question to ask of an old idea is no longer only "can we?". It is "why did we drop it, and is that still true?"
 
 ## If you want to try this
 
