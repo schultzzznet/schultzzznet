@@ -125,7 +125,7 @@ which was the clue.
 | A/B boot | Both copies are there. An update and the way back are tested on a computer, not on this board |
 | All drivers | Wi-Fi, SSD, the link to the motor computer and the sensor bus are seen. The camera is not tested |
 | Joins the Wi-Fi by itself | Yes, and the password is not in the image |
-| Fully secure | **No.** Only a key opens it, and updates are signed. But the board does not check that the system it starts is ours, and the data on the card is not encrypted, so a lost card means a new Wi-Fi password |
+| Fully secure | **No.** Updates are signed. But this is a workshop image, not yet locked for use outside the workshop; the board does not check that the system it starts is ours; and the data on the card is not encrypted, so a lost card means a new Wi-Fi password |
 
 "Fully secure" is a sentence no honest page can end with. What it can do is say what is missing.
 
