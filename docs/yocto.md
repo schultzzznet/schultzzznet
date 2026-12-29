@@ -456,14 +456,34 @@ only link proven. The chain we designed, on paper:
 | 1 and 2. First loader and bootloader | Depends on the board (below) | designed |
 | 3. Kernel, in a signed package | A 2048-bit RSA key built into the bootloader, marked required | an opt-in setting, never built |
 | 4. Root filesystem, checked block by block | Its hash carried inside the signed kernel package | not started |
-| 5. Update bundles | Signature checked before install | **proven on the Pi 3 B+** |
+| 5. Update bundles | Signature checked before install | **proven on the Pi 3 B+**, and on the Pi 5 since 2026-12-29 |
 
-How far each board can go, honestly:
+### What each board can do
 
-- **Pi 3 B+:** only against an attacker over the network. Anyone with the card in hand wins.
-- **Newer Pi boards:** "soft". The key sits in a chip that can be re-flashed.
-- **i.MX 8M Nano:** the chain can be tested end to end while the chip is still open; it logs a failed
-  check but does not enforce it. Enforcing is one fuse decision, and it cannot be undone.
+A chip can be told once, for good, whose software it may start. The fingerprint of our key is burned into **fuses**: bits that go
+from 0 to 1 and never back. From then on the chip refuses everything else. A wrong fingerprint gives a dead
+board, and a lost key means no new system on that board, ever.
+
+| | Pi 3 | Pi 5 | i.MX 8M Nano |
+|---|---|---|---|
+| The chip can refuse unsigned software | no | yes, once burned | yes, once burned |
+| Full rehearsal before burning | - | no, only the system part | **yes**: an open chip reports what it would refuse, and starts anyway |
+| Our keys | - | one, no spare | up to four |
+| Also needs the maker's signature | - | yes | no |
+| Stops an old boot loader coming back | - | yes, a counter in fuses | not checked |
+| A secret inside the chip | - | yes, but software with enough rights can read it | yes, made at the factory; only the chip's crypto unit can use it |
+
+**So a standard board is limited by degree.** A Pi 5 can be locked for real. What it lacks is a safe for keys, a spare key and a full
+rehearsal. On a board of one's own around an i.MX 8 those come with the chip, and one also decides which debug
+contacts and start-up pins can be reached from outside. The price: memory timing, power, start-up code and every fault of the board
+are one's own too.
+
+**Decided on 2026-12-29: not now, but ready.** The facts and the steps are written down, nothing is switched on, and no fuse is
+burned. The i.MX would go first, because there the whole rehearsal is free. It becomes worth it when a robot stands where strangers can
+reach it. The facts are read from the makers' and the open-source projects' own documents
+([Raspberry Pi](https://github.com/raspberrypi/usbboot/blob/master/secure-boot-recovery5/README.md),
+[U-Boot for the i.MX 8M](https://github.com/u-boot/u-boot/blob/master/doc/imx/habv4/guides/mx8m_spl_secure_boot.txt),
+[Linux](https://github.com/torvalds/linux/blob/master/Documentation/security/keys/trusted-encrypted.rst)), not tried on a board.
 
 The rules written for it: every step needs a negative test (change one byte, expect the boot to
 refuse; "a check that has never failed is not proven"); one key per trust decision; and no fuse is
@@ -485,7 +505,7 @@ be undone without a written decision, and no device data in git.
 | 2026-12-15 | Merged to the board repository's main branch |
 
 The plan has seven steps and writes nothing to the board's storage before step 5: first our kernel
-through the existing bootloader, then our boot image loaded into memory over USB. **The survey has not
+through the existing bootloader, then our boot image loaded into memory over USB. What this chip adds for security is [in the table above](#what-each-board-can-do). **The survey has not
 been run on the unit yet, so nothing is built, flashed or booted.** No board definition exists yet.
 
 ## The build, in numbers
