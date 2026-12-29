@@ -39,6 +39,9 @@ The purpose is to **make an app and sustain it**: the killer app, meaning one th
 not exist yet. The platform is kept ready so that on that day the app is the only new work. Until then it is a place to learn,
 on hardware nobody would choose: if it runs here, it should run anywhere.
 
+**What learning looks like here:** [one sentence, one Linux image](one-image.html). An AI and one person built the system for a new robot
+computer in a day, on top of the one its older sister runs. It started at the first try, and the seven mistakes on the way are the part worth reading.
+
 1. **A great team makes products customers love.** Here that team is one person with AI agents, and the agents still ask that
    person.
 2. **A platform takes away what keeps the team from its customers:** issues, bugs and fights with the tools.

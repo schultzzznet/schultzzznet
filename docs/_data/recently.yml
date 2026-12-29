@@ -3,6 +3,8 @@
 # scripts/check-summaries.py fails the build if the newest entry is more than 45 days old, so this list cannot quietly
 # stop being a list of recent things. Nothing here may name a machine, an address, or an exact software version.
 - date: 2026-12-29
+  text: "A new page, [one sentence, one Linux image](one-image.html): an AI and one person built the Linux system for a new robot computer in a day. It started on the real board at the first try, from its card and then from its SSD. Seven mistakes on the way are listed, with what caught each. An update, and the way back from a bad one, are not shown on this board yet."
+- date: 2026-12-29
   text: "Two decisions, nothing built yet. Flaws in software will be handled with [open standards and the decisions in git](devsecops.html#a-decision-about-a-flaw-written-once), not with a tracker. And everything is made [ready to be sold, though nothing is for sale](compliance.html#ready-to-sell-without-selling): the EU's Cyber Resilience Act is now read clause by clause, with our own grades."
 - date: 2026-12-28
   text: "The first pages of this site were a month behind and too long. They are written again, much shorter, and checked twice against what really runs. The [second half of December](history.html#the-second-half-of-december-2026) is in the history, day by day."
@@ -24,5 +26,3 @@
   text: "Season's greetings from [Santa's grotto](grotto.html): the bench rig drew a two-metre Santa on the floor in one run of seven minutes, and the page plays the drive back from the rig's own log, with snow. The photo is also on [the robot mower](mower.html), next to the 1 m portrait."
 - date: 2026-12-22
   text: "A new section, [SaaS](saas.html): what it would take to offer an app to others as a paid service. We graded the platform for thirteen needs. Building and shipping is strong; running it for strangers who pay is where nearly every gap is. Decided the same day: customers would run in the cloud, never from the home lab. It is a goal, and nothing is built or for sale."
-- date: 2026-12-21
-  text: "A new page, [the robot mower](mower.html), with pictures: the bench rig that draws on the floor (a 1 m portrait from 172 legs, outline within a few mm), the real mower we opened on 2026-12-18, the second build's parts list (679 euro in four stages) and the twelve steps to first mowing, none done yet. The [embedded page](yocto.html) grew too: Yocto explained for a newcomer, an update step by step, the secure-boot chain (designed, not built), the second board and the build in numbers."
