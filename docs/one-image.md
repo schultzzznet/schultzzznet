@@ -25,7 +25,8 @@ The owner put the whole job in one sentence, on the evening it first worked. The
 > secure, with A/B boot and all drivers, and it joins a given Wi-Fi by itself.
 
 It sounds like one task. It is about ten, and each one can stop the board from starting without telling you why.
-This page follows the Pi 5 part, the new one. The Pi 3 had its image already ([the embedded side](yocto.html)).
+It is also what this place [is for](index.html#why-it-exists): learning by doing the hard thing, and learning
+what an AI can and cannot carry while doing it. This page follows the Pi 5 part, the new one. The Pi 3 had its image already ([the embedded side](yocto.html)).
 
 ---
 
