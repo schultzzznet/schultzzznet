@@ -222,22 +222,56 @@ A control you misunderstand is worse than one you lack.
 
 ### A decision about a flaw, written once
 
-Decided on 2026-12-29, **not built yet**. V1.0 kept its flaws in a tracker with a screen to click through. V2.0 will rest on open standards that other
+Decided on 2026-12-29, **partly built**. V1.0 kept its flaws in a tracker with a screen to click through. V2.0 will rest on open standards that other
 tools can read, with the decisions in git:
 
 | Job | Standard | State, 2026-12-29 |
 |---|---|---|
 | What is inside | CycloneDX; the robots' build system adds SPDX | **live** for our cluster images, partly for the robots |
 | Known flaws | CVE, ranked by the list of flaws under attack (KEV) and the chance of an attack (EPSS) | **live** in the cluster |
-| "This does not affect us, because ..." | OpenVEX, one file per image, each statement with an author, a reason and an end date | **planned** |
+| "This does not affect us, because ..." | OpenVEX, one file per image, each statement with an author, a reason and an end date | **being built** |
 | Who built it, and how | cosign signatures, SLSA provenance | **live** for our cluster images |
 | One view | A private page that reads the files above, for the cluster and the robots together | **planned** |
 
 A decision is then written once, and the build and the daily scan both obey it. A risk may be accepted only when no fix exists.
 
-**Why no tracker?** We looked again at the open-source one we used before, Dependency-Track. Its current version still misses many flaws in the operating system packages of an
-image, by one user's published measurement and an open issue. It also cannot take in our scanner's results or our decisions, so each decision would be made twice. We have not run that version ourselves. It gets a
-fair trial when a fix is released.
+### What does the tracker's job instead
+
+A tracker is good at one thing above all: you hand it the parts list of a release once, and it keeps checking that list as new flaws are published. That
+matters most for the old release that is still in use, because nobody builds it any more. So we take over its jobs one by one, and say
+which are done:
+
+| What a tracker gives you | How we do it | State, 2026-12-29 |
+|---|---|---|
+| New flaws in what runs on the servers | Every day we scan what is **running**, not what was built last. An old version still in use is scanned like a new one | **live** |
+| An alarm | The daily scan raises an alert on a flaw that is under attack, in anybody's image, and on a serious flaw with a fix in one of ours | **live** |
+| Worst first | Ranked by the chance of an attack, and by the list of flaws under attack | **live** in the cluster |
+| New flaws in an old release on a robot or a phone | The parts list is kept with every release and checked again every day, until nobody uses that release | **tried, not built** |
+| "Where do we use this part?" | A search through the kept lists: every product, every release | **planned** |
+| Which releases are still in use, and until when they get fixes | One list in git, with an end date per release | **planned** |
+| Why a flaw was set aside, who decided, and for how long | The OpenVEX statement, with git as its history | **being built** |
+| One screen with a curve over time | The private page in the table above | **planned** |
+
+```mermaid
+flowchart LR
+  R["A release<br/>server, phone or robot"] --> L["Its parts list<br/>kept as long as the release is in use"]
+  N["Today's list<br/>of known flaws"] --> C["Checked again<br/>every day"]
+  L --> C
+  D["Decisions in git<br/>OpenVEX"] --> C
+  C --> P["One page:<br/>worst first, per release"]
+  C --> A["An alert when an old<br/>release gets a new serious flaw"]
+```
+
+**Does it work on old releases?** We tried it on 2026-12-29 with saved lists from the robots' build system, the oldest from July, and with old and new releases of the
+three phone apps. Checking them all took under a minute. It also showed why the decisions belong in the same place. For one robot list, about half of the hits were
+flaws the build system had already repaired, and its own file said so. The only hits in the phone apps were a mix-up between two things with the same name.
+
+**What is better, and what is not.** The decision is written once, and the build, the daily scan and the page all obey it. Any tool that reads the same standards can take over the
+files. What a tracker has today and we do not is a finished screen, and the daily check of releases outside the cluster.
+
+**Why not the tracker itself?** We used Dependency-Track before and looked at it again. Its current version still misses many flaws in the operating system packages of an
+image, by one user's published measurement and an open issue. It also cannot take in our scanner's results or our decisions, so each decision would be made twice. We have not run that
+version ourselves. It gets a fair trial when a fix is released.
 
 ---
 
