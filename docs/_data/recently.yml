@@ -3,7 +3,7 @@
 # scripts/check-summaries.py fails the build if the newest entry is more than 45 days old, so this list cannot quietly
 # stop being a list of recent things. Nothing here may name a machine, an address, or an exact software version.
 - date: 2026-12-29
-  text: "A new page, [one sentence, one Linux image](one-image.html): an AI and one person built the Linux system for a new robot computer in a day. It started on the real board at the first try, from its card and then from its SSD. Seven mistakes on the way are listed, with what caught each. An update, and the way back from a bad one, are not shown on this board yet."
+  text: "A new page, [one sentence, one Linux image](one-image.html): an AI and one person built the Linux system for a new robot computer in a day. It started on the real board at the first try, from its card and then from its SSD. It took its first update over the Wi-Fi the same evening. Eight mistakes on the way are listed, with what caught each. The way back from a bad update is not shown on this board yet."
 - date: 2026-12-29
   text: "Two decisions, nothing built yet. Flaws in software will be handled with [open standards and the decisions in git](devsecops.html#a-decision-about-a-flaw-written-once), not with a tracker. And everything is made [ready to be sold, though nothing is for sale](compliance.html#ready-to-sell-without-selling): the EU's Cyber Resilience Act is now read clause by clause, with our own grades."
 - date: 2026-12-28

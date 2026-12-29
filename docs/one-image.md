@@ -9,8 +9,9 @@ summary:
   - "**The job:** a bootable Linux image for a Raspberry Pi 5, with two copies of the system, a way back after a bad update, and Wi-Fi that joins by itself. Built with Yocto, which compiles all of it from source."
   - "**The result (2026-12-29):** it started on the real board at the first try, just under 20 hours after the first line was committed, a night included. Nearly three hours later it ran from the SSD, also at the first try."
   - "**The method:** try the whole thing on a stand-in first. The AI chose that by itself, and the owner calls it the strongest part of the story."
-  - "**The mistakes:** seven are listed, with what caught each. One cost the owner two long waits."
-  - "**Not proven yet:** an update with its way back on this board, the camera, and an image for the Pi 4. It is not \"fully secure\", and the page says what is missing."
+  - "**The learning:** the larger gain is not speed. It is the jobs that would never have been started."
+  - "**The mistakes:** eight are listed, with what caught each. One cost the owner two long waits."
+  - "**Not proven yet:** the way back from a bad update on this board, the camera, and an image for the Pi 4. It is not \"fully secure\", and the page says what is missing."
 ---
 
 # One sentence, one Linux image
@@ -66,13 +67,42 @@ Most of the trouble below comes from that.
 | 18:52 | The board starts from the card, joins the Wi-Fi without a cable, and lets us in |
 | 20:54 | The new image, for card and SSD, is built and passes its checks |
 | 21:47 | Installed on the SSD in under three minutes. The card comes out, and the board starts from its SSD |
+| 22:34 | The first update, sent over the Wi-Fi: written in 6 seconds, restarted, and accepted about 30 seconds later |
 
 The AI did other work on the platform in between. What kept the thread was not its memory, which is limited and was condensed on the way. It was
 what stood in writing: the code, the tests, the notes, and a list of what a real board still had to prove.
 
 ---
 
-## Seven mistakes, and what caught them
+## And a second computer inside
+
+The robot has two computers. The Raspberry Pi runs Linux and does the thinking. A small chip, an ESP32, will drive the motors: it runs its own
+firmware on a real-time system (FreeRTOS), because a motor must stop in time, also when Linux is busy or has crashed.
+
+So one robot needs two builds, by two different tool chains, and they must fit together:
+
+| | Raspberry Pi 5 | ESP32 |
+|---|---|---|
+| Runs | Linux, built from source with Yocto | Firmware on a real-time system |
+| Its job | Seeing, planning, network, updates | Motors, sensors, and stopping in time |
+| How new software gets in | A signed package over the Wi-Fi | Through the Pi, over USB |
+
+On the first robot one signed package carries both, and the Pi writes the chip's firmware at every start, so the two are always in step
+([how that works](robot-software.html)). The new robot has other wiring, and its real firmware waits for measurements on its motors. Until then the
+image leaves the chip alone, on purpose: the wrong firmware could switch the wrong pin.
+
+**Its first words.** The same evening the owner asked for something small: let the blue light on the chip morse "hello world".
+Written, tested without the chip, built on the Mac, sent over the Wi-Fi to the Pi and from there into the chip:
+
+```
+.... . .-.. .-.. ---   /   .-- --- .-. .-.. -..
+```
+
+The AI read the same words over USB, every 17.7 seconds, just as the arithmetic said. It could not see the light. The owner could: it blinks.
+
+---
+
+## Eight mistakes, and what caught them
 
 | The mistake | What caught it |
 |---|---|
@@ -83,6 +113,7 @@ what stood in writing: the code, the tests, the notes, and a list of what a real
 | The repaired card script crawled, because one small Mac command is very slow | The same virtual card |
 | The SSD installer used another option the board's toolbox does not have | Trying its commands on the real board, without writing |
 | The AI wrote on this page that the image was locked better than it is | A line in the image's own check, read before publishing |
+| The AI thought the first update had failed. The board was fine, at a new network address | Looking for its network card, not for the old address |
 
 **The two cards are the best lesson.** The script wrote the image, read it back and compared. As soon as the writing ended, the Mac saw new
 partitions, opened them and changed about 1,300 bytes. The check was right, the cards were fine, and the script said stop.
@@ -90,6 +121,9 @@ partitions, opened them and changed about 1,300 bytes. The check was right, the 
 That script had never been run from start to end on a stand-in. On a virtual card the cause was clear within minutes, but
 not at the first attempt: the virtual card passed, because the Mac had not opened it. **A stand-in must behave like the real thing.** The
 repair: the script writes the table of partitions last, so the Mac has nothing to open until the check is done.
+
+**Two more are worth a line.** The page said "only a key opens it" when anybody on the same Wi-Fi could log in. Closing that became the
+first update. And after it the board seemed lost for six minutes: each copy of the system had introduced itself to the router as another machine.
 
 The first and the sixth mistake are the same one, made twice in a day. The AI knew the lesson in one place and did not carry it to the next.
 
@@ -106,6 +140,21 @@ it cannot see that a card is in the wrong slot.
 
 **What stayed with the person.** What to build. What may be erased. Every password. The hardware. And asking "twice, on two different cards?",
 which was the clue.
+
+## The real change: what is worth starting
+
+> It would have taken me months, if I had ever completed it. In fact I would probably never have considered it at all.
+>
+> *The owner, the same evening*
+
+The time saved is the smaller half. **The larger half is the list of things nobody would have started**: too big, too complicated, too many
+things to learn first. That list is now worth reading again.
+
+Marty Cagan puts it as knowing what has [only just become possible](https://www.svpg.com/the-most-important-thing/): that is where the best
+options come from. In the words of his [four risks](product.html#four-risks), AI has lowered one, whether we can build it. It says nothing about
+whether anybody wants it, can use it, or will pay for it. Those three now decide more, not less, because "too hard" is a weaker excuse.
+
+So the question to ask of an old idea is no longer only "can we?". It is "why did we drop it, and is that still true?"
 
 ## If you want to try this
 
@@ -125,10 +174,10 @@ which was the clue.
 | Pi 4 | **No image yet** |
 | Pi 5 from the card | Started on the real board |
 | Pi 5 from the SSD | Started on the real board, with the card taken out |
-| A/B boot | Both copies are there. An update and the way back are tested on a computer, not on this board |
+| A/B boot | An update went from A to B on the real board. The way back from a bad one is tested on a computer, not on this board |
 | All drivers | Wi-Fi, SSD, the link to the motor computer and the sensor bus are seen. The camera is not tested |
 | Joins the Wi-Fi by itself | Yes, and the password is not in the image |
-| Fully secure | **No.** Updates are signed. But this is a workshop image, not yet locked for use outside the workshop; the board does not check that the system it starts is ours; and the data on it is not encrypted, so a lost card or SSD means a new Wi-Fi password |
+| Fully secure | **No.** Only a key opens it, and updates are signed. But the board does not check that the system it starts is ours, and the data on it is not encrypted, so a lost card or SSD means a new Wi-Fi password |
 
 "Fully secure" is a sentence no honest page can end with. What it can do is say what is missing.
 

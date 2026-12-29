@@ -193,7 +193,7 @@ expect and check for.
 ## One hard job, start to finish
 
 The best example so far (2026-12-29): a Linux image of our own for a new robot computer, across three machines, started on the real board at
-the first try. [The whole story](one-image.html), with seven mistakes and what caught each.
+the first try. [The whole story](one-image.html), with eight mistakes and what caught each.
 
 ---
 
