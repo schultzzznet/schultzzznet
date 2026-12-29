@@ -217,21 +217,24 @@ A control you misunderstand is worse than one you lack.
 - **A match is a hypothesis, not a vulnerability.** The scanner knows a package's name and version. Whether the flaw can be reached is not checked.
 - **A green pull request is narrower than it looks.** A flaw in a vendor's new image, or in a tool, merges clean and is found by the next
   morning's scan.
-- **There is no store of SBOMs and no nightly match of old ones** (**planned**), and no vulnerability tracker, by choice
-  ([what comes instead](#a-decision-about-a-flaw-written-once)).
+- **The decisions are not signed yet, and the door does not ask for a parts list** (**planned**). There is no vulnerability tracker, by choice
+  ([what we have instead](#a-decision-about-a-flaw-written-once)).
+- **Our own table counts the gaps.** Every part of the estate has a row with six questions: is there a parts list, is it matched with today's flaws, is
+  there a place for decisions, is it attacked in a test, does it get its updates, and can we prove who built it. On the first evening 26 of 78 answers were a plain yes. The rest
+  have a plan item each, and a check fails when something new is in no row.
 
 ### A decision about a flaw, written once
 
-Decided on 2026-12-29, **partly built**. V1.0 kept its flaws in a tracker with a screen to click through. V2.0 will rest on open standards that other
+Decided on 2026-12-29, and most of it built the same day. V1.0 kept its flaws in a tracker with a screen to click through. V2.0 rests on open standards that other
 tools can read, with the decisions in git:
 
 | Job | Standard | State, 2026-12-29 |
 |---|---|---|
-| What is inside | CycloneDX; the robots' build system adds SPDX | **live** for our cluster images, partly for the robots |
-| Known flaws | CVE, ranked by the list of flaws under attack (KEV) and the chance of an attack (EPSS) | **live** in the cluster |
-| "This does not affect us, because ..." | OpenVEX, one file per image, each statement with an author, a reason and an end date | **being built** |
+| What is inside | CycloneDX; the robots' build system adds SPDX | **live** for our images, the phone apps, the robots, the machines and the images made by others |
+| Known flaws | CVE, ranked by the list of flaws under attack (KEV) and the chance of an attack (EPSS) | **live**; the chance of an attack in the cluster only |
+| "This does not affect us, because ..." | OpenVEX, one file per image, each statement with an author, a reason and an end date after at most 90 days | **live**, not signed yet |
 | Who built it, and how | cosign signatures, SLSA provenance | **live** for our cluster images |
-| One view | A private page that reads the files above, for the cluster and the robots together | **planned** |
+| One view | A private page that reads the files above, for everything together | **live** on one computer; behind the sign-in is **planned** |
 
 A decision is then written once, and the build and the daily scan both obey it. A risk may be accepted only when no fix exists.
 
@@ -246,11 +249,11 @@ which are done:
 | New flaws in what runs on the servers | Every day we scan what is **running**, not what was built last. An old version still in use is scanned like a new one | **live** |
 | An alarm | The daily scan raises an alert on a flaw that is under attack, in anybody's image, and on a serious flaw with a fix in one of ours | **live** |
 | Worst first | Ranked by the chance of an attack, and by the list of flaws under attack | **live** in the cluster |
-| New flaws in an old release on a robot or a phone | The parts list is kept with every release and checked again every day, until nobody uses that release | **tried, not built** |
-| "Where do we use this part?" | A search through the kept lists: every product, every release | **planned** |
-| Which releases are still in use, and until when they get fixes | One list in git, with an end date per release | **planned** |
-| Why a flaw was set aside, who decided, and for how long | The OpenVEX statement, with git as its history | **being built** |
-| One screen with a curve over time | The private page in the table above | **planned** |
+| New flaws in an old release on a robot or a phone | The parts list is kept with every release and checked again every day, until nobody uses that release | **live** |
+| "Where do we use this part?" | A search through the kept lists: every product, every release, every machine | **live** |
+| Which releases are still in use, and until when they get fixes | One list in git, with an end date per release | The list is **live**; no end date is promised yet |
+| Why a flaw was set aside, who decided, and for how long | The OpenVEX statement, with git as its history | **live** |
+| One screen, with the days beside each other | The private page in the table above | **live** since 2026-12-29 |
 
 ```mermaid
 flowchart LR
@@ -267,7 +270,11 @@ three phone apps. Checking them all took under a minute. It also showed why the 
 flaws the build system had already repaired, and its own file said so. The only hits in the phone apps were a mix-up between two things with the same name.
 
 **What is better, and what is not.** The decision is written once, and the build, the daily scan and the page all obey it. Any tool that reads the same standards can take over the
-files. What a tracker has today and we do not is a finished screen, and the daily check of releases outside the cluster.
+files. What a tracker has and we do not is years of use by others.
+
+**What the first evening taught us.** Two images gave the scanner nothing to read, so their "no flaws" meant nothing; the page now says that in words. And our
+first check of open ports was wrong: it knocked so fast that our own computer ran out of connections, and that looked like closed doors. It now does a failed knock again, and
+says so when it could not knock at all.
 
 **Why not the tracker itself?** We used Dependency-Track before and looked at it again. Its current version still misses many flaws in the operating system packages of an
 image, by one user's published measurement and an open issue. It also cannot take in our scanner's results or our decisions, so each decision would be made twice. We have not run that
