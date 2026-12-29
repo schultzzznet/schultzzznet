@@ -1,15 +1,15 @@
 ---
 title: Legal, licensing, and the regulatory posture nobody publishes for a home project
 tldr_what: "The less flattering questions asked of a home-built platform: the EU Cyber Resilience Act, GDPR, app-store rules and licences, graded in public, including where it falls short. Not legal advice."
-tldr_why: "Most platform write-ups skip this part. This one says what was seen working, where and when, and what is not there: no clause-by-clause CRA mapping, no terms of service, no privacy policy in force, no OS patching on the cluster."
+tldr_why: "Most platform write-ups skip this part. This one says what was seen working, where and when, and what is not there: no way to report a flaw in an app, no promised support period, no terms of service, no privacy policy in force, no OS patching on the cluster."
 tldr_use: "A starting list of the regulatory questions any product platform will meet before it ships, and an example of grading yourself against them in public before anyone else asks."
-reread: 2026-12-28
+reread: 2026-12-29
 body_read: 2026-12-28
 summary:
   - "**Where it stands (2026-12-28):** three phone apps with personal data run at home for one user, the owner. Nothing here is ready for anyone else, and no lawyer has read it."
   - "**Deleting an account:** seen working on the home site for Warn, sign-in included, once, with an account that had no data (2026-11-16). Loc8 and Talk delete their own data, but not the sign-in yet."
   - "**Keeping no longer than promised:** Loc8 and Talk delete positions after 7 days, Talk its messages after 30. That is built and tested, and an alert tells when the cleaning stops; there is no record yet of an old row seen gone at home. Loc8's chat has no limit."
-  - "**The EU Cyber Resilience Act:** the clause-by-clause mapping is not written. Images are signed and scanned, and unsigned ones are refused. Nothing patches the cluster machines' operating systems by itself."
+  - "**The EU Cyber Resilience Act:** read clause by clause on 2026-12-29, by our own grades: most are met in part, a few not at all. Images are signed and scanned, and unsigned ones are refused. Nothing patches the cluster machines' operating systems by itself."
   - "**Licensing:** MIT for the code and CC BY 4.0 for the writing on this site. The licences of what runs now are listed as their makers state them, not read by us."
 ---
 
@@ -20,7 +20,7 @@ summary:
 {% include in-short.html %}
 
 {% assign a = site.data.stats.admission %}
-![cra](https://img.shields.io/badge/EU%20CRA-clause%20mapping%20not%20written-orange)
+![cra](https://img.shields.io/badge/EU%20CRA-mostly%20in%20part%2C%20own%20reading-orange)
 ![erasure](https://img.shields.io/badge/GDPR%20erasure-Warn%20seen%20live%2C%20Loc8%20and%20Talk%20in%20part-orange)
 ![privacy](https://img.shields.io/badge/privacy%20policy-draft%20for%20Talk%2C%20none%20in%20force-orange)
 ![licence](https://img.shields.io/badge/licence-MIT%20code%20%C2%B7%20CC%20BY%204.0%20prose%20(this%20site)-blue)
@@ -36,19 +36,29 @@ retired on 2026-11-10.
 
 The [Cyber Resilience Act](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act) (Regulation (EU) 2024/2847)
 sets basic security rules for products with digital elements. Whether it applies to these apps is not decided; the question
-waits until one of them goes public. Nobody built the platform to satisfy it. Some of it is there anyway. The grades are my own.
+waits until one of them goes public. By our own reading it does not today, because nothing here is supplied to anyone. Reporting duties have applied since 2026-09-11 and
+the rest applies from 2027-12-11. Nobody built the platform to satisfy it. Some of it is there anyway. The grades are my own.
 
-| Expectation | Grade | What exists, 2026-12-28 |
+| Expectation | Grade | What exists, 2026-12-28, first row 2026-12-29 |
 |---|---|---|
-| **A clause-by-clause mapping** | **Open** | Not written. Having controls is not the same as showing that they meet the regulation's own articles |
+| **A clause-by-clause reading** | Partial | Written on 2026-12-29 and kept private. Of the 14 product clauses in Annex I we give ourselves one yes and 13 in part; of the 8 on handling flaws, one yes, five in part and two no. The maker's own duties are all still open. Read in a law firm's copy of the text, not at the official source; nobody from outside has checked it |
 | **A way to report a weakness** | Partial | A [security policy](https://github.com/schultzzznet/schultzzznet/blob/main/SECURITY.md) with a private route, since 2026-10-09. It covers this site and its scripts, not the private platform. No promised response time |
 | **Telling users** | Partial | Numbered notices and known issues in the [Customers' corner](customers.html), since 2026-12-07 |
 | **Integrity** | Partial | Our images are signed, and an unsigned one was refused on the home site (2026-11-20, in dry runs). An image signed with a wrong key was refused on a test cluster only. The bundle that Flux applies is signed too, and checked at home since 2026-12-13. Other makers' images come from a closed list, each fixed to one exact build; the signatures of the few that sign are checked, but a bad one is only reported |
 | **Secure defaults** | Partial | On {{ site.data.stats.generated_at | date: "%Y-%m-%d" }}: {{ a.tenants_default_deny }} of {{ a.tenant_namespaces }} tenants deny network traffic by default, and {{ a.namespaces_podsecurity_restricted }} namespaces enforce the strictest pod level. Privileged pods are refused outside the system namespaces since 2026-11-21. **Known gap:** a new pod is outside the network rules for its first 1 to 3 seconds (failed test of 2026-11-10, not run again) |
 | **A list of what is inside** | Partial | Our images get one (an SBOM) when they are built. It feeds the scan and is attached to the image, signed. Nothing collects the lists or checks the old ones again |
-| **Handling vulnerabilities** | Partial | Our images are scanned before they are signed; every running image is scanned daily since 2026-12-15. Patches and rebuilt images merge themselves once all checks are green; the rest waits for a person ([the whole chain](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13)). No tracker, by choice. The cluster machines' own packages are not scanned |
+| **Handling vulnerabilities** | Partial | Our images are scanned before they are signed; every running image is scanned daily since 2026-12-15. Patches and rebuilt images merge themselves once all checks are green; the rest waits for a person ([the whole chain](devsecops.html#the-supply-chain-end-to-end-read-2026-12-13)). No tracker, by choice; [decisions in an open format](devsecops.html#a-decision-about-a-flaw-written-once) are planned. The cluster machines' own packages are not scanned |
 | **Security updates of the machines** | **Open** | Nothing installs updates or restarts the cluster machines by itself. V1.0 had this; it went with it |
 | **An incident practice** | Partial | [One incident](incident.html) and [one near miss](near-miss.html) are written up in full. A severity scale, a register and a drill for reporting a breach in time are not there |
+
+### Ready to sell, without selling
+
+Nothing here is for sale. Since 2026-12-29 the aim is that it could be, at any time. The gaps fall in three groups:
+
+- **We can close them, in small steps:** a way to report a flaw in an app and a policy for what follows, a practised report within 24 and 72 hours, a promise of how long each
+  product gets fixes, a licence policy with the notices, taking your data with you, and the drafts of terms and privacy. None is done yet.
+- **Only worth it when a sale is real:** a lawyer's read, a company with insurance, a test by an outside party, and a cloud to run in ([SaaS](saas.html)).
+- **Another league:** selling a robot that drives and cuts. That needs a machine-safety assessment first, and it is not part of this.
 
 ---
 
