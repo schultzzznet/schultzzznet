@@ -31,7 +31,7 @@ What is moving this week, from the same data file as [the Now page](https://schu
 <!-- now:start -->
 <!-- Written by scripts/build-now.py from docs/_data/now.yml; edit the data file and run it with --write. -->
 
-*As of 2026-12-28 21:20 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
+*As of 2026-12-29 09:00 UTC. Updated on every change of state; the full board, with what was done recently, is on [Now](https://schultzzznet.github.io/schultzzznet/now.html).*
 
 **2 of 12** build-order steps done; **4 of 133** objective rules built (33 partly); **21 of 28** drills on the home site passed; **1 of 30** single points of failure fixed (14 open).
 
@@ -52,11 +52,12 @@ What is moving this week, from the same data file as [the Now page](https://schu
 
 **Next, in order:**
 
-1. The quarter's goals are scored honestly at its end; the delivery-speed figures go on this site first.
-2. The waiting software updates are taken one at a time, the low-risk ones first.
-3. The battery is measured again over a night, now with the GPS modes on.
-4. The chat app gets friends: pick them into a new group, and they join with one tap.
-5. Later the road-hazard app gets a web page next to its phone app.
+1. Decisions about known flaws move to an open format in git that the build and the daily scan both obey ([DevSecOps](https://schultzzznet.github.io/schultzzznet/devsecops.html#a-decision-about-a-flaw-written-once)).
+2. The quarter's goals are scored honestly at its end; the delivery-speed figures go on this site first.
+3. The waiting software updates are taken one at a time, the low-risk ones first.
+4. The battery is measured again over a night, now with the GPS modes on.
+5. The chat app gets friends: pick them into a new group, and they join with one tap.
+6. Later the road-hazard app gets a web page next to its phone app.
 
 <!-- now:end -->
 

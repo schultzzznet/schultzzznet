@@ -7,7 +7,7 @@
 # when a headline figure disagrees with a newer progress.yml or stats.yml, or when the README block is out of step.
 # Each item is one plain sentence; a link names a site page. Nothing here may name a machine, an address, an exact
 # software version, a place where a secret is kept, or how a weakness could be used.
-as_of: "2026-12-28 21:20 UTC"
+as_of: "2026-12-29 09:00 UTC"
 headline:
   - label: "Build-order steps done"
     figure: "steps_done"
@@ -56,6 +56,7 @@ waiting_on_owner:
   - text: "A sensor test on the robot mower's motors, before their controllers are bought."
   - text: "An outside reader for this site, before the quarter ends."
 next:
+  - text: "Decisions about known flaws move to an open format in git that the build and the daily scan both obey ([DevSecOps](devsecops.html#a-decision-about-a-flaw-written-once))."
   - text: "The quarter's goals are scored honestly at its end; the delivery-speed figures go on this site first."
   - text: "The waiting software updates are taken one at a time, the low-risk ones first."
   - text: "The battery is measured again over a night, now with the GPS modes on."

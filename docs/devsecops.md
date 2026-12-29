@@ -3,7 +3,7 @@ title: "DevSecOps: the whole chain, and what it actually proves"
 tldr_what: "The security chain from commit to running pod, control by control, with what each control actually proves rather than what it is marketed to prove."
 tldr_why: "Seven controls on the first version were configured, green and doing nothing, found by checking, not by alerts. The new chain scans, signs and attests eight images, refuses unsigned ones at the door and scans again what runs, and each step says how far it is proven."
 tldr_use: "The measurement traps as a checklist for your own controls, a supply chain from secret scan to daily rescan with each link's state, and an honest list of what admission, default-deny and signing do and do not cover."
-reread: 2026-12-28
+reread: 2026-12-29
 body_read: 2026-12-28
 summary:
   - "**Before the push:** a secret scan of all history on every pull request, and a list of parts (SBOM) and a vulnerability gate for every image. A fixed High or Critical flaw, or any flaw known to be exploited, stops it."
@@ -69,7 +69,7 @@ flowchart LR
 | **Daily rescan of our images** | Signature, provenance and SBOM checked again, then a scan with that day's database | **live**. Red on 2026-12-06 for flaws in a TLS library, green on 2026-12-07 after the fix |
 | **Daily scan of what runs** | Every image of every running pod, ours and vendors'. A planted old image must be found, or the scan counts as blind | **live** since 2026-11-28, daily since 2026-12-15. A failed scan alerts the chat channel. Other vendor flaws go into a list ranked by how likely they are to be exploited |
 | **Hosts and runtime** | Updates and reboots of the nodes' operating system, a scan of hosts and kernels, a benchmark run, detection of attacks at run time | **not built**, [below](#7-what-this-does-not-do) |
-| **Accepted flaws** | A file in git: id, image, reason, and an end date at most 90 days ahead. An expired one fails a check | **live**. None on 2026-12-28; three on 2026-12-13 |
+| **Accepted flaws** | A file in git: id, image, reason, and an end date at most 90 days ahead. An expired one fails a check | **live**. None on 2026-12-28; three on 2026-12-13. The home-made format is to be replaced by an open one, [below](#a-decision-about-a-flaw-written-once) |
 | **Notices for customers** | Numbered notices and known issues, each with a public issue | **live** since 2026-12-07 ([Customers' corner](customers.html)) |
 
 **What the chain does not prove.** That the live site refuses an image signed with *another* key, or a badly signed bundle: both are shown on throwaway clusters only. That a
@@ -217,7 +217,27 @@ A control you misunderstand is worse than one you lack.
 - **A match is a hypothesis, not a vulnerability.** The scanner knows a package's name and version. Whether the flaw can be reached is not checked.
 - **A green pull request is narrower than it looks.** A flaw in a vendor's new image, or in a tool, merges clean and is found by the next
   morning's scan.
-- **There is no store of SBOMs and no nightly match of old ones** (**planned**), and no vulnerability tracker, by choice.
+- **There is no store of SBOMs and no nightly match of old ones** (**planned**), and no vulnerability tracker, by choice
+  ([what comes instead](#a-decision-about-a-flaw-written-once)).
+
+### A decision about a flaw, written once
+
+Decided on 2026-12-29, **not built yet**. V1.0 kept its flaws in a tracker with a screen to click through. V2.0 will rest on open standards that other
+tools can read, with the decisions in git:
+
+| Job | Standard | State, 2026-12-29 |
+|---|---|---|
+| What is inside | CycloneDX; the robots' build system adds SPDX | **live** for our cluster images, partly for the robots |
+| Known flaws | CVE, ranked by the list of flaws under attack (KEV) and the chance of an attack (EPSS) | **live** in the cluster |
+| "This does not affect us, because ..." | OpenVEX, one file per image, each statement with an author, a reason and an end date | **planned** |
+| Who built it, and how | cosign signatures, SLSA provenance | **live** for our cluster images |
+| One view | A private page that reads the files above, for the cluster and the robots together | **planned** |
+
+A decision is then written once, and the build and the daily scan both obey it. A risk may be accepted only when no fix exists.
+
+**Why no tracker?** We looked again at the open-source one we used before, Dependency-Track. Its current version still misses many flaws in the operating system packages of an
+image, by one user's published measurement and an open issue. It also cannot take in our scanner's results or our decisions, so each decision would be made twice. We have not run that version ourselves. It gets a
+fair trial when a fix is released.
 
 ---
 

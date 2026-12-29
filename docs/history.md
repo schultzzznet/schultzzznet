@@ -185,6 +185,9 @@ Three phone apps moved in, a robot learned to draw, and the owner's own daily us
   promise. Rebuilt base images merge themselves. A date that comes near sends a message and no longer stops every change. An admin page for
   the three apps is in the cluster and cannot be opened yet. It will never show messages or places. And every page here was read
   against what really runs. Many were a month old, so the first ones were written again, shorter.
+- **2026-12-29.** Two decisions. Flaws are handled with open standards and the decisions in git,
+  [not with the tracker V1.0 had](devsecops.html#a-decision-about-a-flaw-written-once). And everything is made ready to be sold,
+  [though nothing is for sale](compliance.html#ready-to-sell-without-selling).
 
 
 The V2.0 repository had {{ rp.commits }} commits on {{ gen_date }} ([status](status.html)). Its own run records stay
