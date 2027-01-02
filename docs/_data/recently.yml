@@ -2,6 +2,8 @@
 # Each entry is a date and one or two sentences (markdown allowed); the full account lives on the page it links to.
 # scripts/check-summaries.py fails the build if the newest entry is more than 45 days old, so this list cannot quietly
 # stop being a list of recent things. Nothing here may name a machine, an address, or an exact software version.
+- date: 2027-01-02
+  text: "How fast do we deliver? [The figures for the last 28 days of 2026](sdlc.html#beside-other-software-factories-december-2026): 5.6 deployments a day, 1.2 hours from the first commit to live, and 1.9 percent of the changes failed. Repairing one took 6.8 hours, and that got slower."
 - date: 2026-12-29
   text: "One private page now shows [the security of everything we run](devsecops.html#a-decision-about-a-flaw-written-once): apps, phones, robots, machines and other makers' images, each with its parts list, today's known flaws and our decisions. It also counts what nobody checks yet: 26 of 78 answers are a plain yes. A zero from a scanner that could read nothing is now called what it is."
 - date: 2026-12-29
@@ -24,5 +26,3 @@
   text: "A new page, [The robot's software](robot-software.html): how a change travels from a source file to a turning wheel. One signed update carries both the Linux image and the safety chip's firmware, and the chip is rewritten at every boot to keep the two in step. It also tells about the update service that failed at every boot without anybody noticing, and which steps are still done by hand."
 - date: 2026-12-22
   text: "The robot's page has a new name: [One robot: it draws, it mows](mower.html). It is an indoor LEGO model, built for both jobs, that has drawn on nothing but the floor of one room and mowed nothing but the air in it. The page now starts with what it does, then the real mower that comes next."
-- date: 2026-12-22
-  text: "[Draw for the robot](draw.html): draw with a finger or pick a picture, see how the bench rig would draw it on the floor, and send it to us with one button, which opens a public form at GitHub with the drawing in it. A reader asked for it. A person looks at each drawing and will always say go; a queue that runs by itself is not built."

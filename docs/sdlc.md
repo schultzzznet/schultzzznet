@@ -97,16 +97,19 @@ On 2026-12-19 we read the public pages of about 25 other ways to build software:
 platforms, the paved roads of large companies, secure factories, and makers of our own size. We set each station of the loop
 beside theirs. We rate only ourselves: their figures are their own claims, read from extracts. Where we quote one, we link it.
 
-**Our figures, against the survey.** The four keys, measured for the platform and its apps over the 28 days to 2026-12-09,
+**Our figures, against the survey.** The four keys, measured for the platform and its apps over the last 28 days of 2026,
 set against how the respondents of DORA's 2025 report were spread
 ([State of AI-assisted Software Development 2025](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf)):
 
-| Key | Ours | Where that sits in the 2025 spread |
-| --- | --- | --- |
-| How often we deploy | 125 deployments, about 4.5 a day | Top 16 % |
-| From first commit to live | median 6.9 h | Top 24 % |
-| Changes that failed | 4 of 129, 3.1 % | Top 17 % |
-| Time to restore | median 4.7 h, from 4 cases | The middle: under a day, which 57 % manage or beat |
+| Key | 4 to 31 December 2026 | The 28 days to 9 December | Where the newer one sits in the 2025 spread |
+| --- | --- | --- | --- |
+| How often we deploy | 156 deployments, about 5.6 a day | 125, about 4.5 a day | Top 16 % |
+| From first commit to live | median 1.2 h | 6.9 h | Top 24 %: under a day, not under an hour |
+| Changes that failed | 3 of 162, 1.9 % | 4 of 129, 3.1 % | Top 9 % |
+| Time to restore | median 6.8 h, from 3 cases | 4.7 h, from 4 cases | The middle: under a day, which 57 % manage or beat |
+
+Three got better, and **repairing got slower**. Three cases are too few to say why. In two of them our own morning checks called a healthy new app ill. A failure that
+nobody wrote down is not counted, so the third row is a lower limit.
 
 DORA surveys teams with customers. One person with no outside users is not that population, so read it as a direction, not a medal.
 
